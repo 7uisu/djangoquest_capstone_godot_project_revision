@@ -42,7 +42,7 @@ func _ready() -> void:
 func start_sequence(prof_key: String, npc_nodes: Array) -> void:
 	# ─── DEBUG SKIP STUDENTS ────────────────────────────────────────────
 	# @TODO: CHANGE THIS TO false WHEN DONE TESTING
-	var DEBUG_SKIP_STUDENTS = true
+	var DEBUG_SKIP_STUDENTS = false
 	# ─── END OF DEBUG SKIP STUDENTS ────────────────────────────────────
 	if DEBUG_SKIP_STUDENTS:
 		_prof_key = prof_key

@@ -32,6 +32,24 @@ const INTERVIEW_CHOICE_SCENE := preload("res://Scenes/Ch3/interview_choice_panel
 const GETHUB_ISSUES_SCENE := preload("res://Scenes/UI/gethub_issues_ui.tscn")
 const FAILURE_SCREEN_SCENE := preload("res://Scenes/UI/failure_screen_ui.tscn")
 const AUGUST_INTERVIEW_POSITION := Vector2(1077.0, -76.0)
+
+const _CUTSCENE_TEXTURE_MAP: Dictionary = {
+	"CUT_02_1": "CUT 02 - 1 of 3.jpg",
+	"CUT_02_2": "CUT 02 - 2 of 3.jpg",
+	"CUT_02_3": "CUT 02 - 3 of 3.jpg",
+	"CUT_03_1": "CUT 03 - 1 of 3.jpg",
+	"CUT_03_2": "CUT 03 - 2 of 3.jpg",
+	"CUT_03_3": "CUT 03 - 3 of 3.jpg",
+	"CUT_04A_1": "CUT 04A - 1 of 3.jpg",
+	"CUT_04A_2": "CUT 04A - 2 of 3.jpg",
+	"CUT_04A_3": "CUT 04A - 3 of 3.jpg",
+	"CUT_04_FAIL_1": "CUT 04 FAIL - 1 of 3.jpg",
+	"CUT_04_FAIL_2": "CUT 04 FAIL - 2 of 3.jpg",
+	"CUT_04_FAIL_3": "CUT 04 FAIL - 3 of 3.jpg",
+	"CUT_04B_1": "CUT 04B - 1 of 3.jpg",
+	"CUT_04B_2": "CUT 04B - 2 of 3.jpg",
+	"CUT_04B_3": "CUT 04B - 3 of 3.jpg",
+}
 const MEETING_ROOM_RETRY_POSITION := Vector2(944.0, 160.0)
 const KENNA_SPRINT_ROOM_POSITION := Vector2(1140.0, -77.0)
 
@@ -279,6 +297,8 @@ func _create_dialogue_box(scene_root: Node) -> void:
 		dialogue_box = DIALOGUE_BOX_SCENE.instantiate() as CanvasLayer
 		dialogue_box.name = "DialogueBox"
 		scene_root.add_child(dialogue_box)
+	# Always set layer regardless of found or created — must be above image scenes at layer 50
+	dialogue_box.layer = 60
 
 
 func _create_intro_overlay(scene_root: Node) -> void:
@@ -379,8 +399,8 @@ func _play_intro_cutscene() -> void:
 		{"name": "Narration", "text": "Four years of late-night coding, thesis defense, and family sacrifices led to this building."}
 	])
 	await _play_frame("CUT_03", 3, "Chapter 3 — CUT_03: The Glass Tower Arrival", "The player pauses at the lobby entrance, takes one steadying breath, and looks toward the reception desk.", [
-		{"name": "Narration", "text": "The application went out at one in the morning. They probably received a hundred. Still, the player made it here."},
-		{"name": "Narration", "text": "One deep breath. There is an interview. The player belongs here."}
+		{"name": "Narration", "text": "The application went out at one in the morning. They probably received a hundred. Still, %s made it here." % pname},
+		{"name": "Narration", "text": "One deep breath. There is an interview. %s belongs here." % pname}
 	])
 
 	character_data.ch3_intro_cutscene_done = true
@@ -393,18 +413,58 @@ func _play_intro_cutscene() -> void:
 	sequence_running = false
 
 
+func _get_cutscene_texture(base_filename: String) -> Texture2D:
+	# Match existing gender convention: Female_ / Male_ prefix
+	var gender: String = "Female"
+	if character_data and character_data.selected_gender == "male":
+		gender = "Male"
+	var path: String = "res://Textures/Cutscenes/%s_%s" % [gender, base_filename]
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	# Fallback to female if male doesn't exist yet
+	var female_path: String = "res://Textures/Cutscenes/Female_%s" % base_filename
+	if ResourceLoader.exists(female_path):
+		return load(female_path) as Texture2D
+	return null
+
+
 func _play_frame(cutscene_id: String, frame_number: int, title: String, art_description: String, lines: Array) -> void:
-	scene_header.text = title
-	scene_header.modulate.a = 1.0
-	frame_placeholder.text = "%s  •  FRAME %d / 3\n\n%s\n\n[Visual placeholder — replace with final cutscene art]" % [cutscene_id, frame_number, art_description]
-	frame_placeholder.modulate.a = 1.0
+	var scene_key: String = cutscene_id + "_" + str(frame_number)
+	var image_rect: TextureRect = null
+
+	if _CUTSCENE_TEXTURE_MAP.has(scene_key):
+		# Load gender-aware texture onto existing overlay
+		var tex: Texture2D = _get_cutscene_texture(_CUTSCENE_TEXTURE_MAP[scene_key])
+		if tex:
+			image_rect = TextureRect.new()
+			image_rect.texture = tex
+			image_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			image_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			image_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			image_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			intro_overlay.add_child(image_rect)
+		# Hide text — the image replaces them
+		scene_header.modulate.a = 0.0
+		frame_placeholder.modulate.a = 0.0
+	else:
+		# Fallback: show placeholder text (CUT_04_FAIL etc.)
+		scene_header.text = title
+		scene_header.modulate.a = 1.0
+		frame_placeholder.text = "%s  •  FRAME %d / 3\n\n%s\n\n[Visual placeholder — replace with final cutscene art]" % [cutscene_id, frame_number, art_description]
+		frame_placeholder.modulate.a = 1.0
+
 	await get_tree().create_timer(0.35).timeout
 	if dialogue_box:
+		dialogue_box.suppress_player_unlock = true
 		dialogue_box.start(lines)
 		await dialogue_box.dialogue_finished
-		# DialogueBox unfreezes the player when it closes; keep the cutscene locked.
+		dialogue_box.suppress_player_unlock = false
 		if player:
 			player.can_move = false
+
+	# Remove the image before the next frame
+	if image_rect and is_instance_valid(image_rect):
+		image_rect.queue_free()
 
 
 func _fade_overlay_away() -> void:
@@ -1125,10 +1185,21 @@ func _run_ch8_sprint_meeting() -> void:
 	intro_overlay.color.a = 0.96
 	scene_header.visible = true
 	frame_placeholder.visible = true
-	scene_header.modulate.a = 1.0
-	frame_placeholder.modulate.a = 1.0
-	scene_header.text = "Chapter 8 — Sprint Planning"
-	frame_placeholder.text = "DJQ Corp • Student Learning Portal\nSprint Conference Room • Client Request: Teacher Progress Reports"
+	scene_header.modulate.a = 0.0
+	frame_placeholder.modulate.a = 0.0
+
+	# Load gender-aware texture onto intro_overlay — dialogue box at layer 60 sits above layer 5
+	var ch8_tex: Texture2D = _get_cutscene_texture("Chapter 8 Sprint Planning Cut.jpg")
+	var ch8_rect: TextureRect = null
+	if ch8_tex:
+		ch8_rect = TextureRect.new()
+		ch8_rect.texture = ch8_tex
+		ch8_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ch8_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		ch8_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		ch8_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		intro_overlay.add_child(ch8_rect)
+
 	if dialogue_box:
 		dialogue_box.suppress_player_unlock = true
 		dialogue_box.start([
@@ -1142,27 +1213,14 @@ func _run_ch8_sprint_meeting() -> void:
 		])
 		await dialogue_box.dialogue_finished
 		dialogue_box.suppress_player_unlock = false
-	if player:
-		player.can_move = false
+
+	if ch8_rect and is_instance_valid(ch8_rect):
+		ch8_rect.queue_free()
 	var fade := create_tween().set_parallel(true)
 	fade.tween_property(intro_overlay, "color:a", 0.0, 0.45)
-	fade.tween_property(scene_header, "modulate:a", 0.0, 0.45)
-	fade.tween_property(frame_placeholder, "modulate:a", 0.0, 0.45)
 	await fade.finished
 	intro_layer.visible = false
-	await _show_time_skip_card(
-		"WEEKS 2 TO 7 — THE OJT SPRINT ROTATION",
-		"120 / 300 HOURS LOGGED",
-		"Weeks 2 through 7 fill with morning standups, workstation and hardware setup, minor IT troubleshooting, broken-link fixes, test cases, small styling and validation tickets, and sprint retrospectives. Across those six weeks, you close about a dozen small issues from the off-screen #102–#150 queue and learn the team's codebase and routines. Today is different: Kenna has assigned Ticket #151, your first major backend feature and reverse-lookup challenge.",
-		true,
-		func():
-			# Advance stage and remove Kenna from the 1st floor Sprint Room under total darkness.
-			ch8_sprint_placeholder_complete = true
-			ch8_stage = 2
-			_persist_local_story_progress()
-			get_tree().root.set_meta("ch3_office_story_stage", 9)
-			_sync_kenna_visibility()
-	)
+	await _run_comic_strip_week2_to_7()
 	_set_story_quest("ch9:_supervised_development", "Week 7 of OJT: Meet Kenna in the Backend Room on Floor 2.", "NPCKennaLouisaArizobal", "2nd Floor")
 	sequence_running = false
 	if player:
@@ -1174,6 +1232,71 @@ func _run_ch8_sprint_meeting() -> void:
 	else:
 		_set_room_indicator_visible(true)
 		_set_quest_hud_visible(true)
+
+
+func _run_comic_strip_week2_to_7() -> void:
+	# State updates that previously ran inside _show_time_skip_card's on_black callback.
+	ch8_sprint_placeholder_complete = true
+	ch8_stage = 2
+	_persist_local_story_progress()
+	get_tree().root.set_meta("ch3_office_story_stage", 9)
+	_sync_kenna_visibility()
+
+	# Instantiate and add the comic strip cutscene as a CanvasLayer (layer 50).
+	var comic_scene: PackedScene = load("res://Scenes/UI/comic_strip_week_2_to_7_fullscreen_scene.tscn")
+	var comic := comic_scene.instantiate()
+	get_tree().current_scene.add_child(comic)
+
+	# Wait for the cutscene controller to signal it's done.
+	await comic.cutscene_finished
+
+	# Clean up comic cutscene.
+	comic.queue_free()
+
+	# Show "The Next Day" title card with smooth fade transitions before resuming gameplay
+	await _show_week7_next_day_transition()
+
+
+func _show_week7_next_day_transition() -> void:
+	_set_room_indicator_visible(false)
+	if player:
+		player.can_move = false
+
+	intro_layer.visible = true
+	intro_overlay.color = Color(0.015, 0.02, 0.035, 1.0)
+	scene_header.text = "The Next Day"
+	frame_placeholder.text = "Week 7 of OJT — DJQ Corp\nReport to Kenna in the Backend Room on Floor 2."
+	scene_header.visible = true
+	frame_placeholder.visible = true
+	scene_header.modulate.a = 0.0
+	frame_placeholder.modulate.a = 0.0
+
+	# Smooth fade-in of "The Next Day" card
+	var fade_card_in := create_tween().set_parallel(true)
+	fade_card_in.tween_property(scene_header, "modulate:a", 1.0, 0.5)
+	fade_card_in.tween_property(frame_placeholder, "modulate:a", 1.0, 0.5)
+	await fade_card_in.finished
+
+	# Wait on the title card (or allow space to advance)
+	var timer := get_tree().create_timer(1.8)
+	while timer.time_left > 0.0:
+		if Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("interact"):
+			break
+		await get_tree().process_frame
+
+	# Smooth fade-out of text
+	var fade_text_out := create_tween().set_parallel(true)
+	fade_text_out.tween_property(scene_header, "modulate:a", 0.0, 0.4)
+	fade_text_out.tween_property(frame_placeholder, "modulate:a", 0.0, 0.4)
+	await fade_text_out.finished
+
+	# If transitioning to Floor 2, keep dark overlay until SceneTransition handles arrival;
+	# otherwise smoothly fade overlay to reveal gameplay
+	if ch9_arrival_scene_path.is_empty():
+		var fade_overlay_out := create_tween()
+		fade_overlay_out.tween_property(intro_overlay, "color:a", 0.0, 0.5)
+		await fade_overlay_out.finished
+		intro_layer.visible = false
 
 
 func _show_time_skip_card(title: String, hours_or_role: String, description: String, hold_dark_overlay_for_transition: bool = false, on_black: Callable = Callable()) -> void:
@@ -1715,11 +1838,16 @@ func _complete_interview_failure() -> void:
 	if player:
 		player.can_move = false
 	await _show_interview_wait()
+
+	# Souls-Style Failure Banner with CUT_04_FAIL frame 3 artwork background
+	var fail_ui := FAILURE_SCREEN_SCENE.instantiate() as CanvasLayer
+	var fail_tex: Texture2D = _get_cutscene_texture("CUT 04 FAIL - 3 of 3.jpg")
+	if fail_ui.has_method("set_background_texture") and fail_tex:
+		fail_ui.call("set_background_texture", fail_tex)
+	get_parent().add_child(fail_ui)
+
 	intro_layer.visible = false
 
-	# Souls-Style Failure Banner
-	var fail_ui := FAILURE_SCREEN_SCENE.instantiate() as CanvasLayer
-	get_parent().add_child(fail_ui)
 	fail_ui.call(
 		"show_failure",
 		"APPLICATION REJECTED",

@@ -224,7 +224,7 @@ func _start_lesson_sequence():
 	
 	# ─── DEBUG SKIP IDE ────────────────────────────────────────────
 	# @TODO: CHANGE THIS TO false WHEN DONE TESTING
-	var DEBUG_SKIP_IDE = true
+	var DEBUG_SKIP_IDE = false
 	# ─── END OF DEBUG SKIP IDE ────────────────────────────────────
 	
 	_challenge_canvas = null
@@ -1056,171 +1056,13 @@ func _ensure_teaching_canvas() -> void:
 	_teaching_canvas.add_child(img_rect)
 
 func _create_placeholder_panel() -> CenterContainer:
-	var center = CenterContainer.new()
-	center.name = "PlaceholderPanel"
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.offset_bottom = -200
-	center.offset_top = 10
-
-	var panel = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(780, 420)
-	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.09, 0.14, 0.97)
-	style.border_color = Color(0.30, 0.45, 0.75, 0.85)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(16)
-	style.set_content_margin_all(0)
-	panel.add_theme_stylebox_override("panel", style)
-	center.add_child(panel)
-
-	var outer_vbox = VBoxContainer.new()
-	outer_vbox.name = "OuterVBox"
-	outer_vbox.add_theme_constant_override("separation", 0)
-	panel.add_child(outer_vbox)
-
-	var header = PanelContainer.new()
-	header.name = "Header"
-	header.custom_minimum_size = Vector2(0, 56)
-	var header_style = StyleBoxFlat.new()
-	header_style.bg_color = Color(0.14, 0.22, 0.42, 1.0)
-	header_style.set_corner_radius_all(0)
-	header_style.corner_radius_top_left = 14
-	header_style.corner_radius_top_right = 14
-	header_style.set_content_margin_all(12)
-	header_style.content_margin_left = 20
-	header.add_theme_stylebox_override("panel", header_style)
-	outer_vbox.add_child(header)
-
-	var header_hbox = HBoxContainer.new()
-	header_hbox.add_theme_constant_override("separation", 10)
-	header.add_child(header_hbox)
-
-	var header_icon = Label.new()
-	header_icon.name = "HeaderIcon"
-	header_icon.text = "🎓"
-	header_icon.add_theme_font_size_override("font_size", 28)
-	header_icon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	header_hbox.add_child(header_icon)
-
-	var header_title = Label.new()
-	header_title.name = "HeaderTitle"
-	header_title.text = "LECTURE SLIDE"
-	header_title.add_theme_font_size_override("font_size", 18)
-	header_title.add_theme_color_override("font_color", Color(0.75, 0.85, 1.0))
-	header_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	header_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-
-	var custom_font = load("res://Textures/Fonts/Pixelify_Sans/static/PixelifySans-Regular.ttf")
-	if custom_font:
-		header_title.add_theme_font_override("font", custom_font)
-	header_hbox.add_child(header_title)
-
-	var slide_num = Label.new()
-	slide_num.name = "SlideNum"
-	slide_num.text = ""
-	slide_num.add_theme_font_size_override("font_size", 13)
-	slide_num.add_theme_color_override("font_color", Color(0.5, 0.6, 0.8, 0.7))
-	slide_num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	header_hbox.add_child(slide_num)
-
-	var body_margin = MarginContainer.new()
-	body_margin.name = "BodyMargin"
-	body_margin.add_theme_constant_override("margin_left", 32)
-	body_margin.add_theme_constant_override("margin_right", 32)
-	body_margin.add_theme_constant_override("margin_top", 20)
-	body_margin.add_theme_constant_override("margin_bottom", 24)
-	body_margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	outer_vbox.add_child(body_margin)
-
-	var body_vbox = VBoxContainer.new()
-	body_vbox.name = "BodyVBox"
-	body_vbox.add_theme_constant_override("separation", 14)
-	body_margin.add_child(body_vbox)
-
-	var slide_icon = Label.new()
-	slide_icon.name = "SlideIcon"
-	slide_icon.text = "📖"
-	slide_icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	slide_icon.add_theme_font_size_override("font_size", 44)
-	body_vbox.add_child(slide_icon)
-
-	var title_label = Label.new()
-	title_label.name = "SlideTitle"
-	title_label.text = ""
-	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_label.add_theme_font_size_override("font_size", 26)
-	title_label.add_theme_color_override("font_color", Color(0.92, 0.94, 1.0))
-	if custom_font:
-		title_label.add_theme_font_override("font", custom_font)
-	body_vbox.add_child(title_label)
-
-	var subtitle = Label.new()
-	subtitle.name = "SlideSubtitle"
-	subtitle.text = ""
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	subtitle.add_theme_font_size_override("font_size", 16)
-	subtitle.add_theme_color_override("font_color", Color(0.65, 0.70, 0.82))
-	body_vbox.add_child(subtitle)
-
-	var bullets = RichTextLabel.new()
-	bullets.name = "SlideBullets"
-	bullets.bbcode_enabled = true
-	bullets.fit_content = true
-	bullets.scroll_active = false
-	bullets.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bullets.add_theme_font_size_override("normal_font_size", 17)
-	bullets.add_theme_color_override("default_color", Color(0.82, 0.85, 0.95))
-	body_vbox.add_child(bullets)
-
-	var code_panel = PanelContainer.new()
-	code_panel.name = "CodePanel"
-	code_panel.visible = false
-	var code_style = StyleBoxFlat.new()
-	code_style.bg_color = Color(0.06, 0.07, 0.11, 0.95)
-	code_style.border_color = Color(0.25, 0.40, 0.65, 0.6)
-	code_style.set_border_width_all(1)
-	code_style.set_corner_radius_all(8)
-	code_style.set_content_margin_all(14)
-	code_panel.add_theme_stylebox_override("panel", code_style)
-	body_vbox.add_child(code_panel)
-
-	var code_label = Label.new()
-	code_label.name = "CodeText"
-	code_label.text = ""
-	code_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	code_label.add_theme_font_size_override("font_size", 15)
-	code_label.add_theme_color_override("font_color", Color(0.55, 0.90, 0.55))
-	code_panel.add_child(code_label)
-
-	var text_label = Label.new()
-	text_label.name = "Text"
-	text_label.visible = false
-	text_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	text_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text_label.add_theme_font_size_override("font_size", 22)
-	text_label.add_theme_color_override("font_color", Color(0.9, 0.9, 0.95))
-	body_vbox.add_child(text_label)
-
-	var footer = Label.new()
-	footer.name = "Footer"
-	footer.text = "— Professor Query's Lecture —"
-	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	footer.add_theme_font_size_override("font_size", 12)
-	footer.add_theme_color_override("font_color", Color(0.40, 0.45, 0.58, 0.6))
-	body_vbox.add_child(footer)
-
-	# ── Reference ──
-	var reference = Label.new()
-	reference.name = "ReferenceLabel"
-	reference.text = ""
-	reference.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	reference.add_theme_font_size_override("font_size", 11)
-	reference.add_theme_color_override("font_color", Color(0.5, 0.55, 0.65, 0.8))
-	body_vbox.add_child(reference)
-
-	return center
+	var slide_scene := load("res://Scenes/UI/lecture_slide_ui.tscn") as PackedScene
+	if slide_scene:
+		var inst := slide_scene.instantiate() as CenterContainer
+		if inst:
+			inst.name = "PlaceholderPanel"
+			return inst
+	return CenterContainer.new()
 
 func _show_teaching_slide(slide_data: Dictionary) -> void:
 	_ensure_teaching_canvas()

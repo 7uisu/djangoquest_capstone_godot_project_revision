@@ -1,0 +1,466 @@
+[gd_scene format=3 uid="uid://b0eejx3288gjo"]
+
+[ext_resource type="Script" uid="uid://uhq8ur5hi8hk" path="res://Scripts/UI/comic_strip_cutscene_controller.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://dywjttgy6mph5" path="res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf" id="2_font"]
+[ext_resource type="Script" uid="uid://cojpr808e6s7n" path="res://Scripts/UI/cloud_dialogue_bubble.gd" id="3_cloud_bubble"]
+[ext_resource type="Texture2D" uid="uid://cyb4y06qctfyc" path="res://Textures/Week 2 to 7 Comics Strip Scene/Female_1.jpg" id="5_img1"]
+[ext_resource type="Texture2D" uid="uid://c5rx2euw2hy8u" path="res://Textures/Week 2 to 7 Comics Strip Scene/Female_2.jpg" id="6_img2"]
+[ext_resource type="Texture2D" uid="uid://dc1vg5ajvmbl0" path="res://Textures/Week 2 to 7 Comics Strip Scene/Female_3.jpg" id="7_img3"]
+[ext_resource type="Texture2D" uid="uid://diy2b82nkmb2" path="res://Textures/Week 2 to 7 Comics Strip Scene/Female_4.jpg" id="8_img4"]
+[ext_resource type="Texture2D" uid="uid://g4pjt6ojdj58" path="res://Textures/Week 2 to 7 Comics Strip Scene/Female_6.jpg" id="9_10h6l"]
+[ext_resource type="Texture2D" uid="uid://dsx6jgeoewyu6" path="res://Textures/Week 2 to 7 Comics Strip Scene/Female_5.jpg" id="10_img6"]
+[ext_resource type="PackedScene" uid="uid://yns64c5mdqsh" path="res://Scenes/UI/dialogue_box.tscn" id="11_dialoguebox"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_caption"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.98, 0.96, 0.86, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.15, 0.15, 0.18, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(0, 0, 0, 0.25)
+shadow_size = 2
+
+[node name="ComicStripWeek2To7FullscreenScene" type="CanvasLayer" unique_id=1962807050]
+layer = 50
+script = ExtResource("1_script")
+
+[node name="DialogueBox" parent="." unique_id=264856106 instance=ExtResource("11_dialoguebox")]
+layer = 60
+visible = false
+
+[node name="GutterBackground" type="ColorRect" parent="." unique_id=758495805]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.07, 0.1, 1)
+
+[node name="ComicGrid" type="Control" parent="." unique_id=1539694817]
+texture_filter = 4
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel1" type="Polygon2D" parent="ComicGrid" unique_id=902563196]
+texture = ExtResource("5_img1")
+texture_offset = Vector2(-133, 0)
+polygon = PackedVector2Array(0, 0, 334, 0, 304, 256, 0, 256)
+uv = PackedVector2Array(187, 0, 1189, 0, 1099, 768, 187, 768)
+
+[node name="PanelNumber" type="Label" parent="ComicGrid/Panel1" unique_id=2117724309]
+offset_left = 8.0
+offset_top = 4.0
+offset_right = 36.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.45)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "#1"
+
+[node name="CaptionBox" type="PanelContainer" parent="ComicGrid/Panel1" unique_id=1910982223]
+offset_left = 8.0
+offset_top = 214.0
+offset_right = 195.0
+offset_bottom = 246.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_caption")
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel1/CaptionBox" unique_id=1955159011]
+layout_mode = 2
+
+[node name="CaptionLabel" type="Label" parent="ComicGrid/Panel1/CaptionBox/Margin" unique_id=731808585]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.15, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "Week 2 — The Reality Check"
+autowrap_mode = 3
+
+[node name="CloudDialogueBox" type="Control" parent="ComicGrid/Panel1" unique_id=2034073588]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 186.0
+offset_top = 8.0
+offset_right = 315.0
+offset_bottom = 102.0
+script = ExtResource("3_cloud_bubble")
+pointer_anchor_x = 0.05
+pointer_offset = Vector2(-23, 18)
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel1/CloudDialogueBox" unique_id=219210403]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="CloudLabel" type="Label" parent="ComicGrid/Panel1/CloudDialogueBox/Margin" unique_id=756671674]
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.12, 0.14, 0.22, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "\"So many repositories and legacy files... where do I even start?\""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Panel2" type="Polygon2D" parent="ComicGrid" unique_id=670862502]
+texture = ExtResource("6_img2")
+polygon = PackedVector2Array(346, 0, 654, 0, 684, 280, 316, 280)
+uv = PackedVector2Array(265.6, 0, 1110.4, 0, 1192.7, 768, 183.3, 768)
+
+[node name="PanelNumber" type="Label" parent="ComicGrid/Panel2" unique_id=714019071]
+offset_left = 356.0
+offset_top = 4.0
+offset_right = 384.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.45)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "#2"
+
+[node name="CaptionBox" type="PanelContainer" parent="ComicGrid/Panel2" unique_id=10832020]
+offset_left = 356.0
+offset_top = 22.0
+offset_right = 560.0
+offset_bottom = 54.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_caption")
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel2/CaptionBox" unique_id=865855498]
+layout_mode = 2
+
+[node name="CaptionLabel" type="Label" parent="ComicGrid/Panel2/CaptionBox/Margin" unique_id=1867581518]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.15, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "Week 3 — Standups & Planning"
+autowrap_mode = 3
+
+[node name="CloudDialogueBox" type="Control" parent="ComicGrid/Panel2" unique_id=852742446]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 390.0
+offset_top = 180.0
+offset_right = 620.0
+offset_bottom = 254.0
+script = ExtResource("3_cloud_bubble")
+pointer_side = 1
+pointer_offset = Vector2(-23, 18)
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel2/CloudDialogueBox" unique_id=1638170490]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="CloudLabel" type="Label" parent="ComicGrid/Panel2/CloudDialogueBox/Margin" unique_id=1961191231]
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.12, 0.14, 0.22, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "\"Ivana: 'Blockers are normal. Keep communication open and tickets tracked.'\""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Panel3" type="Polygon2D" parent="ComicGrid" unique_id=1300430964]
+texture = ExtResource("7_img3")
+polygon = PackedVector2Array(666, 0, 992, 0, 992, 256, 696, 256)
+uv = PackedVector2Array(199, 0, 1177, 0, 1177, 768, 289, 768)
+
+[node name="PanelNumber" type="Label" parent="ComicGrid/Panel3" unique_id=2096685017]
+offset_left = 676.0
+offset_top = 4.0
+offset_right = 704.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.45)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "#3"
+
+[node name="CaptionBox" type="PanelContainer" parent="ComicGrid/Panel3" unique_id=74224189]
+offset_left = 676.0
+offset_top = 22.0
+offset_right = 880.0
+offset_bottom = 54.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_caption")
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel3/CaptionBox" unique_id=805630203]
+layout_mode = 2
+
+[node name="CaptionLabel" type="Label" parent="ComicGrid/Panel3/CaptionBox/Margin" unique_id=1534047202]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.15, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "Week 4 — Peer Debugging"
+autowrap_mode = 3
+
+[node name="CloudDialogueBox" type="Control" parent="ComicGrid/Panel3" unique_id=1199702133]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 759.0
+offset_top = 168.0
+offset_right = 955.0
+offset_bottom = 242.0
+script = ExtResource("3_cloud_bubble")
+pointer_side = 1
+pointer_anchor_x = 0.9
+pointer_offset = Vector2(9, 26)
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel3/CloudDialogueBox" unique_id=1484966112]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="CloudLabel" type="Label" parent="ComicGrid/Panel3/CloudDialogueBox/Margin" unique_id=1016947548]
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.12, 0.14, 0.22, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "\"Co-worker: 'Don't panic! Check the logs right here—it's just a serializer mismatch.'\""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Panel4" type="Polygon2D" parent="ComicGrid" unique_id=1581727665]
+texture = ExtResource("8_img4")
+polygon = PackedVector2Array(0, 268, 298, 268, 268, 544, 0, 544)
+uv = PackedVector2Array(273.4, 0, 1102.6, 0, 1019.1, 768, 273.4, 768)
+
+[node name="PanelNumber" type="Label" parent="ComicGrid/Panel4" unique_id=357579687]
+offset_left = 8.0
+offset_top = 274.0
+offset_right = 36.0
+offset_bottom = 290.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.45)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "#4"
+
+[node name="CaptionBox" type="PanelContainer" parent="ComicGrid/Panel4" unique_id=1067835551]
+offset_left = 8.0
+offset_top = 292.0
+offset_right = 210.0
+offset_bottom = 324.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_caption")
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel4/CaptionBox" unique_id=1044778063]
+layout_mode = 2
+
+[node name="CaptionLabel" type="Label" parent="ComicGrid/Panel4/CaptionBox/Margin" unique_id=1766121852]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.15, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "Week 5 — Stepping Up"
+autowrap_mode = 3
+
+[node name="CloudDialogueBox" type="Control" parent="ComicGrid/Panel4" unique_id=1103714076]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 40.0
+offset_top = 440.0
+offset_right = 260.0
+offset_bottom = 515.0
+script = ExtResource("3_cloud_bubble")
+pointer_side = 1
+pointer_anchor_x = 0.75
+pointer_offset = Vector2(-26, 18)
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel4/CloudDialogueBox" unique_id=1006062112]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="CloudLabel" type="Label" parent="ComicGrid/Panel4/CloudDialogueBox/Margin" unique_id=1365387506]
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.12, 0.14, 0.22, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "\"Ivana: 'You handled the bug queue cleanly. I\\'m giving you a real backend feature.'\""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Panel5" type="Polygon2D" parent="ComicGrid" unique_id=911743568]
+texture = ExtResource("9_10h6l")
+polygon = PackedVector2Array(310, 292, 678, 292, 708, 544, 280, 544)
+uv = PackedVector2Array(127.2, 0, 1248.8, 0, 1340.2, 768, 35.8, 768)
+
+[node name="PanelNumber" type="Label" parent="ComicGrid/Panel5" unique_id=2023939312]
+offset_left = 320.0
+offset_top = 298.0
+offset_right = 348.0
+offset_bottom = 314.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.45)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "#5"
+
+[node name="CaptionBox" type="PanelContainer" parent="ComicGrid/Panel5" unique_id=1595272016]
+offset_left = 320.0
+offset_top = 316.0
+offset_right = 515.0
+offset_bottom = 348.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_caption")
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel5/CaptionBox" unique_id=1256190017]
+layout_mode = 2
+
+[node name="CaptionLabel" type="Label" parent="ComicGrid/Panel5/CaptionBox/Margin" unique_id=768373161]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.15, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "Week 6 — The Logic Puzzle"
+autowrap_mode = 3
+
+[node name="CloudDialogueBox" type="Control" parent="ComicGrid/Panel5" unique_id=1237522261]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 332.0
+offset_top = 451.0
+offset_right = 557.0
+offset_bottom = 526.0
+script = ExtResource("3_cloud_bubble")
+pointer_side = 1
+pointer_anchor_x = 0.95
+pointer_offset = Vector2(19, 18)
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel5/CloudDialogueBox" unique_id=17495659]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="CloudLabel" type="Label" parent="ComicGrid/Panel5/CloudDialogueBox/Margin" unique_id=1546714353]
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.12, 0.14, 0.22, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "\"Wait... if the models are linked like this, how does the reverse lookup resolve?\""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Panel6" type="Polygon2D" parent="ComicGrid" unique_id=277537540]
+texture = ExtResource("10_img6")
+polygon = PackedVector2Array(690, 268, 992, 268, 992, 544, 720, 544)
+uv = PackedVector2Array(267.8, 0, 1108.2, 0, 1108.2, 768, 351.3, 768)
+
+[node name="PanelNumber" type="Label" parent="ComicGrid/Panel6" unique_id=957758272]
+offset_left = 700.0
+offset_top = 274.0
+offset_right = 728.0
+offset_bottom = 290.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.45)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "#6"
+
+[node name="CaptionBox" type="PanelContainer" parent="ComicGrid/Panel6" unique_id=1275851805]
+offset_left = 700.0
+offset_top = 292.0
+offset_right = 910.0
+offset_bottom = 324.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_caption")
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel6/CaptionBox" unique_id=1965777846]
+layout_mode = 2
+
+[node name="CaptionLabel" type="Label" parent="ComicGrid/Panel6/CaptionBox/Margin" unique_id=429757137]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.15, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "Week 7 — 120 Hours Logged"
+autowrap_mode = 3
+
+[node name="CloudDialogueBox" type="Control" parent="ComicGrid/Panel6" unique_id=209127521]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 725.0
+offset_top = 440.0
+offset_right = 960.0
+offset_bottom = 515.0
+script = ExtResource("3_cloud_bubble")
+pointer_side = 1
+pointer_anchor_x = 0.65
+pointer_offset = Vector2(13, 18)
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel6/CloudDialogueBox" unique_id=924713862]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="CloudLabel" type="Label" parent="ComicGrid/Panel6/CloudDialogueBox/Margin" unique_id=1205147792]
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.12, 0.14, 0.22, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "\"Exhausting weeks and steep learning curves... but I'm doing it. I can handle this.\""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

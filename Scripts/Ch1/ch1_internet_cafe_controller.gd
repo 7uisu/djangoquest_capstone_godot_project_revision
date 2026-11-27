@@ -307,6 +307,8 @@ func _start_cutscene():
 
 	ui.load_challenge(ch1_data)
 	ui.lock_typing(true) # lock while talking
+	if ui.has_method("is_intro_active") and ui.is_intro_active():
+		await ui.intro_dismissed
 
 	# Guidance dialogue ON TOP of the IDE (layer is already raised)
 	if dialogue_box:

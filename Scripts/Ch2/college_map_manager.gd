@@ -51,7 +51,7 @@ func _ready() -> void:
 
 	# ── DEBUG: Skip all college challenges ──────────────────────────────
 	# @TODO: Set to false before final build
-	var DEBUG_SKIP_ALL_COLLEGE := true
+	var DEBUG_SKIP_ALL_COLLEGE := false
 	if DEBUG_SKIP_ALL_COLLEGE and cd:
 		# Mark all professor lessons done
 		for flag in PROF_KEY_MAP.values():

@@ -5,54 +5,70 @@
 [ext_resource type="FontFile" uid="uid://dywjttgy6mph5" path="res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf" id="3_button_font"]
 [ext_resource type="Texture2D" uid="uid://dpp4mf23w3v8c" path="res://Textures/Player/Sprites/Mateo.png" id="4_male_sprite"]
 [ext_resource type="Texture2D" uid="uid://cxnl5c3koxf3r" path="res://Textures/Player/Sprites/Solmi.png" id="5_female_sprite"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/desk_backdrop.tscn" id="6_desk_backdrop"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.08, 0.08, 0.16, 0.9)
+bg_color = Color(0.05, 0.08, 0.14, 0.88)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.4, 0.5, 0.8, 0.7)
+border_color = Color(0.32, 0.48, 0.82, 0.88)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 18
+shadow_offset = Vector2(0, 8)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_avatar_card"]
+bg_color = Color(0.09, 0.13, 0.22, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.28, 0.42, 0.72, 0.75)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+bg_color = Color(0.14, 0.28, 0.56, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.42, 0.62, 0.95, 0.9)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
-bg_color = Color(0.12, 0.14, 0.25, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.4, 0.5, 0.8, 0.8)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
-bg_color = Color(0.18, 0.22, 0.4, 1)
+bg_color = Color(0.2, 0.38, 0.72, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.55, 0.65, 1, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+border_color = Color(0.62, 0.78, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
-bg_color = Color(0.08, 0.1, 0.2, 1)
+bg_color = Color(0.1, 0.2, 0.42, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.3, 0.4, 0.7, 0.6)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+border_color = Color(0.35, 0.52, 0.85, 0.7)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_male_preview"]
 atlas = ExtResource("4_male_sprite")
@@ -71,7 +87,11 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
+[node name="DeskBackdrop" parent="." instance=ExtResource("6_desk_backdrop")]
+layout_mode = 1
+
 [node name="Background" type="ColorRect" parent="."]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -80,18 +100,37 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.04, 0.04, 0.1, 1)
 
+[node name="SelectionCard" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -290.0
+offset_top = -195.0
+offset_right = 290.0
+offset_bottom = 195.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
 [node name="TitleLabel" type="Label" parent="."]
 layout_mode = 1
-anchors_preset = 5
+anchors_preset = 8
 anchor_left = 0.5
+anchor_top = 0.5
 anchor_right = 0.5
-offset_left = -200.0
-offset_top = 40.0
-offset_right = 200.0
-offset_bottom = 80.0
+anchor_bottom = 0.5
+offset_left = -230.0
+offset_top = -170.0
+offset_right = 230.0
+offset_bottom = -132.0
 grow_horizontal = 2
-theme_override_colors/font_color = Color(0.65, 0.82, 1, 1)
-theme_override_colors/font_shadow_color = Color(0.15, 0.2, 0.5, 0.8)
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.84, 0.92, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.1, 0.16, 0.4, 0.85)
 theme_override_fonts/font = ExtResource("2_title_font")
 theme_override_font_sizes/font_size = 24
 text = "Choose Your Character"
@@ -102,80 +141,109 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 40.0
+offset_top = 18.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="CenterContainer"]
 layout_mode = 2
-theme_override_constants/separation = 80
+theme_override_constants/separation = 56
 
 [node name="MalePanel" type="VBoxContainer" parent="CenterContainer/HBoxContainer"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="MalePreview" type="TextureRect" parent="CenterContainer/HBoxContainer/MalePanel"]
+[node name="AvatarFrame" type="PanelContainer" parent="CenterContainer/HBoxContainer/MalePanel"]
+custom_minimum_size = Vector2(168, 168)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_avatar_card")
+
+[node name="MalePreview" type="TextureRect" parent="CenterContainer/HBoxContainer/MalePanel/AvatarFrame"]
 custom_minimum_size = Vector2(128, 128)
 layout_mode = 2
 size_flags_horizontal = 4
+size_flags_vertical = 4
 texture = SubResource("AtlasTexture_male_preview")
 expand_mode = 1
 stretch_mode = 5
 texture_filter = 1
 
+[node name="MaleName" type="Label" parent="CenterContainer/HBoxContainer/MalePanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.92, 1, 1)
+theme_override_fonts/font = ExtResource("3_button_font")
+theme_override_font_sizes/font_size = 15
+text = "Mateo"
+horizontal_alignment = 1
+
 [node name="MaleButton" type="Button" parent="CenterContainer/HBoxContainer/MalePanel"]
-custom_minimum_size = Vector2(140, 36)
+custom_minimum_size = Vector2(168, 38)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_colors/font_color = Color(0.9, 0.92, 1, 1)
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_button_font")
 theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-text = "Select"
+text = "Select Mateo"
 
 [node name="FemalePanel" type="VBoxContainer" parent="CenterContainer/HBoxContainer"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="FemalePreview" type="TextureRect" parent="CenterContainer/HBoxContainer/FemalePanel"]
+[node name="AvatarFrame" type="PanelContainer" parent="CenterContainer/HBoxContainer/FemalePanel"]
+custom_minimum_size = Vector2(168, 168)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_avatar_card")
+
+[node name="FemalePreview" type="TextureRect" parent="CenterContainer/HBoxContainer/FemalePanel/AvatarFrame"]
 custom_minimum_size = Vector2(128, 128)
 layout_mode = 2
 size_flags_horizontal = 4
+size_flags_vertical = 4
 texture = SubResource("AtlasTexture_female_preview")
 expand_mode = 1
 stretch_mode = 5
 texture_filter = 1
 
+[node name="FemaleName" type="Label" parent="CenterContainer/HBoxContainer/FemalePanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.92, 1, 1)
+theme_override_fonts/font = ExtResource("3_button_font")
+theme_override_font_sizes/font_size = 15
+text = "Solmi"
+horizontal_alignment = 1
+
 [node name="FemaleButton" type="Button" parent="CenterContainer/HBoxContainer/FemalePanel"]
-custom_minimum_size = Vector2(140, 36)
+custom_minimum_size = Vector2(168, 38)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_colors/font_color = Color(0.9, 0.92, 1, 1)
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_button_font")
 theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-text = "Select"
+text = "Select Solmi"
 
 [node name="BackLabel" type="Label" parent="."]
 layout_mode = 1
-anchors_preset = 7
+anchors_preset = 8
 anchor_left = 0.5
-anchor_top = 1.0
+anchor_top = 0.5
 anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -100.0
-offset_top = -40.0
-offset_right = 100.0
+anchor_bottom = 0.5
+offset_left = -120.0
+offset_top = 156.0
+offset_right = 120.0
+offset_bottom = 180.0
 grow_horizontal = 2
-grow_vertical = 0
-theme_override_colors/font_color = Color(0.5, 0.55, 0.7, 0.6)
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.62, 0.72, 0.88, 0.85)
 theme_override_fonts/font = ExtResource("3_button_font")
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 12
 text = "Press Esc to go back"
 horizontal_alignment = 1

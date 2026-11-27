@@ -118,6 +118,7 @@ func get_animation_direction(direction: String) -> String:
 			return direction if direction in ["right", "left", "up", "down"] else "down"
 
 func play_idle_animation(direction: String) -> void:
+	animated_sprite.speed_scale = 1.0
 	var anim_dir = get_animation_direction(direction)
 	if character_data.selected_gender == "male":
 		animated_sprite.play("male_idle_" + anim_dir)
@@ -125,6 +126,10 @@ func play_idle_animation(direction: String) -> void:
 		animated_sprite.play("female_idle_" + anim_dir)
 
 func play_walk_animation(direction: String) -> void:
+	if Input.is_action_pressed("sprint"):
+		animated_sprite.speed_scale = SPRINT_MULTIPLIER
+	else:
+		animated_sprite.speed_scale = 1.0
 	var anim_dir = get_animation_direction(direction)
 	if character_data.selected_gender == "male":
 		animated_sprite.play("male_walking_" + anim_dir)
@@ -132,6 +137,7 @@ func play_walk_animation(direction: String) -> void:
 		animated_sprite.play("female_walking_" + anim_dir)
 
 func play_sitting_animation(direction: String) -> void:
+	animated_sprite.speed_scale = 1.0
 	var anim_dir = direction if direction in ["right", "left", "up", "down"] else "down"
 	if character_data.selected_gender == "male":
 		animated_sprite.play("male_sitting_" + anim_dir)

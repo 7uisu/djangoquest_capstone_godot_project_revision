@@ -190,7 +190,7 @@ func _start_lesson_sequence():
 		
 	# ─── DEBUG SKIP IDE ────────────────────────────────────────────
 	# @TODO: CHANGE THIS TO false WHEN DONE TESTING
-	var DEBUG_SKIP_IDE = true
+	var DEBUG_SKIP_IDE = false
 	# ─── END OF DEBUG SKIP IDE ────────────────────────────────────
 	
 	# IDE is created lazily on first challenge (after teaching placeholders).
@@ -430,7 +430,14 @@ func _play_module_1_web_basics(skip_ide: bool):
 		])
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
-	
+
+	await _run_slide_quick_check(
+		"Which HTTP method is used when you visit a webpage URL?",
+		["POST — submits form data", "GET — requests a page", "DELETE — removes a route"],
+		1,
+		"Visiting a URL sends a GET request."
+	)
+
 	await _transition_from_teaching_to_ide(skip_ide)
 	
 	# ─── Coding Challenge ─────────────────────────────────────────
@@ -456,6 +463,8 @@ func _play_module_1_web_basics(skip_ide: bool):
 	ch_data["project_tree"] = {"request.txt": "file", "index.html": "file", "style.css": "file", "layout.css": "file", "responsive.css": "file"}
 	ui.load_challenge(ch_data)
 	ui.lock_typing(true)
+	if ui.has_method("is_intro_active") and ui.is_intro_active():
+		await ui.intro_dismissed
 
 	# ── Overflow Stack Spotlight Tutorial (first time only) ────────────
 	var cd = get_node_or_null("/root/CharacterData")
@@ -582,7 +591,7 @@ func _play_module_2_html(skip_ide: bool):
 		])
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
-	
+
 	await _transition_from_teaching_to_ide(skip_ide)
 	
 	# ─── Coding Challenge ─────────────────────────────────────────
@@ -612,6 +621,8 @@ func _play_module_2_html(skip_ide: bool):
 	ch_data["project_tree"] = {"request.txt": "file", "index.html": "file", "style.css": "file", "layout.css": "file", "responsive.css": "file"}
 	ui.load_challenge(ch_data)
 	ui.lock_typing(true)
+	if ui.has_method("is_intro_active") and ui.is_intro_active():
+		await ui.intro_dismissed
 	
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -693,7 +704,14 @@ func _play_module_3_css(skip_ide: bool):
 		])
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
-	
+
+	await _run_slide_quick_check(
+		"In the CSS Box Model, which property adds space INSIDE the border?",
+		["margin", "padding", "outline"],
+		1,
+		"Padding creates space inside the border around content."
+	)
+
 	await _transition_from_teaching_to_ide(skip_ide)
 	
 	# ─── Coding Challenge ─────────────────────────────────────────
@@ -724,6 +742,8 @@ func _play_module_3_css(skip_ide: bool):
 	ch_data["project_tree"] = {"request.txt": "file", "index.html": "file", "style.css": "file", "layout.css": "file", "responsive.css": "file"}
 	ui.load_challenge(ch_data)
 	ui.lock_typing(true)
+	if ui.has_method("is_intro_active") and ui.is_intro_active():
+		await ui.intro_dismissed
 	
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -804,7 +824,7 @@ func _play_module_4_flexbox(skip_ide: bool):
 		])
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
-	
+
 	await _transition_from_teaching_to_ide(skip_ide)
 	
 	# ─── Coding Challenge ─────────────────────────────────────────
@@ -835,6 +855,8 @@ func _play_module_4_flexbox(skip_ide: bool):
 	ch_data["project_tree"] = {"request.txt": "file", "index.html": "file", "style.css": "file", "layout.css": "file", "responsive.css": "file"}
 	ui.load_challenge(ch_data)
 	ui.lock_typing(true)
+	if ui.has_method("is_intro_active") and ui.is_intro_active():
+		await ui.intro_dismissed
 	
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -915,7 +937,14 @@ func _play_module_5_responsiveness(skip_ide: bool):
 		])
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
-	
+
+	await _run_slide_quick_check(
+		"Which CSS rule adapts a layout for screens 600px wide or smaller?",
+		["@media (max-width: 600px)", "@import (width <= 600px)", "@screen (min-size: 600px)"],
+		0,
+		"@media (max-width: 600px) targets narrow screens."
+	)
+
 	await _transition_from_teaching_to_ide(skip_ide)
 	
 	# ─── Coding Challenge ─────────────────────────────────────────
@@ -948,6 +977,8 @@ func _play_module_5_responsiveness(skip_ide: bool):
 	ch_data["project_tree"] = {"request.txt": "file", "index.html": "file", "style.css": "file", "layout.css": "file", "responsive.css": "file"}
 	ui.load_challenge(ch_data)
 	ui.lock_typing(true)
+	if ui.has_method("is_intro_active") and ui.is_intro_active():
+		await ui.intro_dismissed
 	
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -1208,195 +1239,21 @@ func _ensure_teaching_canvas() -> void:
 
 
 func _create_placeholder_panel() -> CenterContainer:
-	var center = CenterContainer.new()
-	center.name = "PlaceholderPanel"
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	# Push the panel upward so it sits ABOVE the dialogue box (~180px at bottom)
-	center.offset_bottom = -200
-	center.offset_top = 10
+	var slide_scene := load("res://Scenes/UI/lecture_slide_ui.tscn") as PackedScene
+	if slide_scene:
+		var inst := slide_scene.instantiate() as CenterContainer
+		if inst:
+			inst.name = "PlaceholderPanel"
+			return inst
+	return CenterContainer.new()
 
-	var panel = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(780, 420)
-	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.09, 0.14, 0.97)
-	style.border_color = Color(0.30, 0.45, 0.75, 0.85)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(16)
-	style.set_content_margin_all(0)
-	panel.add_theme_stylebox_override("panel", style)
-	center.add_child(panel)
+func _run_slide_quick_check(question: String, options: Array, correct_index: int, explanation: String = "") -> void:
+	if not _teaching_canvas:
+		return
+	var placeholder = _teaching_canvas.get_node_or_null("PlaceholderPanel")
+	if placeholder and placeholder.has_method("run_quick_check"):
+		await placeholder.run_quick_check(question, options, correct_index, explanation)
 
-	# ── Outer VBox (header bar + body) ──
-	var outer_vbox = VBoxContainer.new()
-	outer_vbox.name = "OuterVBox"
-	outer_vbox.add_theme_constant_override("separation", 0)
-	panel.add_child(outer_vbox)
-
-	# ── Header bar (gradient-like accent strip) ──
-	var header = PanelContainer.new()
-	header.name = "Header"
-	header.custom_minimum_size = Vector2(0, 56)
-	var header_style = StyleBoxFlat.new()
-	header_style.bg_color = Color(0.14, 0.22, 0.42, 1.0)
-	header_style.set_corner_radius_all(0)
-	header_style.corner_radius_top_left = 14
-	header_style.corner_radius_top_right = 14
-	header_style.set_content_margin_all(12)
-	header_style.content_margin_left = 20
-	header.add_theme_stylebox_override("panel", header_style)
-	outer_vbox.add_child(header)
-
-	var header_hbox = HBoxContainer.new()
-	header_hbox.add_theme_constant_override("separation", 10)
-	header.add_child(header_hbox)
-
-	var header_icon = Label.new()
-	header_icon.name = "HeaderIcon"
-	header_icon.text = "🎓"
-	header_icon.add_theme_font_size_override("font_size", 28)
-	header_icon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	header_hbox.add_child(header_icon)
-
-	var header_title = Label.new()
-	header_title.name = "HeaderTitle"
-	header_title.text = "LECTURE SLIDE"
-	header_title.add_theme_font_size_override("font_size", 18)
-	header_title.add_theme_color_override("font_color", Color(0.75, 0.85, 1.0))
-	header_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	header_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-
-	var custom_font = load("res://Textures/Fonts/Pixelify_Sans/static/PixelifySans-Regular.ttf")
-	if custom_font:
-		header_title.add_theme_font_override("font", custom_font)
-	header_hbox.add_child(header_title)
-
-	var slide_num = Label.new()
-	slide_num.name = "SlideNum"
-	slide_num.text = ""
-	slide_num.add_theme_font_size_override("font_size", 13)
-	slide_num.add_theme_color_override("font_color", Color(0.5, 0.6, 0.8, 0.7))
-	slide_num.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	header_hbox.add_child(slide_num)
-
-	# ── Body area ──
-	var body_margin = MarginContainer.new()
-	body_margin.name = "BodyMargin"
-	body_margin.add_theme_constant_override("margin_left", 32)
-	body_margin.add_theme_constant_override("margin_right", 32)
-	body_margin.add_theme_constant_override("margin_top", 20)
-	body_margin.add_theme_constant_override("margin_bottom", 24)
-	body_margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	outer_vbox.add_child(body_margin)
-
-	var body_vbox = VBoxContainer.new()
-	body_vbox.name = "BodyVBox"
-	body_vbox.add_theme_constant_override("separation", 14)
-	body_margin.add_child(body_vbox)
-
-	# ── slide icon (big centered emoji) ──
-	var slide_icon = Label.new()
-	slide_icon.name = "SlideIcon"
-	slide_icon.text = "📖"
-	slide_icon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	slide_icon.add_theme_font_size_override("font_size", 44)
-	body_vbox.add_child(slide_icon)
-
-	# ── Slide title ──
-	var title_label = Label.new()
-	title_label.name = "SlideTitle"
-	title_label.text = ""
-	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_label.add_theme_font_size_override("font_size", 26)
-	title_label.add_theme_color_override("font_color", Color(0.92, 0.94, 1.0))
-	if custom_font:
-		title_label.add_theme_font_override("font", custom_font)
-	body_vbox.add_child(title_label)
-
-	# ── Subtitle / description ──
-	var subtitle = Label.new()
-	subtitle.name = "SlideSubtitle"
-	subtitle.text = ""
-	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	subtitle.add_theme_font_size_override("font_size", 16)
-	subtitle.add_theme_color_override("font_color", Color(0.65, 0.70, 0.82))
-	body_vbox.add_child(subtitle)
-
-	# ── Bullet points area (RichTextLabel for formatting) ──
-	var bullets = RichTextLabel.new()
-	bullets.name = "SlideBullets"
-	bullets.bbcode_enabled = true
-	bullets.fit_content = true
-	bullets.scroll_active = false
-	bullets.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bullets.add_theme_font_size_override("normal_font_size", 17)
-	bullets.add_theme_color_override("default_color", Color(0.82, 0.85, 0.95))
-	body_vbox.add_child(bullets)
-
-	# ── Code example panel (hidden by default) ──
-	var code_panel = PanelContainer.new()
-	code_panel.name = "CodePanel"
-	code_panel.visible = false
-	var code_style = StyleBoxFlat.new()
-	code_style.bg_color = Color(0.06, 0.07, 0.11, 0.95)
-	code_style.border_color = Color(0.25, 0.40, 0.65, 0.6)
-	code_style.set_border_width_all(1)
-	code_style.set_corner_radius_all(8)
-	code_style.set_content_margin_all(14)
-	code_panel.add_theme_stylebox_override("panel", code_style)
-	body_vbox.add_child(code_panel)
-
-	var code_label = Label.new()
-	code_label.name = "CodeText"
-	code_label.text = ""
-	code_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	code_label.add_theme_font_size_override("font_size", 15)
-	code_label.add_theme_color_override("font_color", Color(0.55, 0.90, 0.55))
-	code_panel.add_child(code_label)
-
-	# ── Legacy fallback text ──
-	var text_label = Label.new()
-	text_label.name = "Text"
-	text_label.visible = false
-	text_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	text_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text_label.add_theme_font_size_override("font_size", 22)
-	text_label.add_theme_color_override("font_color", Color(0.9, 0.9, 0.95))
-	body_vbox.add_child(text_label)
-
-	# ── Footer ──
-	var footer = Label.new()
-	footer.name = "Footer"
-	footer.text = "— Professor Markup's Lecture —"
-	footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	footer.add_theme_font_size_override("font_size", 12)
-	footer.add_theme_color_override("font_color", Color(0.40, 0.45, 0.58, 0.6))
-	body_vbox.add_child(footer)
-
-	# ── Reference ──
-	var reference = Label.new()
-	reference.name = "ReferenceLabel"
-	reference.text = ""
-	reference.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	reference.add_theme_font_size_override("font_size", 11)
-	reference.add_theme_color_override("font_color", Color(0.5, 0.55, 0.65, 0.8))
-	body_vbox.add_child(reference)
-
-	return center
-
-
-# ── Structured Teaching Slide ─────────────────────────────────────────
-# Richer alternative to _show_placeholder_image — displays a polished
-# lecture slide with title, bullets, optional code, and slide numbering.
-#
-# slide_data keys:
-#   icon       : String (emoji)         — default "📖"
-#   title      : String                 — big slide title
-#   subtitle   : String                 — smaller description
-#   bullets    : Array[String]          — bullet-point lines (BBCode ok)
-#   code       : String                 — optional code example shown in a code panel
-#   slide_num  : String                 — e.g. "1 / 10" shown in header
 
 func _show_teaching_slide(slide_data: Dictionary) -> void:
 	_ensure_teaching_canvas()
@@ -1480,35 +1337,48 @@ func _show_teaching_slide(slide_data: Dictionary) -> void:
 # ── Dialogue Log Overlay UI ──────────────────────────────────────────
 
 func _create_log_button(parent_canvas: CanvasLayer):
-	if parent_canvas.get_node_or_null("LogButton"):
+	if parent_canvas.find_child("LogButton", true, false):
 		return
 	var btn = Button.new()
 	btn.name = "LogButton"
 	btn.text = "📜 Log"
-	btn.custom_minimum_size = Vector2(70, 30)
-	btn.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	btn.offset_left = 10
-	btn.offset_right = 80
-	btn.offset_top = 6
-	btn.offset_bottom = 36
+	btn.custom_minimum_size = Vector2(78, 30)
+	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+	btn.add_theme_font_override("font", pixel_font)
+	btn.add_theme_font_size_override("font_size", 12)
+	btn.add_theme_color_override("font_color", Color(0.86, 0.92, 1.0))
+	btn.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0))
 
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.18, 0.18, 0.28, 0.9)
-	style.border_color = Color(0.45, 0.55, 0.85, 0.8)
+	style.bg_color = Color(0.11, 0.16, 0.27, 0.96)
+	style.border_color = Color(0.36, 0.54, 0.88, 0.85)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(6)
-	style.set_content_margin_all(4)
+	style.set_content_margin_all(6)
 	btn.add_theme_stylebox_override("normal", style)
 
 	var hover_style = style.duplicate()
-	hover_style.bg_color = Color(0.25, 0.25, 0.4, 0.95)
+	hover_style.bg_color = Color(0.18, 0.26, 0.42, 1.0)
+	hover_style.border_color = Color(0.58, 0.76, 1.0, 1.0)
 	btn.add_theme_stylebox_override("hover", hover_style)
 
-	btn.add_theme_color_override("font_color", Color(0.8, 0.85, 1.0))
-	btn.add_theme_font_size_override("font_size", 12)
-
 	btn.pressed.connect(_toggle_log_overlay)
-	parent_canvas.add_child(btn)
+
+	var title_bar := _challenge_ui.get_node_or_null("IDEScreen/TitleBar") if is_instance_valid(_challenge_ui) else null
+	if title_bar:
+		title_bar.add_child(btn)
+		var item_btn := title_bar.get_node_or_null("ItemButton")
+		if item_btn:
+			title_bar.move_child(btn, item_btn.get_index())
+	else:
+		btn.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		btn.offset_left = -92
+		btn.offset_right = -14
+		btn.offset_top = 6
+		btn.offset_bottom = 36
+		parent_canvas.add_child(btn)
 
 func _toggle_log_overlay():
 	if _log_overlay and is_instance_valid(_log_overlay):
@@ -1532,49 +1402,73 @@ func _toggle_log_overlay():
 	var panel = PanelContainer.new()
 	panel.name = "LogPanel"
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.offset_left = -300
-	panel.offset_right = 300
-	panel.offset_top = -250
-	panel.offset_bottom = 250
+	panel.offset_left = -320
+	panel.offset_right = 320
+	panel.offset_top = -245
+	panel.offset_bottom = 245
 
 	var panel_style = StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.08, 0.08, 0.14, 0.95)
-	panel_style.border_color = Color(0.45, 0.55, 0.85, 0.9)
+	panel_style.bg_color = Color(0.055, 0.08, 0.145, 0.97)
+	panel_style.border_color = Color(0.34, 0.52, 0.88, 0.92)
 	panel_style.set_border_width_all(2)
-	panel_style.set_corner_radius_all(10)
-	panel_style.set_content_margin_all(16)
+	panel_style.set_corner_radius_all(12)
+	panel_style.shadow_color = Color(0, 0, 0, 0.5)
+	panel_style.shadow_size = 16
+	panel_style.shadow_offset = Vector2(0, 8)
+	panel_style.set_content_margin_all(18)
 	panel.add_theme_stylebox_override("panel", panel_style)
 	_log_overlay.add_child(panel)
 
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+
 	var vbox = VBoxContainer.new()
 	vbox.name = "VBox"
-	vbox.add_theme_constant_override("separation", 8)
+	vbox.add_theme_constant_override("separation", 10)
 	panel.add_child(vbox)
 
 	var title_bar = HBoxContainer.new()
+	title_bar.add_theme_constant_override("separation", 10)
 	vbox.add_child(title_bar)
 
+	var title_col = VBoxContainer.new()
+	title_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_col.add_theme_constant_override("separation", 2)
+	title_bar.add_child(title_col)
+
 	var title = Label.new()
-	title.text = "📜 Dialogue Log"
-	title.add_theme_font_size_override("font_size", 18)
-	title.add_theme_color_override("font_color", Color(0.65, 0.82, 1.0))
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_bar.add_child(title)
+	title.text = "📜  Dialogue Log"
+	title.add_theme_font_override("font", pixel_font)
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", Color(0.86, 0.93, 1.0))
+	title_col.add_child(title)
+
+	var subtitle = Label.new()
+	subtitle.text = "Recent lecture & guidance transcript"
+	subtitle.add_theme_font_override("font", pixel_font)
+	subtitle.add_theme_font_size_override("font_size", 11)
+	subtitle.add_theme_color_override("font_color", Color(0.58, 0.68, 0.84))
+	title_col.add_child(subtitle)
 
 	var close_btn = Button.new()
 	close_btn.text = "✕"
-	close_btn.custom_minimum_size = Vector2(32, 28)
+	close_btn.custom_minimum_size = Vector2(34, 32)
+	close_btn.add_theme_font_override("font", pixel_font)
+	close_btn.add_theme_font_size_override("font_size", 14)
 	var close_style = StyleBoxFlat.new()
-	close_style.bg_color = Color(0.3, 0.1, 0.1, 0.8)
-	close_style.set_corner_radius_all(4)
-	close_style.set_content_margin_all(2)
+	close_style.bg_color = Color(0.18, 0.11, 0.14, 0.95)
+	close_style.border_color = Color(0.72, 0.3, 0.35, 0.85)
+	close_style.set_border_width_all(1)
+	close_style.set_corner_radius_all(6)
+	var close_hover = close_style.duplicate()
+	close_hover.bg_color = Color(0.32, 0.15, 0.18, 1.0)
 	close_btn.add_theme_stylebox_override("normal", close_style)
-	close_btn.add_theme_color_override("font_color", Color(1, 0.6, 0.6))
+	close_btn.add_theme_stylebox_override("hover", close_hover)
+	close_btn.add_theme_color_override("font_color", Color(1.0, 0.78, 0.8))
 	close_btn.pressed.connect(func(): _log_overlay.visible = false)
 	title_bar.add_child(close_btn)
 
 	var sep = HSeparator.new()
-	sep.add_theme_color_override("separator", Color(0.3, 0.35, 0.55))
+	sep.add_theme_color_override("separator", Color(0.24, 0.34, 0.56, 0.85))
 	vbox.add_child(sep)
 
 	var scroll = ScrollContainer.new()
@@ -1586,8 +1480,23 @@ func _toggle_log_overlay():
 	var log_vbox = VBoxContainer.new()
 	log_vbox.name = "LogContent"
 	log_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	log_vbox.add_theme_constant_override("separation", 4)
+	log_vbox.add_theme_constant_override("separation", 6)
 	scroll.add_child(log_vbox)
+
+	var footer_btn = Button.new()
+	footer_btn.text = "Close Log"
+	footer_btn.custom_minimum_size = Vector2(0, 34)
+	footer_btn.add_theme_font_override("font", pixel_font)
+	footer_btn.add_theme_font_size_override("font_size", 13)
+	var f_style = StyleBoxFlat.new()
+	f_style.bg_color = Color(0.12, 0.18, 0.32, 0.96)
+	f_style.border_color = Color(0.36, 0.54, 0.88, 0.88)
+	f_style.set_border_width_all(1)
+	f_style.set_corner_radius_all(8)
+	footer_btn.add_theme_stylebox_override("normal", f_style)
+	footer_btn.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
+	footer_btn.pressed.connect(func(): _log_overlay.visible = false)
+	vbox.add_child(footer_btn)
 
 	_refresh_log_content()
 

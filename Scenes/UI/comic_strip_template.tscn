@@ -1,0 +1,455 @@
+[gd_scene format=3 uid="uid://cbic7x2templt"]
+
+[ext_resource type="Script" path="res://Scripts/UI/comic_strip_template.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://dywjttgy6mph5" path="res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf" id="2_font"]
+[ext_resource type="PackedScene" uid="uid://yns64c5mdqsh" path="res://Scenes/UI/dialogue_box.tscn" id="3_dialogue_box"]
+[ext_resource type="Script" path="res://Scripts/UI/cloud_dialogue_bubble.gd" id="4_cloud_bubble"]
+[ext_resource type="Script" path="res://Scripts/UI/slanted_comic_panel.gd" id="5_slanted_panel"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_caption"]
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.98, 0.96, 0.86, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.15, 0.15, 0.18, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(0, 0, 0, 0.25)
+shadow_size = 2
+
+[node name="ComicStripTemplate" type="CanvasLayer"]
+layer = 50
+script = ExtResource("1_script")
+
+[node name="GutterBackground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.07, 0.1, 1)
+
+[node name="ComicGrid" type="Control" parent="."]
+texture_filter = 4
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 10.0
+offset_right = -20.0
+offset_bottom = -196.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel1" type="Polygon2D" parent="ComicGrid"]
+polygon = PackedVector2Array(0, 0, 330, 0, 305, 175, 0, 175)
+color = Color(0.22, 0.28, 0.4, 1)
+
+[node name="PanelNumber" type="Label" parent="ComicGrid/Panel1"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 4.0
+offset_right = 36.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.45)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "#1"
+
+[node name="CaptionBox" type="PanelContainer" parent="ComicGrid/Panel1"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 20.0
+offset_right = 175.0
+offset_bottom = 50.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_caption")
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel1/CaptionBox"]
+layout_mode = 2
+
+[node name="CaptionLabel" type="Label" parent="ComicGrid/Panel1/CaptionBox/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.15, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "Panel 1 - Narration..."
+autowrap_mode = 3
+
+[node name="CloudDialogueBox" type="Control" parent="ComicGrid/Panel1"]
+layout_mode = 0
+offset_left = 90.0
+offset_top = 105.0
+offset_right = 295.0
+offset_bottom = 165.0
+script = ExtResource("4_cloud_bubble")
+pointer_anchor_x = 0.3
+pointer_offset = Vector2(-15.0, 18.0)
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel1/CloudDialogueBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="CloudLabel" type="Label" parent="ComicGrid/Panel1/CloudDialogueBox/Margin"]
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.12, 0.14, 0.22, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "\"Dialogue or thought here!\""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Panel2" type="Polygon2D" parent="ComicGrid"]
+polygon = PackedVector2Array(342, 0, 648, 0, 673, 190, 317, 190)
+color = Color(0.35, 0.24, 0.4, 1)
+
+[node name="PanelNumber" type="Label" parent="ComicGrid/Panel2"]
+layout_mode = 0
+offset_left = 352.0
+offset_top = 4.0
+offset_right = 380.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.45)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "#2"
+
+[node name="CaptionBox" type="PanelContainer" parent="ComicGrid/Panel2"]
+layout_mode = 0
+offset_left = 352.0
+offset_top = 20.0
+offset_right = 519.0
+offset_bottom = 50.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_caption")
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel2/CaptionBox"]
+layout_mode = 2
+
+[node name="CaptionLabel" type="Label" parent="ComicGrid/Panel2/CaptionBox/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.15, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "Panel 2 - Narration..."
+autowrap_mode = 3
+
+[node name="CloudDialogueBox" type="Control" parent="ComicGrid/Panel2"]
+layout_mode = 0
+offset_left = 410.0
+offset_top = 115.0
+offset_right = 615.0
+offset_bottom = 175.0
+script = ExtResource("4_cloud_bubble")
+pointer_anchor_x = 0.7
+pointer_offset = Vector2(15.0, 18.0)
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel2/CloudDialogueBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="CloudLabel" type="Label" parent="ComicGrid/Panel2/CloudDialogueBox/Margin"]
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.12, 0.14, 0.22, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "\"Dialogue or thought here!\""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Panel3" type="Polygon2D" parent="ComicGrid"]
+polygon = PackedVector2Array(660, 0, 984, 0, 984, 175, 685, 175)
+color = Color(0.18, 0.32, 0.34, 1)
+
+[node name="PanelNumber" type="Label" parent="ComicGrid/Panel3"]
+layout_mode = 0
+offset_left = 670.0
+offset_top = 4.0
+offset_right = 698.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.45)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "#3"
+
+[node name="CaptionBox" type="PanelContainer" parent="ComicGrid/Panel3"]
+layout_mode = 0
+offset_left = 670.0
+offset_top = 20.0
+offset_right = 837.0
+offset_bottom = 50.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_caption")
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel3/CaptionBox"]
+layout_mode = 2
+
+[node name="CaptionLabel" type="Label" parent="ComicGrid/Panel3/CaptionBox/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.15, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "Panel 3 - Narration..."
+autowrap_mode = 3
+
+[node name="CloudDialogueBox" type="Control" parent="ComicGrid/Panel3"]
+layout_mode = 0
+offset_left = 730.0
+offset_top = 105.0
+offset_right = 935.0
+offset_bottom = 165.0
+script = ExtResource("4_cloud_bubble")
+pointer_anchor_x = 0.25
+pointer_offset = Vector2(-18.0, 18.0)
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel3/CloudDialogueBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="CloudLabel" type="Label" parent="ComicGrid/Panel3/CloudDialogueBox/Margin"]
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.12, 0.14, 0.22, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "\"Dialogue or thought here!\""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Panel4" type="Polygon2D" parent="ComicGrid"]
+polygon = PackedVector2Array(0, 185, 300, 185, 275, 370, 0, 370)
+color = Color(0.38, 0.22, 0.24, 1)
+
+[node name="PanelNumber" type="Label" parent="ComicGrid/Panel4"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 190.0
+offset_right = 36.0
+offset_bottom = 206.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.45)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "#4"
+
+[node name="CaptionBox" type="PanelContainer" parent="ComicGrid/Panel4"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 206.0
+offset_right = 175.0
+offset_bottom = 236.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_caption")
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel4/CaptionBox"]
+layout_mode = 2
+
+[node name="CaptionLabel" type="Label" parent="ComicGrid/Panel4/CaptionBox/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.15, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "Panel 4 - Narration..."
+autowrap_mode = 3
+
+[node name="CloudDialogueBox" type="Control" parent="ComicGrid/Panel4"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 295.0
+offset_right = 265.0
+offset_bottom = 355.0
+script = ExtResource("4_cloud_bubble")
+pointer_anchor_x = 0.75
+pointer_offset = Vector2(18.0, 18.0)
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel4/CloudDialogueBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="CloudLabel" type="Label" parent="ComicGrid/Panel4/CloudDialogueBox/Margin"]
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.12, 0.14, 0.22, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "\"Dialogue or thought here!\""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Panel5" type="Polygon2D" parent="ComicGrid"]
+polygon = PackedVector2Array(312, 200, 667, 200, 692, 370, 287, 370)
+color = Color(0.24, 0.3, 0.2, 1)
+
+[node name="PanelNumber" type="Label" parent="ComicGrid/Panel5"]
+layout_mode = 0
+offset_left = 322.0
+offset_top = 205.0
+offset_right = 350.0
+offset_bottom = 221.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.45)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "#5"
+
+[node name="CaptionBox" type="PanelContainer" parent="ComicGrid/Panel5"]
+layout_mode = 0
+offset_left = 322.0
+offset_top = 221.0
+offset_right = 489.0
+offset_bottom = 251.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_caption")
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel5/CaptionBox"]
+layout_mode = 2
+
+[node name="CaptionLabel" type="Label" parent="ComicGrid/Panel5/CaptionBox/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.15, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "Panel 5 - Narration..."
+autowrap_mode = 3
+
+[node name="CloudDialogueBox" type="Control" parent="ComicGrid/Panel5"]
+layout_mode = 0
+offset_left = 380.0
+offset_top = 295.0
+offset_right = 585.0
+offset_bottom = 355.0
+script = ExtResource("4_cloud_bubble")
+pointer_anchor_x = 0.5
+pointer_offset = Vector2(0.0, 18.0)
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel5/CloudDialogueBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="CloudLabel" type="Label" parent="ComicGrid/Panel5/CloudDialogueBox/Margin"]
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.12, 0.14, 0.22, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "\"Dialogue or thought here!\""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Panel6" type="Polygon2D" parent="ComicGrid"]
+polygon = PackedVector2Array(679, 185, 984, 185, 984, 370, 704, 370)
+color = Color(0.2, 0.22, 0.38, 1)
+
+[node name="PanelNumber" type="Label" parent="ComicGrid/Panel6"]
+layout_mode = 0
+offset_left = 689.0
+offset_top = 190.0
+offset_right = 717.0
+offset_bottom = 206.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.45)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "#6"
+
+[node name="CaptionBox" type="PanelContainer" parent="ComicGrid/Panel6"]
+layout_mode = 0
+offset_left = 689.0
+offset_top = 206.0
+offset_right = 856.0
+offset_bottom = 236.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_caption")
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel6/CaptionBox"]
+layout_mode = 2
+
+[node name="CaptionLabel" type="Label" parent="ComicGrid/Panel6/CaptionBox/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.12, 0.15, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "Panel 6 - Narration..."
+autowrap_mode = 3
+
+[node name="CloudDialogueBox" type="Control" parent="ComicGrid/Panel6"]
+layout_mode = 0
+offset_left = 730.0
+offset_top = 295.0
+offset_right = 935.0
+offset_bottom = 355.0
+script = ExtResource("4_cloud_bubble")
+pointer_anchor_x = 0.3
+pointer_offset = Vector2(-15.0, 18.0)
+
+[node name="Margin" type="MarginContainer" parent="ComicGrid/Panel6/CloudDialogueBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="CloudLabel" type="Label" parent="ComicGrid/Panel6/CloudDialogueBox/Margin"]
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.12, 0.14, 0.22, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "\"Dialogue or thought here!\""
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="DialogueBox" parent="." instance=ExtResource("3_dialogue_box")]

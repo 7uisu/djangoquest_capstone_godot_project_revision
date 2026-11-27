@@ -5,8 +5,12 @@ extends CanvasLayer
 signal shop_closed
 
 var is_open: bool = false
+var _panel: PanelContainer = null
 var _credit_label: Label = null
 var _item_container: VBoxContainer = null
+var _open_tween: Tween = null
+
+const BODY_FONT := preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
 
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -20,6 +24,15 @@ func open():
 	get_tree().paused = true
 	_refresh()
 
+	if _panel:
+		if _open_tween and _open_tween.is_valid():
+			_open_tween.kill()
+		_panel.scale = Vector2(0.94, 0.94)
+		_panel.modulate.a = 0.0
+		_open_tween = create_tween().set_parallel(true)
+		_open_tween.tween_property(_panel, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_open_tween.tween_property(_panel, "modulate:a", 1.0, 0.14)
+
 func close():
 	is_open = false
 	visible = false
@@ -29,8 +42,31 @@ func close():
 
 # ─── Build Full UI ───────────────────────────────────────────────────────────
 
+func _bind_scene_ui() -> void:
+	var dimmer := $Dimmer as ColorRect
+	if dimmer:
+		dimmer.gui_input.connect(func(event: InputEvent):
+			if event is InputEventMouseButton and event.pressed:
+				close()
+		)
+	_panel = $Panel
+	_credit_label = $Panel/MainVBox/Header/HBox/CreditPill/HBox/CreditLabel
+	_item_container = $Panel/MainVBox/BodyMargin/BodyWell/ScrollContainer/ItemContainer
+
+	var top_close := $Panel/MainVBox/Header/HBox/TopCloseButton as Button
+	if top_close:
+		top_close.pressed.connect(close)
+	var close_btn := $Panel/MainVBox/Footer/HBox/CloseButton as Button
+	if close_btn:
+		close_btn.pressed.connect(close)
+
+
 func _build_ui():
-	# Full screen dimmer
+	if has_node("Panel"):
+		_bind_scene_ui()
+		return
+
+	# Full screen dimmer (fallback if instantiated without .tscn)
 	var dimmer = ColorRect.new()
 	dimmer.color = Color(0, 0, 0, 0.7)
 	dimmer.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -192,12 +228,21 @@ func _refresh():
 func _create_item_card(item_def: Dictionary, current_credits: int) -> PanelContainer:
 	var card = PanelContainer.new()
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.1, 0.12, 0.2, 0.9)
-	style.border_color = Color(0.25, 0.3, 0.5, 0.7)
+	style.bg_color = Color(0.08, 0.11, 0.19, 0.96)
+	style.border_color = Color(0.24, 0.35, 0.58, 0.8)
 	style.set_border_width_all(1)
+	style.border_width_bottom = 2
 	style.set_corner_radius_all(8)
 	style.set_content_margin_all(10)
 	card.add_theme_stylebox_override("panel", style)
+	card.mouse_entered.connect(func():
+		style.bg_color = Color(0.11, 0.15, 0.25, 1.0)
+		style.border_color = Color(0.38, 0.56, 0.88, 0.95)
+	)
+	card.mouse_exited.connect(func():
+		style.bg_color = Color(0.08, 0.11, 0.19, 0.96)
+		style.border_color = Color(0.24, 0.35, 0.58, 0.8)
+	)
 
 	var hbox = HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 12)
@@ -206,17 +251,22 @@ func _create_item_card(item_def: Dictionary, current_credits: int) -> PanelConta
 	# Icon
 	var icon_container = PanelContainer.new()
 	var icon_bg = StyleBoxFlat.new()
-	icon_bg.bg_color = Color(0.15, 0.18, 0.28)
-	icon_bg.set_corner_radius_all(6)
+	icon_bg.bg_color = Color(0.05, 0.06, 0.12, 1.0)
+	icon_bg.border_color = Color(0.2, 0.28, 0.45, 0.7)
+	icon_bg.set_border_width_all(1)
+	icon_bg.set_corner_radius_all(8)
 	icon_bg.set_content_margin_all(6)
 	icon_container.add_theme_stylebox_override("panel", icon_bg)
-	icon_container.custom_minimum_size = Vector2(48, 48)
+	icon_container.custom_minimum_size = Vector2(54, 54)
 	hbox.add_child(icon_container)
 
 	var icon_rect = TextureRect.new()
-	icon_rect.custom_minimum_size = Vector2(32, 32)
+	icon_rect.custom_minimum_size = Vector2(36, 36)
+	icon_rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	icon_rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var icon_tex = CodingItems.get_icon(item_def["id"])
 	if icon_tex:
 		icon_rect.texture = icon_tex
@@ -225,19 +275,21 @@ func _create_item_card(item_def: Dictionary, current_credits: int) -> PanelConta
 	# Text info (name + description)
 	var info_vbox = VBoxContainer.new()
 	info_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info_vbox.add_theme_constant_override("separation", 2)
+	info_vbox.add_theme_constant_override("separation", 3)
 	hbox.add_child(info_vbox)
 
 	var name_label = Label.new()
 	name_label.text = item_def["name"]
-	name_label.add_theme_font_size_override("font_size", 14)
-	name_label.add_theme_color_override("font_color", Color(0.9, 0.92, 1.0))
+	name_label.add_theme_font_override("font", BODY_FONT)
+	name_label.add_theme_font_size_override("font_size", 15)
+	name_label.add_theme_color_override("font_color", Color(0.95, 0.9, 0.65))
 	info_vbox.add_child(name_label)
 
 	var desc_label = Label.new()
 	desc_label.text = item_def.get("buff_description", item_def.get("description", ""))
-	desc_label.add_theme_font_size_override("font_size", 10)
-	desc_label.add_theme_color_override("font_color", Color(0.55, 0.6, 0.75))
+	desc_label.add_theme_font_override("font", BODY_FONT)
+	desc_label.add_theme_font_size_override("font_size", 11)
+	desc_label.add_theme_color_override("font_color", Color(0.72, 0.78, 0.88))
 	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	info_vbox.add_child(desc_label)
 
@@ -245,21 +297,23 @@ func _create_item_card(item_def: Dictionary, current_credits: int) -> PanelConta
 	if item_def.get("consumable", false):
 		var uses_label = Label.new()
 		uses_label.text = "⚠ %d uses per purchase" % item_def.get("pickup_quantity", 1)
-		uses_label.add_theme_font_size_override("font_size", 9)
-		uses_label.add_theme_color_override("font_color", Color(0.8, 0.6, 0.3))
+		uses_label.add_theme_font_override("font", BODY_FONT)
+		uses_label.add_theme_font_size_override("font_size", 10)
+		uses_label.add_theme_color_override("font_color", Color(0.95, 0.65, 0.32))
 		info_vbox.add_child(uses_label)
 	else:
 		var perm_label = Label.new()
 		perm_label.text = "♾ Unlimited uses"
-		perm_label.add_theme_font_size_override("font_size", 9)
-		perm_label.add_theme_color_override("font_color", Color(0.4, 0.8, 0.5))
+		perm_label.add_theme_font_override("font", BODY_FONT)
+		perm_label.add_theme_font_size_override("font_size", 10)
+		perm_label.add_theme_color_override("font_color", Color(0.45, 0.88, 0.58))
 		info_vbox.add_child(perm_label)
 
 	# Price + buy button column
 	var buy_vbox = VBoxContainer.new()
 	buy_vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	buy_vbox.add_theme_constant_override("separation", 4)
-	buy_vbox.custom_minimum_size = Vector2(90, 0)
+	buy_vbox.add_theme_constant_override("separation", 5)
+	buy_vbox.custom_minimum_size = Vector2(96, 0)
 	hbox.add_child(buy_vbox)
 
 	var price = item_def.get("price", 0)
@@ -268,13 +322,16 @@ func _create_item_card(item_def: Dictionary, current_credits: int) -> PanelConta
 	var price_label = Label.new()
 	price_label.text = "💰 %d" % price
 	price_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	price_label.add_theme_font_override("font", BODY_FONT)
 	price_label.add_theme_font_size_override("font_size", 14)
-	price_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3) if can_afford else Color(0.6, 0.3, 0.3))
+	price_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.35) if can_afford else Color(0.68, 0.35, 0.38))
 	buy_vbox.add_child(price_label)
 
 	var buy_btn = Button.new()
 	buy_btn.text = "BUY"
-	buy_btn.custom_minimum_size = Vector2(80, 30)
+	buy_btn.custom_minimum_size = Vector2(84, 30)
+	buy_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	buy_btn.add_theme_font_override("font", BODY_FONT)
 	buy_btn.add_theme_font_size_override("font_size", 12)
 
 	if can_afford:

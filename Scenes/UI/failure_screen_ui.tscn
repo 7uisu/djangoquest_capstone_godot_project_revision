@@ -1,12 +1,12 @@
-[gd_scene load_steps=2 format=3 uid="uid://failure_screen_ui_scene"]
+[gd_scene format=3 uid="uid://w18vkrc64b30"]
 
-[ext_resource type="Script" path="res://Scripts/UI/failure_screen_ui.gd" id="1_fail_script"]
+[ext_resource type="Script" uid="uid://c1hb2vgslol1s" path="res://Scripts/UI/failure_screen_ui.gd" id="1_fail_script"]
 
-[node name="FailureScreenUI" type="CanvasLayer"]
+[node name="FailureScreenUI" type="CanvasLayer" unique_id=18816689]
 layer = 120
 script = ExtResource("1_fail_script")
 
-[node name="Screen" type="Control" parent="."]
+[node name="Screen" type="Control" parent="." unique_id=421907822]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -14,7 +14,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Background" type="ColorRect" parent="Screen"]
+[node name="Background" type="ColorRect" parent="Screen" unique_id=721890249]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,7 +23,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.08, 0.02, 0.03, 0.95)
 
-[node name="CenterContainer" type="CenterContainer" parent="Screen"]
+[node name="CenterContainer" type="CenterContainer" parent="Screen" unique_id=1481497080]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -31,13 +31,13 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBox" type="VBoxContainer" parent="Screen/CenterContainer"]
+[node name="VBox" type="VBoxContainer" parent="Screen/CenterContainer" unique_id=1720131067]
 custom_minimum_size = Vector2(700, 0)
 layout_mode = 2
 theme_override_constants/separation = 20
 alignment = 1
 
-[node name="TitleLabel" type="Label" parent="Screen/CenterContainer/VBox"]
+[node name="TitleLabel" type="Label" parent="Screen/CenterContainer/VBox" unique_id=1759160393]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.25, 0.25, 1)
 theme_override_font_sizes/font_size = 36
@@ -45,7 +45,7 @@ text = "OPPORTUNITY LOST"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="QuoteLabel" type="Label" parent="Screen/CenterContainer/VBox"]
+[node name="QuoteLabel" type="Label" parent="Screen/CenterContainer/VBox" unique_id=86881918]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.85, 0.75, 0.55, 1)
 theme_override_font_sizes/font_size = 18
@@ -54,23 +54,24 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
-[node name="HSeparator" type="HSeparator" parent="Screen/CenterContainer/VBox"]
+[node name="HSeparator" type="HSeparator" parent="Screen/CenterContainer/VBox" unique_id=1010359296]
 layout_mode = 2
 
-[node name="DescriptionLabel" type="Label" parent="Screen/CenterContainer/VBox"]
+[node name="DescriptionLabel" type="Label" parent="Screen/CenterContainer/VBox" unique_id=1515938095]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.8, 0.85, 1)
 theme_override_font_sizes/font_size = 15
-text = "You completed your OJT hours, but failed to earn the team's trust.\nIn software engineering, technical debt is inherited, but accountability is non-negotiable."
+text = "You completed your OJT hours, but failed to earn the team's trust.
+In software engineering, technical debt is inherited, but accountability is non-negotiable."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
-[node name="Spacer" type="Control" parent="Screen/CenterContainer/VBox"]
+[node name="Spacer" type="Control" parent="Screen/CenterContainer/VBox" unique_id=1295076407]
 custom_minimum_size = Vector2(0, 15)
 layout_mode = 2
 
-[node name="RetryButton" type="Button" parent="Screen/CenterContainer/VBox"]
+[node name="RetryButton" type="Button" parent="Screen/CenterContainer/VBox" unique_id=1146768290]
 custom_minimum_size = Vector2(240, 44)
 layout_mode = 2
 size_flags_horizontal = 4

@@ -84,17 +84,18 @@ func _load_topic(topic: String):
 		var btn = topic_btns[i] as Button
 		if btn == null:
 			continue
+		var base_col: Color = TOPIC_COLORS.get(topics[i], Color("333333"))
 		var style = StyleBoxFlat.new()
 		if topics[i] == topic:
-			style.bg_color = TOPIC_COLORS.get(topics[i], Color("333333"))
-			style.border_color = Color("ffffff")
+			style.bg_color = base_col
+			style.border_color = Color(0.85, 0.92, 1.0, 0.95)
 			style.set_border_width_all(2)
 		else:
-			style.bg_color = TOPIC_COLORS.get(topics[i], Color("333333")).darkened(0.3)
-			style.border_color = Color("00000000")
-			style.set_border_width_all(0)
-		style.set_corner_radius_all(6)
-		style.set_content_margin_all(8)
+			style.bg_color = Color(0.1, 0.14, 0.23, 0.92)
+			style.border_color = base_col.darkened(0.15)
+			style.set_border_width_all(1)
+		style.set_corner_radius_all(8)
+		style.set_content_margin_all(9)
 		btn.add_theme_stylebox_override("normal", style)
 
 	# Create challenge cards
@@ -106,9 +107,10 @@ func _load_topic(topic: String):
 func _create_challenge_card(challenge: Dictionary, index: int) -> PanelContainer:
 	var panel = PanelContainer.new()
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color("2d2d3d")
-	style.border_color = Color("3d3d5c")
+	style.bg_color = Color(0.085, 0.12, 0.2, 0.95)
+	style.border_color = Color(0.24, 0.36, 0.62, 0.78)
 	style.set_border_width_all(1)
+	style.border_width_left = 3
 	style.set_corner_radius_all(8)
 	style.set_content_margin_all(12)
 	panel.add_theme_stylebox_override("panel", style)

@@ -20,4 +20,5 @@ func _on_female_pressed():
 func _input(event):
 	# Back to main menu with Escape
 	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
 		get_tree().change_scene_to_file("res://Scenes/UI/main_menu.tscn")

@@ -3,18 +3,34 @@
 [ext_resource type="Script" uid="uid://05fjohwh2vg1" path="res://Scripts/UI/main_menu.gd" id="1_script"]
 [ext_resource type="FontFile" uid="uid://d2st8v7vx3p07" path="res://Textures/Fonts/CyberpunkCraftpixPixel.otf" id="2_title_font"]
 [ext_resource type="FontFile" uid="uid://dywjttgy6mph5" path="res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf" id="3_button_font"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/desk_backdrop.tscn" id="4_desk_bg"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_menu_card"]
+bg_color = Color(0.05, 0.07, 0.13, 0.91)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.35, 0.56, 0.92, 0.9)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.02, 0.04, 0.1, 0.65)
+shadow_size = 20
+shadow_offset = Vector2(0, 6)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
-bg_color = Color(0.12, 0.14, 0.25, 1)
+bg_color = Color(0.11, 0.15, 0.26, 0.98)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.4, 0.5, 0.8, 0.8)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+border_color = Color(0.36, 0.52, 0.86, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
 bg_color = Color(0.08, 0.1, 0.2, 1)
@@ -22,35 +38,51 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.3, 0.4, 0.7, 0.6)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+border_color = Color(0.3, 0.4, 0.7, 0.7)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
-bg_color = Color(0.18, 0.22, 0.4, 1)
+bg_color = Color(0.17, 0.23, 0.4, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.55, 0.65, 1, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+border_color = Color(0.55, 0.75, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_disabled"]
-bg_color = Color(0.08, 0.08, 0.12, 0.6)
+bg_color = Color(0.08, 0.09, 0.14, 0.6)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.25, 0.25, 0.35, 0.4)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+border_color = Color(0.25, 0.28, 0.38, 0.4)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_corner_card"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.06, 0.08, 0.14, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.3, 0.45, 0.75, 0.75)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [node name="MainMenu" type="Control" unique_id=1453623620]
 layout_mode = 3
@@ -62,6 +94,7 @@ grow_vertical = 2
 script = ExtResource("1_script")
 
 [node name="Background" type="ColorRect" parent="." unique_id=1282211965]
+visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -69,6 +102,24 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.04, 0.04, 0.1, 1)
+
+[node name="DeskBackdrop" parent="." instance=ExtResource("4_desk_bg")]
+layout_mode = 1
+
+[node name="MenuCard" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -196.0
+offset_top = -175.0
+offset_right = 196.0
+offset_bottom = 175.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_menu_card")
 
 [node name="MenuScroll" type="ScrollContainer" parent="."]
 layout_mode = 1
@@ -78,15 +129,15 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -180.0
-offset_top = -235.0
+offset_top = -165.0
 offset_right = 180.0
-offset_bottom = 235.0
+offset_bottom = 165.0
 grow_horizontal = 2
 grow_vertical = 2
 horizontal_scroll_mode = 0
 
 [node name="MenuCenter" type="CenterContainer" parent="MenuScroll"]
-custom_minimum_size = Vector2(360, 470)
+custom_minimum_size = Vector2(360, 320)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -96,18 +147,16 @@ custom_minimum_size = Vector2(340, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 
 [node name="TitleLabel" type="Label" parent="MenuScroll/MenuCenter/VBoxContainer" unique_id=1638191437]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.82, 1, 1)
-theme_override_colors/font_shadow_color = Color(0.15, 0.2, 0.5, 0.8)
+theme_override_colors/font_color = Color(0.72, 0.88, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.12, 0.2, 0.48, 0.9)
 theme_override_fonts/font = ExtResource("2_title_font")
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 34
 text = "DjangoQuest"
 horizontal_alignment = 1
-
-
 
 [node name="PrimaryButtons" type="VBoxContainer" parent="MenuScroll/MenuCenter/VBoxContainer"]
 layout_mode = 2
@@ -178,8 +227,6 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
 text = "Challenges"
 
-
-
 [node name="FooterButtons" type="HBoxContainer" parent="MenuScroll/MenuCenter/VBoxContainer"]
 layout_mode = 2
 theme_override_constants/separation = 8
@@ -215,7 +262,7 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
 text = "Exit"
 
 [node name="TestingButton" type="Button" parent="." unique_id=604401785]
-modulate = Color(1, 1, 1, 0.0)
+modulate = Color(1, 1, 1, 0)
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -228,28 +275,44 @@ grow_horizontal = 0
 mouse_filter = 2
 text = "TESTING"
 
+[node name="ProfileCard" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -246.0
+offset_top = 16.0
+offset_right = -18.0
+offset_bottom = 104.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_corner_card")
+
 [node name="ProfileCorner" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -200.0
-offset_bottom = 100.0
+offset_left = -240.0
+offset_top = 16.0
+offset_right = -18.0
+offset_bottom = 104.0
 grow_horizontal = 0
-theme_override_constants/margin_top = 30
-theme_override_constants/margin_right = 30
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
 
 [node name="ProfileVBox" type="VBoxContainer" parent="ProfileCorner"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 alignment = 0
 
 [node name="AccountStatusLabel" type="Label" parent="ProfileCorner/ProfileVBox"]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.72, 0.76, 0.88, 1)
+theme_override_colors/font_color = Color(0.8, 0.86, 0.96, 1)
 theme_override_fonts/font = ExtResource("3_button_font")
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 text = "Guest mode"
 horizontal_alignment = 2
 autowrap_mode = 3
@@ -260,7 +323,7 @@ theme_override_constants/separation = 8
 alignment = 2
 
 [node name="LogoutButton" type="Button" parent="ProfileCorner/ProfileVBox/SessionButtons" unique_id=888999000]
-custom_minimum_size = Vector2(100, 36)
+custom_minimum_size = Vector2(96, 34)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
 theme_override_colors/font_hover_color = Color(1, 0.5, 0.5, 1)
@@ -273,7 +336,7 @@ theme_override_styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
 text = "Logout"
 
 [node name="LoginButton" type="Button" parent="ProfileCorner/ProfileVBox/SessionButtons" unique_id=987654321]
-custom_minimum_size = Vector2(100, 36)
+custom_minimum_size = Vector2(96, 34)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.8, 1, 1)
 theme_override_colors/font_hover_color = Color(0.6, 0.9, 1, 1)
@@ -290,11 +353,11 @@ layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_top = -100.0
-offset_right = 200.0
+offset_top = -112.0
+offset_right = 240.0
 grow_vertical = 0
-theme_override_constants/margin_left = 30
-theme_override_constants/margin_bottom = 30
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_bottom = 22
 
 [node name="AccountButtons" type="VBoxContainer" parent="EnrollCorner"]
 layout_mode = 2

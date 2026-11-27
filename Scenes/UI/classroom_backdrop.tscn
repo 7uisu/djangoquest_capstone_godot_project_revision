@@ -1,0 +1,276 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/classroom_backdrop.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf" id="2_font"]
+
+[node name="ClassroomBackdrop" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="WallBackground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.82, 0.85, 0.88, 1)
+
+[node name="CeilingPlane" type="Polygon2D" parent="."]
+color = Color(0.72, 0.76, 0.82, 1)
+polygon = PackedVector2Array(0, 0, 1024, 0, 1024, 58, 0, 58)
+
+[node name="CeilingLight1" type="Polygon2D" parent="."]
+color = Color(0.98, 0.99, 1, 0.95)
+polygon = PackedVector2Array(170, 26, 390, 26, 405, 40, 155, 40)
+
+[node name="CeilingLight2" type="Polygon2D" parent="."]
+color = Color(0.98, 0.99, 1, 0.95)
+polygon = PackedVector2Array(634, 26, 854, 26, 869, 40, 619, 40)
+
+[node name="WallWainscot" type="Polygon2D" parent="."]
+color = Color(0.64, 0.56, 0.46, 1)
+polygon = PackedVector2Array(0, 358, 1024, 358, 1024, 576, 0, 576)
+
+[node name="WainscotTrim" type="ColorRect" parent="."]
+layout_mode = 0
+offset_top = 354.0
+offset_right = 1024.0
+offset_bottom = 362.0
+mouse_filter = 2
+color = Color(0.46, 0.36, 0.27, 1)
+
+[node name="ClassroomWindow" type="Control" parent="."]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 84.0
+offset_right = 158.0
+offset_bottom = 310.0
+mouse_filter = 2
+
+[node name="Sky" type="Polygon2D" parent="ClassroomWindow"]
+color = Color(0.55, 0.78, 0.96, 1)
+polygon = PackedVector2Array(6, 6, 128, 6, 128, 220, 6, 220)
+
+[node name="Cloud" type="Polygon2D" parent="ClassroomWindow"]
+color = Color(0.96, 0.98, 1, 0.85)
+polygon = PackedVector2Array(22, 42, 86, 42, 94, 54, 14, 54)
+
+[node name="Trees" type="Polygon2D" parent="ClassroomWindow"]
+color = Color(0.28, 0.54, 0.36, 1)
+polygon = PackedVector2Array(6, 165, 42, 132, 78, 154, 112, 126, 128, 156, 128, 220, 6, 220)
+
+[node name="MullionV" type="ColorRect" parent="ClassroomWindow"]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 6.0
+offset_right = 70.0
+offset_bottom = 220.0
+mouse_filter = 2
+color = Color(0.76, 0.8, 0.86, 1)
+
+[node name="MullionH" type="ColorRect" parent="ClassroomWindow"]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 110.0
+offset_right = 128.0
+offset_bottom = 116.0
+mouse_filter = 2
+color = Color(0.76, 0.8, 0.86, 1)
+
+[node name="Frame" type="ReferenceRect" parent="ClassroomWindow"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+border_color = Color(0.54, 0.44, 0.34, 1)
+border_width = 6.0
+editor_only = false
+
+[node name="WindowSunbeam" type="Polygon2D" parent="."]
+color = Color(1, 0.96, 0.82, 0.09)
+polygon = PackedVector2Array(158, 90, 420, 420, 210, 576, 24, 310)
+
+[node name="Chalkboard" type="Control" parent="."]
+layout_mode = 0
+offset_left = 192.0
+offset_top = 84.0
+offset_right = 832.0
+offset_bottom = 336.0
+mouse_filter = 2
+
+[node name="Shadow" type="Polygon2D" parent="Chalkboard"]
+color = Color(0, 0, 0, 0.22)
+polygon = PackedVector2Array(8, 8, 646, 8, 646, 258, 8, 258)
+
+[node name="WoodFrame" type="Polygon2D" parent="Chalkboard"]
+color = Color(0.46, 0.31, 0.2, 1)
+polygon = PackedVector2Array(0, 0, 640, 0, 640, 252, 0, 252)
+
+[node name="Slate" type="Polygon2D" parent="Chalkboard"]
+color = Color(0.11, 0.24, 0.19, 1)
+polygon = PackedVector2Array(12, 12, 628, 12, 628, 236, 12, 236)
+
+[node name="ChalkNotesLeft" type="Label" parent="Chalkboard"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 184.0
+offset_bottom = 110.0
+theme_override_colors/font_color = Color(0.84, 0.92, 0.86, 0.45)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "IT 201 — WEB DEV
+Request -> View -> HTML"
+
+[node name="ChalkNotesRight" type="Label" parent="Chalkboard"]
+layout_mode = 0
+offset_left = 460.0
+offset_top = 24.0
+offset_right = 616.0
+offset_bottom = 110.0
+theme_override_colors/font_color = Color(0.84, 0.92, 0.86, 0.45)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "<html>
+  <body>...</body>
+</html>"
+horizontal_alignment = 2
+
+[node name="ChalkTray" type="Polygon2D" parent="Chalkboard"]
+color = Color(0.36, 0.24, 0.15, 1)
+polygon = PackedVector2Array(10, 238, 630, 238, 634, 250, 6, 250)
+
+[node name="Chalk1" type="ColorRect" parent="Chalkboard"]
+layout_mode = 0
+offset_left = 96.0
+offset_top = 234.0
+offset_right = 122.0
+offset_bottom = 239.0
+mouse_filter = 2
+color = Color(0.95, 0.95, 0.92, 1)
+
+[node name="Eraser" type="ColorRect" parent="Chalkboard"]
+layout_mode = 0
+offset_left = 510.0
+offset_top = 229.0
+offset_right = 548.0
+offset_bottom = 239.0
+mouse_filter = 2
+color = Color(0.24, 0.26, 0.3, 1)
+
+[node name="WallClock" type="Control" parent="."]
+layout_mode = 0
+offset_left = 486.0
+offset_top = 18.0
+offset_right = 538.0
+offset_bottom = 70.0
+mouse_filter = 2
+
+[node name="Rim" type="Polygon2D" parent="WallClock"]
+color = Color(0.22, 0.25, 0.3, 1)
+polygon = PackedVector2Array(12, 2, 40, 2, 50, 12, 50, 40, 40, 50, 12, 50, 2, 40, 2, 12)
+
+[node name="Face" type="Polygon2D" parent="WallClock"]
+color = Color(0.96, 0.97, 0.99, 1)
+polygon = PackedVector2Array(15, 6, 37, 6, 46, 15, 46, 37, 37, 46, 15, 46, 6, 37, 6, 15)
+
+[node name="HourHand" type="ColorRect" parent="WallClock"]
+layout_mode = 0
+offset_left = 25.0
+offset_top = 14.0
+offset_right = 28.0
+offset_bottom = 27.0
+mouse_filter = 2
+color = Color(0.15, 0.18, 0.22, 1)
+
+[node name="SecondHand" type="ColorRect" parent="WallClock"]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 11.0
+offset_right = 27.0
+offset_bottom = 27.0
+pivot_offset = Vector2(0.5, 16)
+mouse_filter = 2
+color = Color(0.85, 0.24, 0.22, 1)
+
+[node name="NoticeBoard" type="Control" parent="."]
+layout_mode = 0
+offset_left = 864.0
+offset_top = 96.0
+offset_right = 996.0
+offset_bottom = 250.0
+mouse_filter = 2
+
+[node name="Frame" type="Polygon2D" parent="NoticeBoard"]
+color = Color(0.52, 0.38, 0.26, 1)
+polygon = PackedVector2Array(0, 0, 132, 0, 132, 154, 0, 154)
+
+[node name="Cork" type="Polygon2D" parent="NoticeBoard"]
+color = Color(0.76, 0.6, 0.42, 1)
+polygon = PackedVector2Array(8, 8, 124, 8, 124, 146, 8, 146)
+
+[node name="Flyer1" type="Polygon2D" parent="NoticeBoard"]
+color = Color(0.95, 0.96, 0.99, 1)
+polygon = PackedVector2Array(16, 18, 66, 18, 66, 74, 16, 74)
+
+[node name="Flyer2" type="Polygon2D" parent="NoticeBoard"]
+color = Color(0.98, 0.9, 0.52, 1)
+polygon = PackedVector2Array(74, 24, 114, 24, 114, 68, 74, 68)
+
+[node name="Flyer3" type="Polygon2D" parent="NoticeBoard"]
+color = Color(0.68, 0.86, 0.98, 1)
+polygon = PackedVector2Array(22, 86, 110, 86, 110, 132, 22, 132)
+
+[node name="Projector" type="Control" parent="."]
+layout_mode = 0
+offset_left = 472.0
+offset_top = 46.0
+offset_right = 552.0
+offset_bottom = 72.0
+mouse_filter = 2
+
+[node name="Body" type="Polygon2D" parent="Projector"]
+color = Color(0.24, 0.27, 0.34, 1)
+polygon = PackedVector2Array(8, 6, 72, 6, 76, 22, 4, 22)
+
+[node name="StatusLED" type="ColorRect" parent="Projector"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 12.0
+offset_right = 66.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.32, 0.88, 0.48, 1)
+
+[node name="ClassroomFloor" type="Polygon2D" parent="."]
+color = Color(0.42, 0.34, 0.26, 1)
+polygon = PackedVector2Array(0, 440, 1024, 440, 1024, 576, 0, 576)
+
+[node name="StudentDeskLeft" type="Polygon2D" parent="."]
+color = Color(0.56, 0.42, 0.28, 1)
+polygon = PackedVector2Array(40, 456, 290, 456, 310, 504, 20, 504)
+
+[node name="StudentDeskRight" type="Polygon2D" parent="."]
+color = Color(0.56, 0.42, 0.28, 1)
+polygon = PackedVector2Array(734, 456, 984, 456, 1004, 504, 714, 504)
+
+[node name="BackdropScrim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.05, 0.1, 0.48)

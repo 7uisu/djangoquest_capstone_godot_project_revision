@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/comic_strip_template.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cdxmtxfab6ni0" path="res://Textures/Cutscenes/Female_CUT 02 - 2 of 3.jpg" id="2_texture"]
+
+[node name="CutsceneCut02_2" type="CanvasLayer"]
+layer = 50
+script = ExtResource("1_script")
+
+[node name="GutterBackground" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.07, 0.1, 1)
+mouse_filter = 2
+
+[node name="ComicGrid" type="Control" parent="."]
+texture_filter = 4
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel1" type="Polygon2D" parent="ComicGrid"]
+polygon = PackedVector2Array(0, 0, 992, 0, 992, 544, 0, 544)
+uv = PackedVector2Array(0, 0, 1376, 0, 1376, 768, 0, 768)
+texture = ExtResource("2_texture")

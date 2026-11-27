@@ -1,21 +1,62 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/Autoload or Global/item_obtained_popup.gd" id="1_popup"]
 [ext_resource type="AudioStream" path="res://Sounds/UI SFX/UIClick_BLEEOOP_Keypad_Click.wav" id="2_fanfare"]
+[ext_resource type="FontFile" uid="uid://d2st8v7vx3p07" path="res://Textures/Fonts/CyberpunkCraftpixPixel.otf" id="3_font_title"]
+[ext_resource type="FontFile" uid="uid://dywjttgy6mph5" path="res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf" id="4_font_body"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
-bg_color = Color(0.075, 0.09, 0.13, 0.98)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
+bg_color = Color(0.06, 0.08, 0.13, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
 border_width_bottom = 3
-border_color = Color(0.78, 0.69, 0.35, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-shadow_color = Color(0, 0, 0, 0.45)
-shadow_size = 12
+border_color = Color(0.92, 0.78, 0.38, 0.95)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.88, 0.72, 0.25, 0.25)
+shadow_size = 22
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pedestal"]
+bg_color = Color(0.04, 0.05, 0.1, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85, 0.72, 0.34, 0.65)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.92, 0.78, 0.35, 0.2)
+shadow_size = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
+bg_color = Color(0.14, 0.16, 0.24, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.86, 0.74, 0.36, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+bg_color = Color(0.22, 0.24, 0.34, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.98, 0.86, 0.48, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [node name="ItemObtainedPopup" type="CanvasLayer"]
 layer = 120
@@ -25,7 +66,8 @@ script = ExtResource("1_popup")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-mouse_filter = 0
+grow_horizontal = 2
+grow_vertical = 2
 color = Color(0, 0, 0, 0)
 
 [node name="CenterContainer" type="CenterContainer" parent="Backdrop"]
@@ -37,7 +79,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="ItemCard" type="PanelContainer" parent="Backdrop/CenterContainer"]
-custom_minimum_size = Vector2(560, 430)
+custom_minimum_size = Vector2(540, 420)
 layout_mode = 2
 scale = Vector2(0.92, 0.92)
 theme_override_styles/panel = SubResource("StyleBoxFlat_card")
@@ -45,9 +87,9 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 [node name="MarginContainer" type="MarginContainer" parent="Backdrop/CenterContainer/ItemCard"]
 layout_mode = 2
 theme_override_constants/margin_left = 30
-theme_override_constants/margin_top = 22
+theme_override_constants/margin_top = 24
 theme_override_constants/margin_right = 30
-theme_override_constants/margin_bottom = 22
+theme_override_constants/margin_bottom = 24
 
 [node name="Contents" type="VBoxContainer" parent="Backdrop/CenterContainer/ItemCard/MarginContainer"]
 layout_mode = 2
@@ -55,17 +97,28 @@ theme_override_constants/separation = 12
 
 [node name="Header" type="Label" parent="Backdrop/CenterContainer/ItemCard/MarginContainer/Contents"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.91, 0.78, 0.37, 1)
+theme_override_colors/font_color = Color(0.96, 0.82, 0.4, 1)
+theme_override_colors/font_shadow_color = Color(0.3, 0.22, 0.05, 0.8)
+theme_override_fonts/font = ExtResource("3_font_title")
 theme_override_font_sizes/font_size = 22
 text = "★  ITEM OBTAINED  ★"
 horizontal_alignment = 1
 
-[node name="IconFrame" type="CenterContainer" parent="Backdrop/CenterContainer/ItemCard/MarginContainer/Contents"]
-custom_minimum_size = Vector2(0, 112)
+[node name="TopDivider" type="HSeparator" parent="Backdrop/CenterContainer/ItemCard/MarginContainer/Contents"]
 layout_mode = 2
 
+[node name="IconFrame" type="CenterContainer" parent="Backdrop/CenterContainer/ItemCard/MarginContainer/Contents"]
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+
+[node name="PedestalBG" type="Panel" parent="Backdrop/CenterContainer/ItemCard/MarginContainer/Contents/IconFrame"]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pedestal")
+
 [node name="IconTexture" type="TextureRect" parent="Backdrop/CenterContainer/ItemCard/MarginContainer/Contents/IconFrame"]
-custom_minimum_size = Vector2(88, 88)
+texture_filter = 1
+custom_minimum_size = Vector2(84, 84)
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 5
@@ -73,7 +126,7 @@ stretch_mode = 5
 [node name="IconFallback" type="Label" parent="Backdrop/CenterContainer/ItemCard/MarginContainer/Contents/IconFrame"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.48, 0.83, 0.48, 1)
-theme_override_font_sizes/font_size = 66
+theme_override_font_sizes/font_size = 64
 text = "★"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -81,24 +134,33 @@ vertical_alignment = 1
 [node name="ItemTitle" type="Label" parent="Backdrop/CenterContainer/ItemCard/MarginContainer/Contents"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.96, 0.97, 1, 1)
-theme_override_font_sizes/font_size = 24
+theme_override_fonts/font = ExtResource("3_font_title")
+theme_override_font_sizes/font_size = 20
 text = "ITEM NAME OBTAINED!"
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="ItemDescription" type="Label" parent="Backdrop/CenterContainer/ItemCard/MarginContainer/Contents"]
-custom_minimum_size = Vector2(0, 74)
+custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.85, 0.9, 1)
-theme_override_font_sizes/font_size = 17
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.78, 0.84, 0.92, 1)
+theme_override_fonts/font = ExtResource("4_font_body")
+theme_override_font_sizes/font_size = 15
 text = "Item description goes here."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="ContinueButton" type="Button" parent="Backdrop/CenterContainer/ItemCard/MarginContainer/Contents"]
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.98, 0.9, 0.62, 1)
+theme_override_fonts/font = ExtResource("4_font_body")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "Press Space / Enter or Click to Continue"
 
 [node name="FanfarePlayer" type="AudioStreamPlayer" parent="."]

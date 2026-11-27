@@ -3,6 +3,216 @@
 [ext_resource type="Script" uid="uid://bidptt8sj7w0m" path="res://Scripts/Games/coding_challenge_ui.gd" id="1_script"]
 [ext_resource type="AudioStream" path="res://Sounds/UI SFX/UIClick_BLEEOOP_Keypad_Click.wav" id="2_keypad_sfx"]
 [ext_resource type="AudioStream" path="res://Sounds/UI SFX/UIClick_BLEEOOP_Mouse_Click.wav" id="3_mouse_sfx"]
+[ext_resource type="FontFile" path="res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf" id="4_font"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mission_panel"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.09, 0.11, 0.17, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.26, 0.4, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_code_panel"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.06, 0.08, 0.13, 0.99)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.27, 0.42, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_terminal_strip"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.04, 0.05, 0.09, 1)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.18, 0.34, 0.3, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_neutral"]
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.13, 0.17, 0.27, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.38, 0.58, 0.85)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_neutral_hover"]
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.18, 0.24, 0.38, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.58, 0.88, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_run"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.12, 0.44, 0.28, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.32, 0.84, 0.52, 0.95)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_run_hover"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.16, 0.56, 0.36, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.45, 0.95, 0.65, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_close"]
+bg_color = Color(0.28, 0.12, 0.16, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.76, 0.32, 0.4, 0.85)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_close_hover"]
+bg_color = Color(0.58, 0.18, 0.24, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.95, 0.45, 0.52, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hint"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.22, 0.19, 0.08, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.84, 0.72, 0.28, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_browser"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.09, 0.2, 0.34, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.32, 0.65, 0.96, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
+content_margin_left = 18.0
+content_margin_top = 16.0
+content_margin_right = 18.0
+content_margin_bottom = 16.0
+bg_color = Color(0.07, 0.09, 0.15, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.36, 0.56, 0.92, 0.95)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.55)
+shadow_size = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_results"]
+content_margin_left = 22.0
+content_margin_top = 18.0
+content_margin_right = 22.0
+content_margin_bottom = 18.0
+bg_color = Color(0.07, 0.11, 0.16, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.35, 0.85, 0.55, 0.95)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.15, 0.55, 0.35, 0.35)
+shadow_size = 18
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_troll_box"]
+bg_color = Color(0.06, 0.08, 0.14, 0.96)
+border_width_top = 2
+border_color = Color(0.38, 0.55, 0.88, 0.9)
 
 [node name="CodingChallengeUI" type="Control" unique_id=1856862290]
 layout_mode = 3
@@ -20,11 +230,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.118, 0.118, 0.18, 1)
-
-; ═══════════════════════════════════════════════════════════════
-; IDE SCREEN — The main coding view (slides left when browser opens)
-; ═══════════════════════════════════════════════════════════════
+color = Color(0.05, 0.06, 0.1, 1)
 
 [node name="IDEScreen" type="Control" parent="."]
 layout_mode = 1
@@ -38,62 +244,89 @@ grow_vertical = 2
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 36.0
+offset_bottom = 38.0
 grow_horizontal = 2
+theme_override_constants/separation = 6
 
 [node name="TitleBG" type="ColorRect" parent="IDEScreen/TitleBar" unique_id=726581384]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
-color = Color(0.15, 0.15, 0.22, 1)
+color = Color(0.09, 0.11, 0.18, 1)
 
 [node name="TitleLabel" type="Label" parent="IDEScreen/TitleBar" unique_id=2135794987]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "  DjangoQuest IDE"
+theme_override_colors/font_color = Color(0.78, 0.86, 1, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 15
+text = "   DjangoQuest IDE"
 vertical_alignment = 1
 
 [node name="TimerLabel" type="Label" parent="IDEScreen/TitleBar" unique_id=351419015]
 layout_mode = 2
-text = "⏱ 30s"
+theme_override_colors/font_color = Color(0.98, 0.82, 0.38, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 14
+text = "⏱ 30s  "
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="CloseButton" type="Button" parent="IDEScreen/TitleBar" unique_id=1609112938]
-custom_minimum_size = Vector2(36, 0)
-layout_mode = 2
-text = "✕"
-
-[node name="GearButton" type="Button" parent="IDEScreen/TitleBar"]
-custom_minimum_size = Vector2(36, 0)
-layout_mode = 2
-text = "⚙️"
-
-[node name="ItemButton" type="Button" parent="IDEScreen/TitleBar"]
-custom_minimum_size = Vector2(90, 0)
-layout_mode = 2
-text = "🎒 Use Item"
-
 [node name="GetHubButton" type="Button" parent="IDEScreen/TitleBar"]
 visible = false
-custom_minimum_size = Vector2(142, 0)
+custom_minimum_size = Vector2(142, 30)
 layout_mode = 2
+size_flags_vertical = 4
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_neutral_hover")
 text = "↔  Alt-Tab: GetHub"
+
+[node name="ItemButton" type="Button" parent="IDEScreen/TitleBar"]
+custom_minimum_size = Vector2(96, 30)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_neutral_hover")
+text = "🎒 Use Item"
+
+[node name="GearButton" type="Button" parent="IDEScreen/TitleBar"]
+custom_minimum_size = Vector2(36, 30)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_neutral_hover")
+text = "⚙️"
+
+[node name="CloseButton" type="Button" parent="IDEScreen/TitleBar" unique_id=1609112938]
+custom_minimum_size = Vector2(36, 30)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(1, 0.88, 0.9, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_close")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_close_hover")
+text = "✕"
 
 [node name="MainContent" type="HBoxContainer" parent="IDEScreen" unique_id=1943070014]
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 40.0
-offset_bottom = -44.0
-
-; ─── LEFT PANEL: Instructions + Actions ───
+offset_left = 8.0
+offset_top = 42.0
+offset_right = -8.0
+offset_bottom = -48.0
+theme_override_constants/separation = 8
 
 [node name="MissionPanel" type="PanelContainer" parent="IDEScreen/MainContent" unique_id=1956791998]
-custom_minimum_size = Vector2(220, 0)
+custom_minimum_size = Vector2(236, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.25
+size_flags_stretch_ratio = 0.27
+theme_override_styles/panel = SubResource("StyleBoxFlat_mission_panel")
 
 [node name="MissionScroll" type="ScrollContainer" parent="IDEScreen/MainContent/MissionPanel" unique_id=1832495508]
 layout_mode = 2
@@ -102,9 +335,13 @@ horizontal_scroll_mode = 0
 [node name="MissionVBox" type="VBoxContainer" parent="IDEScreen/MainContent/MissionPanel/MissionScroll" unique_id=698626451]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 8
 
 [node name="MissionTitle" type="Label" parent="IDEScreen/MainContent/MissionPanel/MissionScroll/MissionVBox" unique_id=703427392]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.84, 0.45, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 15
 text = "🔧 Mission"
 horizontal_alignment = 1
 
@@ -113,15 +350,22 @@ layout_mode = 2
 
 [node name="StepsContainer" type="VBoxContainer" parent="IDEScreen/MainContent/MissionPanel/MissionScroll/MissionVBox" unique_id=180834614]
 layout_mode = 2
+theme_override_constants/separation = 6
 
 [node name="HintButton" type="Button" parent="IDEScreen/MainContent/MissionPanel/MissionScroll/MissionVBox" unique_id=56338262]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.88, 0.48, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_hint")
 text = "💡 Show Hint"
 
 [node name="HintLabel" type="RichTextLabel" parent="IDEScreen/MainContent/MissionPanel/MissionScroll/MissionVBox" unique_id=399674129]
 visible = false
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
+theme_override_fonts/normal_font = ExtResource("4_font")
+theme_override_font_sizes/normal_font_size = 12
 bbcode_enabled = true
 fit_content = true
 
@@ -131,29 +375,41 @@ layout_mode = 2
 [node name="OverflowStackButton" type="Button" parent="IDEScreen/MainContent/MissionPanel/MissionScroll/MissionVBox"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_neutral_hover")
 text = "📚 Overflow Stack"
 
 [node name="AltTabButton" type="Button" parent="IDEScreen/MainContent/MissionPanel/MissionScroll/MissionVBox"]
 custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.92, 1, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_browser")
 text = "🌐 Alt-Tab to Browser →"
-
-; ─── RIGHT PANEL: File Tabs + Code Editor + Terminal ───
 
 [node name="CodePanel" type="PanelContainer" parent="IDEScreen/MainContent" unique_id=669824303]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 0.75
+size_flags_stretch_ratio = 0.73
+theme_override_styles/panel = SubResource("StyleBoxFlat_code_panel")
 
 [node name="CodeVBox" type="VBoxContainer" parent="IDEScreen/MainContent/CodePanel" unique_id=1529442680]
 layout_mode = 2
+theme_override_constants/separation = 6
 
 [node name="FileTabs" type="HBoxContainer" parent="IDEScreen/MainContent/CodePanel/CodeVBox"]
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
+theme_override_constants/separation = 4
 
 [node name="FileTab" type="Label" parent="IDEScreen/MainContent/CodePanel/CodeVBox/FileTabs" unique_id=1662724486]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.86, 0.98, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 13
 text = "  📄 code.py"
 vertical_alignment = 1
 
@@ -185,10 +441,14 @@ indent_size = 4
 
 [node name="OptionsLabel" type="Label" parent="IDEScreen/MainContent/CodePanel/CodeVBox" unique_id=89240933]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.85, 1, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 12
 text = "Select the fix:"
 
 [node name="OptionsContainer" type="VBoxContainer" parent="IDEScreen/MainContent/CodePanel/CodeVBox" unique_id=823738236]
 layout_mode = 2
+theme_override_constants/separation = 5
 
 [node name="FreeTypeEdit" type="TextEdit" parent="IDEScreen/MainContent/CodePanel/CodeVBox" unique_id=2052874648]
 visible = false
@@ -199,23 +459,26 @@ placeholder_text = "Type your code here..."
 
 [node name="LinterLabel" type="RichTextLabel" parent="IDEScreen/MainContent/CodePanel/CodeVBox"]
 visible = false
-layout_mode = 2
 custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
 bbcode_enabled = true
 fit_content = true
 
-; ─── TERMINAL STRIP (bottom of code panel) ───
-
 [node name="TerminalStrip" type="PanelContainer" parent="IDEScreen/MainContent/CodePanel/CodeVBox"]
-custom_minimum_size = Vector2(0, 120)
+custom_minimum_size = Vector2(0, 118)
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_terminal_strip")
 
 [node name="TerminalVBox" type="VBoxContainer" parent="IDEScreen/MainContent/CodePanel/CodeVBox/TerminalStrip"]
 layout_mode = 2
+theme_override_constants/separation = 4
 
 [node name="TerminalHeader" type="Label" parent="IDEScreen/MainContent/CodePanel/CodeVBox/TerminalStrip/TerminalVBox"]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.48, 0.88, 0.65, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 12
 text = " 💻 TERMINAL"
 
 [node name="TerminalScroll" type="ScrollContainer" parent="IDEScreen/MainContent/CodePanel/CodeVBox/TerminalStrip/TerminalVBox"]
@@ -232,44 +495,54 @@ fit_content = true
 scroll_active = true
 autowrap_mode = 2
 
-; ─── BOTTOM BAR ───
-
 [node name="BottomBar" type="HBoxContainer" parent="IDEScreen" unique_id=2025993095]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -40.0
+offset_left = 8.0
+offset_top = -42.0
+offset_right = -8.0
+offset_bottom = -6.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_override_constants/separation = 12
 
 [node name="BottomBG" type="ColorRect" parent="IDEScreen/BottomBar" unique_id=1439929526]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
-color = Color(0.15, 0.15, 0.22, 1)
+color = Color(0.1, 0.12, 0.18, 1)
 
 [node name="RunButton" type="Button" parent="IDEScreen/BottomBar" unique_id=1417654492]
-custom_minimum_size = Vector2(100, 0)
+custom_minimum_size = Vector2(116, 32)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 1, 0.9, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_run")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_run_hover")
 text = "▶ Run"
 
 [node name="FeedbackLabel" type="Label" parent="IDEScreen/BottomBar" unique_id=1635025129]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 13
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ProgressLabel" type="Label" parent="IDEScreen/BottomBar" unique_id=802294963]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.62, 0.72, 0.88, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 12
 text = "PYTHON — Fix the Print"
 horizontal_alignment = 2
 vertical_alignment = 1
-
-; ═══════════════════════════════════════════════════════════════
-; BROWSER SCREEN — Full-screen fake browser (slides in from right)
-; ═══════════════════════════════════════════════════════════════
 
 [node name="BrowserScreen" type="Control" parent="."]
 visible = false
@@ -287,34 +560,50 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.95, 0.95, 0.95, 1)
+color = Color(0.95, 0.96, 0.98, 1)
 
 [node name="BrowserToolbar" type="HBoxContainer" parent="BrowserScreen"]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
+offset_left = 8.0
+offset_top = 4.0
+offset_right = -8.0
 offset_bottom = 44.0
 grow_horizontal = 2
+theme_override_constants/separation = 8
 
 [node name="BrowserToolbarBG" type="ColorRect" parent="BrowserScreen/BrowserToolbar"]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 3
-color = Color(0.88, 0.88, 0.88, 1)
+color = Color(0.88, 0.9, 0.94, 1)
 
 [node name="BackToIDEButton" type="Button" parent="BrowserScreen/BrowserToolbar"]
-custom_minimum_size = Vector2(180, 0)
+custom_minimum_size = Vector2(185, 32)
 layout_mode = 2
+size_flags_vertical = 4
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_neutral_hover")
 text = "← Back to Code (Alt-Tab)"
 
 [node name="AddressBar" type="Label" parent="BrowserScreen/BrowserToolbar"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.2, 0.25, 0.35, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 13
 text = " 🔒 http://127.0.0.1:8000/"
 vertical_alignment = 1
 
 [node name="ReloadButton" type="Button" parent="BrowserScreen/BrowserToolbar" unique_id=1784380331]
-custom_minimum_size = Vector2(36, 0)
+custom_minimum_size = Vector2(36, 32)
 layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_neutral_hover")
 text = "🔄"
 
 [node name="BrowserMargin" type="MarginContainer" parent="BrowserScreen"]
@@ -326,8 +615,8 @@ offset_top = 48.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 30
-theme_override_constants/margin_right = 30
 theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 30
 theme_override_constants/margin_bottom = 20
 
 [node name="BrowserPreview" type="RichTextLabel" parent="BrowserScreen/BrowserMargin"]
@@ -335,12 +624,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 bbcode_enabled = true
-text = ""
 scroll_active = true
-
-; ═══════════════════════════════════════════════════════════════
-; OVERLAYS — Popups that float above everything
-; ═══════════════════════════════════════════════════════════════
 
 [node name="ResultsOverlay" type="PanelContainer" parent="." unique_id=214735185]
 visible = false
@@ -350,30 +634,44 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -100.0
-offset_right = 180.0
-offset_bottom = 100.0
+offset_left = -200.0
+offset_top = -110.0
+offset_right = 200.0
+offset_bottom = 110.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_results")
 
 [node name="ResultsVBox" type="VBoxContainer" parent="ResultsOverlay" unique_id=555773922]
 layout_mode = 2
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="ResultsTitle" type="Label" parent="ResultsOverlay/ResultsVBox" unique_id=1066821280]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.96, 0.68, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 20
 text = "✅ Challenge Solved!"
 horizontal_alignment = 1
 
 [node name="ResultsText" type="Label" parent="ResultsOverlay/ResultsVBox" unique_id=1637110843]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.9, 0.96, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 13
 text = "Great job!"
 horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="ContinueButton" type="Button" parent="ResultsOverlay/ResultsVBox" unique_id=1681908533]
+custom_minimum_size = Vector2(150, 34)
 layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_run")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_run_hover")
 text = "Continue"
 
 [node name="CorrectSFX" type="AudioStreamPlayer" parent="." unique_id=2048610809]
@@ -408,29 +706,36 @@ anchor_bottom = 1.0
 offset_top = -120.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_troll_box")
 
 [node name="TrollMargin" type="MarginContainer" parent="TrollDialogue"]
 layout_mode = 2
-theme_override_constants/margin_left = 16
+theme_override_constants/margin_left = 18
 theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 16
+theme_override_constants/margin_right = 18
 theme_override_constants/margin_bottom = 12
 
 [node name="TrollVBox" type="VBoxContainer" parent="TrollDialogue/TrollMargin"]
 layout_mode = 2
 
 [node name="TrollName" type="Label" parent="TrollDialogue/TrollMargin/TrollVBox"]
-layout_mode = 2
 custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.45, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 14
 
 [node name="TrollText" type="RichTextLabel" parent="TrollDialogue/TrollMargin/TrollVBox"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_fonts/normal_font = ExtResource("4_font")
+theme_override_font_sizes/normal_font_size = 13
 bbcode_enabled = true
 fit_content = true
 
 [node name="TrollContinue" type="Label" parent="TrollDialogue/TrollMargin/TrollVBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.78, 1, 0.9)
 text = "▼"
 horizontal_alignment = 2
 
@@ -442,30 +747,37 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -220.0
+offset_left = -240.0
 offset_top = -230.0
-offset_right = 220.0
+offset_right = 240.0
 offset_bottom = 230.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 
 [node name="StackVBox" type="VBoxContainer" parent="OverflowStackOverlay"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_constants/separation = 8
 
 [node name="StackHeader" type="HBoxContainer" parent="OverflowStackOverlay/StackVBox"]
-layout_mode = 2
 custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
 
 [node name="StackLogo" type="Label" parent="OverflowStackOverlay/StackVBox/StackHeader"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.72, 0.35, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 16
 text = "📚 Overflow Stack"
 vertical_alignment = 1
 
 [node name="StackCloseButton" type="Button" parent="OverflowStackOverlay/StackVBox/StackHeader"]
-custom_minimum_size = Vector2(36, 0)
+custom_minimum_size = Vector2(32, 28)
 layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_close")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_close_hover")
 text = "✕"
 
 [node name="StackSeparator" type="HSeparator" parent="OverflowStackOverlay/StackVBox"]
@@ -473,10 +785,15 @@ layout_mode = 2
 
 [node name="StackQuestion" type="Label" parent="OverflowStackOverlay/StackVBox"]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 13
 autowrap_mode = 2
 
 [node name="StackVotes" type="Label" parent="OverflowStackOverlay/StackVBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.88, 0.65, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 11
 
 [node name="StackSeparator2" type="HSeparator" parent="OverflowStackOverlay/StackVBox"]
 layout_mode = 2
@@ -485,10 +802,12 @@ layout_mode = 2
 layout_mode = 2
 size_flags_vertical = 3
 bbcode_enabled = true
-scroll_active = true
 
 [node name="StackUser" type="Label" parent="OverflowStackOverlay/StackVBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.65, 0.8, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 11
 horizontal_alignment = 2
 
 [node name="ItemPopup" type="PanelContainer" parent="."]
@@ -499,19 +818,24 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -160.0
-offset_top = -120.0
-offset_right = 160.0
-offset_bottom = 120.0
+offset_left = -180.0
+offset_top = -130.0
+offset_right = 180.0
+offset_bottom = 130.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 
 [node name="ItemPopupVBox" type="VBoxContainer" parent="ItemPopup"]
 layout_mode = 2
+theme_override_constants/separation = 8
 
 [node name="ItemPopupTitle" type="Label" parent="ItemPopup/ItemPopupVBox"]
-layout_mode = 2
 custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.88, 1, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 15
 text = "🎒 Use an Item"
 vertical_alignment = 1
 
@@ -528,4 +852,197 @@ size_flags_horizontal = 3
 
 [node name="ItemPopupClose" type="Button" parent="ItemPopup/ItemPopupVBox"]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_neutral_hover")
 text = "Cancel"
+
+[node name="PreIDEIntroOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.06, 0.1, 0.96)
+
+[node name="LaptopStage" type="CenterContainer" parent="PreIDEIntroOverlay"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LaptopRig" type="Control" parent="PreIDEIntroOverlay/LaptopStage"]
+custom_minimum_size = Vector2(360, 230)
+layout_mode = 2
+
+[node name="LaptopLid" type="PanelContainer" parent="PreIDEIntroOverlay/LaptopStage/LaptopRig"]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 12.0
+offset_right = 330.0
+offset_bottom = 186.0
+pivot_offset = Vector2(150, 174)
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="ScreenPanel" type="PanelContainer" parent="PreIDEIntroOverlay/LaptopStage/LaptopRig/LaptopLid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_terminal_strip")
+
+[node name="ScreenGlow" type="ColorRect" parent="PreIDEIntroOverlay/LaptopStage/LaptopRig/LaptopLid/ScreenPanel"]
+layout_mode = 2
+color = Color(0.11, 0.17, 0.28, 1)
+
+[node name="ScreenVBox" type="VBoxContainer" parent="PreIDEIntroOverlay/LaptopStage/LaptopRig/LaptopLid/ScreenPanel"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="OSLabel" type="Label" parent="PreIDEIntroOverlay/LaptopStage/LaptopRig/LaptopLid/ScreenPanel/ScreenVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.56, 0.78, 1, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 18
+text = "DjangoOS"
+horizontal_alignment = 1
+
+[node name="SubLabel" type="Label" parent="PreIDEIntroOverlay/LaptopStage/LaptopRig/LaptopLid/ScreenPanel/ScreenVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.74, 0.86, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 11
+text = "Opening Student Laptop..."
+horizontal_alignment = 1
+
+[node name="LaptopHinge" type="ColorRect" parent="PreIDEIntroOverlay/LaptopStage/LaptopRig"]
+layout_mode = 0
+offset_left = 104.0
+offset_top = 184.0
+offset_right = 256.0
+offset_bottom = 190.0
+color = Color(0.24, 0.28, 0.36, 1)
+
+[node name="LaptopBase" type="Polygon2D" parent="PreIDEIntroOverlay/LaptopStage/LaptopRig"]
+color = Color(0.2, 0.24, 0.31, 1)
+polygon = PackedVector2Array(26, 190, 334, 190, 354, 214, 6, 214)
+
+[node name="LaptopTrackpad" type="Polygon2D" parent="PreIDEIntroOverlay/LaptopStage/LaptopRig"]
+color = Color(0.28, 0.33, 0.42, 1)
+polygon = PackedVector2Array(146, 196, 214, 196, 218, 208, 142, 208)
+
+[node name="Center" type="CenterContainer" parent="PreIDEIntroOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BriefCard" type="PanelContainer" parent="PreIDEIntroOverlay/Center"]
+custom_minimum_size = Vector2(540, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="Margin" type="MarginContainer" parent="PreIDEIntroOverlay/Center/BriefCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="PreIDEIntroOverlay/Center/BriefCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TopRow" type="HBoxContainer" parent="PreIDEIntroOverlay/Center/BriefCard/Margin/VBox"]
+layout_mode = 2
+
+[node name="WorkspaceBadge" type="Label" parent="PreIDEIntroOverlay/Center/BriefCard/Margin/VBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.54, 0.72, 0.98, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 11
+text = "DJANGOQUEST WORKSPACE"
+
+[node name="BootStatusBadge" type="Label" parent="PreIDEIntroOverlay/Center/BriefCard/Margin/VBox/TopRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.85, 0.62, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 11
+text = "Booting IDE..."
+
+[node name="BootBar" type="ProgressBar" parent="PreIDEIntroOverlay/Center/BriefCard/Margin/VBox"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+value = 25.0
+show_percentage = false
+
+[node name="TypePill" type="Label" parent="PreIDEIntroOverlay/Center/BriefCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.78, 0.42, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 12
+text = "🔧 DEBUG MISSION"
+
+[node name="MissionTitle" type="Label" parent="PreIDEIntroOverlay/Center/BriefCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.98, 1, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 22
+text = "Challenge Title"
+autowrap_mode = 3
+
+[node name="FileTarget" type="Label" parent="PreIDEIntroOverlay/Center/BriefCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.7, 0.82, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 12
+text = "📁 target_file.py"
+
+[node name="BriefPanel" type="PanelContainer" parent="PreIDEIntroOverlay/Center/BriefCard/Margin/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_terminal_strip")
+
+[node name="BriefMargin" type="MarginContainer" parent="PreIDEIntroOverlay/Center/BriefCard/Margin/VBox/BriefPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="BriefText" type="Label" parent="PreIDEIntroOverlay/Center/BriefCard/Margin/VBox/BriefPanel/BriefMargin"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.89, 0.96, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 13
+text = "Inspect the workspace and fix the issue."
+autowrap_mode = 3
+
+[node name="FooterRow" type="HBoxContainer" parent="PreIDEIntroOverlay/Center/BriefCard/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HintNote" type="Label" parent="PreIDEIntroOverlay/Center/BriefCard/Margin/VBox/FooterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.56, 0.62, 0.72, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 11
+text = "Press Enter or click Open IDE"
+vertical_alignment = 1
+
+[node name="OpenIDEButton" type="Button" parent="PreIDEIntroOverlay/Center/BriefCard/Margin/VBox/FooterRow"]
+custom_minimum_size = Vector2(140, 34)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_run")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_run_hover")
+text = "Open IDE ▶"

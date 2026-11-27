@@ -6,6 +6,7 @@ signal challenge_completed(success: bool, challenge_id: String)
 signal challenge_failed
 signal hint_used
 signal alt_tab_to_gethub
+signal intro_dismissed
 
 @export_group("Guided Mission Steps")
 @export var guided_completed_prefix: String = "✓ "
@@ -46,6 +47,9 @@ var hide_close_button: bool = false  # when true, prevent closing (NPC challenge
 var is_student_sequence: bool = false # explicitly for the rapid-fire NPC loop
 var office_gethub_enabled: bool = false
 var music_track_override: String = ""
+@export var show_pre_ide_intro: bool = true
+@export var show_laptop_transition: bool = true
+var skip_laptop_transition: bool = false
 
 var _attempts: int = 0  # tracks incorrect submissions
 var _ai_hint_used: bool = false       # one AI hint per challenge
@@ -158,6 +162,22 @@ var _troll_typing: bool = false
 # Item Buff System
 @onready var item_button: Button = $IDEScreen/TitleBar/ItemButton
 @onready var item_popup: PanelContainer = $ItemPopup
+
+# Pre-IDE Boot & Mission Brief Overlay
+@onready var pre_ide_intro_overlay: ColorRect = $PreIDEIntroOverlay
+@onready var intro_laptop_stage: CenterContainer = $PreIDEIntroOverlay/LaptopStage
+@onready var intro_laptop_lid: PanelContainer = $PreIDEIntroOverlay/LaptopStage/LaptopRig/LaptopLid
+@onready var intro_laptop_glow: ColorRect = $PreIDEIntroOverlay/LaptopStage/LaptopRig/LaptopLid/ScreenPanel/ScreenGlow
+@onready var intro_brief_center: CenterContainer = $PreIDEIntroOverlay/Center
+@onready var intro_boot_status: Label = $PreIDEIntroOverlay/Center/BriefCard/Margin/VBox/TopRow/BootStatusBadge
+@onready var intro_boot_bar: ProgressBar = $PreIDEIntroOverlay/Center/BriefCard/Margin/VBox/BootBar
+@onready var intro_type_pill: Label = $PreIDEIntroOverlay/Center/BriefCard/Margin/VBox/TypePill
+@onready var intro_title_label: Label = $PreIDEIntroOverlay/Center/BriefCard/Margin/VBox/MissionTitle
+@onready var intro_file_label: Label = $PreIDEIntroOverlay/Center/BriefCard/Margin/VBox/FileTarget
+@onready var intro_brief_label: Label = $PreIDEIntroOverlay/Center/BriefCard/Margin/VBox/BriefPanel/BriefMargin/BriefText
+@onready var intro_open_button: Button = $PreIDEIntroOverlay/Center/BriefCard/Margin/VBox/FooterRow/OpenIDEButton
+var _intro_pending_timer: bool = false
+var _intro_tween: Tween = null
 @onready var item_popup_title: Label = $ItemPopup/ItemPopupVBox/ItemPopupTitle
 @onready var item_list: VBoxContainer = $ItemPopup/ItemPopupVBox/ItemPopupScroll/ItemList
 @onready var item_popup_close: Button = $ItemPopup/ItemPopupVBox/ItemPopupClose
@@ -237,6 +257,8 @@ func _ready():
 	troll_dialogue.mouse_filter = Control.MOUSE_FILTER_STOP
 	item_button.pressed.connect(_on_item_button_pressed)
 	item_popup_close.pressed.connect(func(): item_popup.visible = false)
+	if intro_open_button:
+		intro_open_button.pressed.connect(_dismiss_pre_ide_intro)
 
 	# New screen-switching buttons
 	alt_tab_button.pressed.connect(_switch_to_browser)
@@ -259,6 +281,8 @@ func _ready():
 	light_flash.visible = false
 	troll_dialogue.visible = false
 	item_popup.visible = false
+	if pre_ide_intro_overlay:
+		pre_ide_intro_overlay.visible = false
 	browser_screen.visible = false
 	gethub_button.visible = office_gethub_enabled
 
@@ -271,10 +295,12 @@ func _ready():
 	# Style the free-type editor
 	_style_free_type_edit()
 
-	# Load a default challenge if none set (for testing)
+	# Load a default challenge if none set (for testing) without blocking controller tutorials
 	if current_challenge.is_empty():
 		var ChallengeData = preload("res://Scripts/Games/coding_challenge_data.gd")
-		load_challenge(ChallengeData.python_challenges[0])
+		var test_ch: Dictionary = ChallengeData.python_challenges[0].duplicate()
+		test_ch["skip_intro"] = true
+		load_challenge(test_ch)
 
 func _process(delta):
 	# Keypad cooldown timer
@@ -360,6 +386,11 @@ func load_challenge(challenge: Dictionary) -> void:
 		project_tree_panel.visible = false
 	_refresh_custom_browser_preview()
 
+	if show_pre_ide_intro and not bool(challenge.get("skip_intro", false)):
+		_show_pre_ide_intro(challenge)
+	elif pre_ide_intro_overlay:
+		pre_ide_intro_overlay.visible = false
+
 func _play_challenge_music(challenge: Dictionary) -> void:
 	var audio_manager = get_node_or_null("/root/AudioManager")
 	if audio_manager == null or not audio_manager.has_method("play_track"):
@@ -411,8 +442,121 @@ func _resolve_challenge_music(challenge: Dictionary) -> String:
 func load_challenge_set(challenges: Array, index: int = 0) -> void:
 	"""Load a set of challenges, showing progress like 'Challenge 1 / 5'."""
 	if index < challenges.size():
-		load_challenge(challenges[index])
+		var item: Dictionary = challenges[index]
+		if index > 0 and not item.has("skip_intro"):
+			item = item.duplicate()
+			item["skip_intro"] = true
+		load_challenge(item)
 		progress_label.text = "Challenge " + str(index + 1) + " / " + str(challenges.size())
+
+
+func is_intro_active() -> bool:
+	return pre_ide_intro_overlay != null and pre_ide_intro_overlay.visible
+
+
+func _is_student_laptop_context() -> bool:
+	if not show_laptop_transition or skip_laptop_transition or office_gethub_enabled:
+		return false
+	var tree := get_tree()
+	if tree == null or tree.current_scene == null:
+		return false
+	var scene_path := tree.current_scene.scene_file_path.to_lower()
+	return scene_path.contains("/ch1/") or scene_path.contains("/ch2/") or scene_path.contains("ch1_") or scene_path.contains("ch2_")
+
+
+func _show_pre_ide_intro(challenge: Dictionary) -> void:
+	if not pre_ide_intro_overlay:
+		return
+	if _intro_tween and _intro_tween.is_valid():
+		_intro_tween.kill()
+
+	_intro_pending_timer = timer_running
+	timer_running = false
+
+	var challenge_type := str(challenge.get("type", "debug"))
+	var type_label := "🔧 DEBUG MISSION"
+	match challenge_type:
+		"follow_steps": type_label = "📝 GUIDED MISSION"
+		"predict_output": type_label = "🤔 PREDICT OUTPUT"
+		"free_type": type_label = "⌨️ CODE CHALLENGE"
+		"terminal": type_label = "💻 TERMINAL TASK"
+	intro_type_pill.text = type_label
+	intro_title_label.text = str(challenge.get("title", "Coding Mission"))
+
+	var f_name := str(challenge.get("file_name", ""))
+	if f_name.is_empty():
+		intro_file_label.text = "📂 Workspace Ready"
+	else:
+		intro_file_label.text = "📁 " + f_name
+
+	var brief := str(challenge.get("description", challenge.get("prompt", "Inspect the code and resolve the issue.")))
+	if brief.length() > 220:
+		brief = brief.substr(0, 217).strip_edges() + "..."
+	intro_brief_label.text = brief
+
+	intro_boot_status.text = "Booting IDE..."
+	intro_boot_status.add_theme_color_override("font_color", Color(0.95, 0.78, 0.42, 1))
+	intro_boot_bar.value = 0.0
+	pre_ide_intro_overlay.modulate.a = 1.0
+	pre_ide_intro_overlay.visible = true
+
+	_intro_tween = create_tween()
+	if _is_student_laptop_context() and intro_laptop_stage and intro_laptop_lid and intro_brief_center:
+		intro_laptop_stage.visible = true
+		intro_laptop_stage.modulate.a = 1.0
+		intro_laptop_lid.scale = Vector2(1.0, 0.14)
+		if intro_laptop_glow:
+			intro_laptop_glow.color = Color(0.06, 0.09, 0.15, 1)
+		intro_brief_center.visible = false
+		intro_brief_center.modulate.a = 0.0
+
+		_intro_tween.tween_property(intro_laptop_lid, "scale:y", 1.0, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if intro_laptop_glow:
+			_intro_tween.parallel().tween_property(intro_laptop_glow, "color", Color(0.14, 0.24, 0.4, 1), 0.42)
+		_intro_tween.tween_interval(0.18)
+		_intro_tween.tween_property(intro_laptop_stage, "modulate:a", 0.0, 0.16)
+		_intro_tween.tween_callback(func():
+			if is_instance_valid(intro_laptop_stage):
+				intro_laptop_stage.visible = false
+			if is_instance_valid(intro_brief_center):
+				intro_brief_center.visible = true
+		)
+		_intro_tween.tween_property(intro_brief_center, "modulate:a", 1.0, 0.18)
+	else:
+		if intro_laptop_stage:
+			intro_laptop_stage.visible = false
+		if intro_brief_center:
+			intro_brief_center.visible = true
+			intro_brief_center.modulate.a = 1.0
+
+	_intro_tween.tween_property(intro_boot_bar, "value", 100.0, 0.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_intro_tween.tween_callback(func():
+		if is_instance_valid(intro_boot_status):
+			intro_boot_status.text = "Workspace Ready"
+			intro_boot_status.add_theme_color_override("font_color", Color(0.55, 0.85, 0.62, 1))
+	)
+	if intro_open_button:
+		intro_open_button.call_deferred("grab_focus")
+
+
+func _dismiss_pre_ide_intro() -> void:
+	if not pre_ide_intro_overlay or not pre_ide_intro_overlay.visible:
+		return
+	if _intro_tween and _intro_tween.is_valid():
+		_intro_tween.kill()
+	if mouse_click_sfx and mouse_click_sfx.stream:
+		mouse_click_sfx.play()
+	_intro_tween = create_tween()
+	_intro_tween.tween_property(pre_ide_intro_overlay, "modulate:a", 0.0, 0.18)
+	_intro_tween.tween_callback(func():
+		if is_instance_valid(pre_ide_intro_overlay):
+			pre_ide_intro_overlay.visible = false
+			pre_ide_intro_overlay.modulate.a = 1.0
+		if _intro_pending_timer:
+			timer_running = true
+			_intro_pending_timer = false
+		intro_dismissed.emit()
+	)
 
 # ─── UI Setup ────────────────────────────────────────────────────────────────
 

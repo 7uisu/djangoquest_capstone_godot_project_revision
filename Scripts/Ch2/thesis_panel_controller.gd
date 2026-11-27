@@ -200,7 +200,7 @@ func _show_locked_dialogue(panelist_index: int) -> void:
 func _start_panelist(panelist_index: int) -> void:
 	# ─── DEBUG SKIP THESIS ───────────────────────────────────────────────
 	# @TODO: CHANGE THIS TO false WHEN DONE TESTING
-	var DEBUG_SKIP_THESIS = true
+	var DEBUG_SKIP_THESIS = false
 	# ─── END OF DEBUG SKIP THESIS ────────────────────────────────────────
 	if DEBUG_SKIP_THESIS:
 		_active = true

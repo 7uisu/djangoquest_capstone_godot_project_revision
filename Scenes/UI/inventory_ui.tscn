@@ -5,22 +5,118 @@
 [ext_resource type="FontFile" uid="uid://dywjttgy6mph5" path="res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf" id="3_font_body"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.06, 0.06, 0.12, 0.92)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
+bg_color = Color(0.06, 0.08, 0.14, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
 border_width_bottom = 3
-border_color = Color(0.45, 0.55, 0.85, 0.9)
+border_color = Color(0.32, 0.52, 0.88, 0.95)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.08, 0.16, 0.35, 0.55)
+shadow_size = 18
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header"]
+bg_color = Color(0.09, 0.12, 0.21, 1)
+border_width_bottom = 2
+border_color = Color(0.22, 0.35, 0.62, 0.85)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_badge"]
+content_margin_left = 10.0
+content_margin_top = 3.0
+content_margin_right = 10.0
+content_margin_bottom = 3.0
+bg_color = Color(0.14, 0.22, 0.38, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.38, 0.62, 0.95, 0.75)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
-shadow_color = Color(0.2, 0.3, 0.6, 0.35)
-shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_grid_well"]
+bg_color = Color(0.04, 0.05, 0.1, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.18, 0.25, 0.42, 0.7)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_inspector"]
+bg_color = Color(0.08, 0.1, 0.18, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.26, 0.4, 0.68, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_icon_pedestal"]
+bg_color = Color(0.05, 0.07, 0.13, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.32, 0.5, 0.82, 0.65)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_buff_box"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.07, 0.18, 0.14, 0.95)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.78, 0.52, 0.8)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_btn"]
+bg_color = Color(0.18, 0.11, 0.16, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.75, 0.32, 0.4, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [node name="InventoryUI" type="CanvasLayer" groups=["inventory_ui"]]
 layer = 10
 script = ExtResource("1_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.06, 0.62)
 
 [node name="Panel" type="PanelContainer" parent="."]
 anchors_preset = 8
@@ -28,53 +124,209 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = -150.0
-offset_right = 200.0
-offset_bottom = 150.0
+offset_left = -370.0
+offset_top = -220.0
+offset_right = 370.0
+offset_bottom = 220.0
 grow_horizontal = 2
 grow_vertical = 2
+pivot_offset = Vector2(370, 220)
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="MarginContainer" type="MarginContainer" parent="Panel"]
+[node name="RootVBox" type="VBoxContainer" parent="Panel"]
 layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="HeaderBar" type="PanelContainer" parent="Panel/RootVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_header")
+
+[node name="Margin" type="MarginContainer" parent="Panel/RootVBox/HeaderBar"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
+
+[node name="HBox" type="HBoxContainer" parent="Panel/RootVBox/HeaderBar/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="Panel/RootVBox/HeaderBar/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.76, 0.88, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.08, 0.14, 0.3, 0.9)
+theme_override_fonts/font = ExtResource("2_font_title")
+theme_override_font_sizes/font_size = 20
+text = "DEVELOPER INVENTORY"
+
+[node name="CountBadge" type="PanelContainer" parent="Panel/RootVBox/HeaderBar/Margin/HBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="CountLabel" type="Label" parent="Panel/RootVBox/HeaderBar/Margin/HBox/CountBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.88, 1, 1)
+theme_override_fonts/font = ExtResource("3_font_body")
+theme_override_font_sizes/font_size = 12
+text = "0 Items"
+
+[node name="CloseButton" type="Button" parent="Panel/RootVBox/HeaderBar/Margin/HBox"]
+custom_minimum_size = Vector2(32, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.72, 0.76, 1)
+theme_override_fonts/font = ExtResource("3_font_body")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_close_btn")
+text = "X"
+
+[node name="MarginContainer" type="MarginContainer" parent="Panel/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
 theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 12
+theme_override_constants/margin_top = 14
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 12
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel/MarginContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel/RootVBox/MarginContainer"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="TitleLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer"]
+[node name="BodySplit" type="HBoxContainer" parent="Panel/RootVBox/MarginContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.82, 1, 1)
-theme_override_colors/font_shadow_color = Color(0.15, 0.2, 0.4, 0.8)
-theme_override_fonts/font = ExtResource("2_font_title")
-theme_override_font_sizes/font_size = 20
-text = "Inventory"
-horizontal_alignment = 1
+size_flags_vertical = 3
+theme_override_constants/separation = 14
 
-[node name="HSeparator" type="HSeparator" parent="Panel/MarginContainer/VBoxContainer"]
+[node name="GridWell" type="PanelContainer" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_grid_well")
 
-[node name="EmptyLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer"]
+[node name="GridMargin" type="MarginContainer" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit/GridWell"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0.55, 0.7, 0.7)
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="EmptyLabel" type="Label" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit/GridWell/GridMargin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.58, 0.74, 0.75)
 theme_override_fonts/font = ExtResource("3_font_body")
-theme_override_font_sizes/font_size = 12
-text = "No items yet..."
+theme_override_font_sizes/font_size = 14
+text = "Your bag is empty...
+Explore and collect items!"
 horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="ScrollContainer" type="ScrollContainer" parent="Panel/MarginContainer/VBoxContainer"]
+[node name="ScrollContainer" type="ScrollContainer" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit/GridWell/GridMargin"]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="GridContainer" type="GridContainer" parent="Panel/MarginContainer/VBoxContainer/ScrollContainer"]
+[node name="GridContainer" type="GridContainer" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit/GridWell/GridMargin/ScrollContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
 columns = 4
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 8
+
+[node name="InspectorPanel" type="PanelContainer" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit"]
+custom_minimum_size = Vector2(262, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_inspector")
+
+[node name="Margin" type="MarginContainer" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit/InspectorPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="InspectorVBox" type="VBoxContainer" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit/InspectorPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PreviewCenter" type="CenterContainer" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit/InspectorPanel/Margin/InspectorVBox"]
+layout_mode = 2
+
+[node name="Pedestal" type="PanelContainer" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit/InspectorPanel/Margin/InspectorVBox/PreviewCenter"]
+custom_minimum_size = Vector2(88, 88)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_icon_pedestal")
+
+[node name="DetailIcon" type="TextureRect" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit/InspectorPanel/Margin/InspectorVBox/PreviewCenter/Pedestal"]
+texture_filter = 1
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DetailName" type="Label" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit/InspectorPanel/Margin/InspectorVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.88, 0.56, 1)
+theme_override_fonts/font = ExtResource("3_font_body")
+theme_override_font_sizes/font_size = 16
+text = "Select an Item"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="TagCenter" type="CenterContainer" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit/InspectorPanel/Margin/InspectorVBox"]
+layout_mode = 2
+
+[node name="TagBadge" type="PanelContainer" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit/InspectorPanel/Margin/InspectorVBox/TagCenter"]
+visible = false
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_badge")
+
+[node name="TagLabel" type="Label" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit/InspectorPanel/Margin/InspectorVBox/TagCenter/TagBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("3_font_body")
+theme_override_font_sizes/font_size = 10
+text = "KEY ITEM"
+
+[node name="HSeparator" type="HSeparator" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit/InspectorPanel/Margin/InspectorVBox"]
+layout_mode = 2
+
+[node name="DetailDesc" type="Label" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit/InspectorPanel/Margin/InspectorVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.78, 0.83, 0.92, 1)
+theme_override_fonts/font = ExtResource("3_font_body")
+theme_override_font_sizes/font_size = 12
+text = "Click any item in your bag to view details and active effects."
+autowrap_mode = 3
+
+[node name="BuffBox" type="PanelContainer" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit/InspectorPanel/Margin/InspectorVBox"]
+visible = false
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_buff_box")
+
+[node name="BuffLabel" type="Label" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit/InspectorPanel/Margin/InspectorVBox/BuffBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.94, 0.68, 1)
+theme_override_fonts/font = ExtResource("3_font_body")
+theme_override_font_sizes/font_size = 11
+text = "Effect info"
+autowrap_mode = 3
+
+[node name="ConsumableLabel" type="Label" parent="Panel/RootVBox/MarginContainer/VBoxContainer/BodySplit/InspectorPanel/Margin/InspectorVBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.56, 0.36, 1)
+theme_override_fonts/font = ExtResource("3_font_body")
+theme_override_font_sizes/font_size = 11
+text = "Consumed on use"
+horizontal_alignment = 1
+
+[node name="FooterHint" type="Label" parent="Panel/RootVBox/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.52, 0.6, 0.76, 0.85)
+theme_override_fonts/font = ExtResource("3_font_body")
+theme_override_font_sizes/font_size = 11
+text = "Click an item to inspect   •   [I] or [ESC] to close"
+horizontal_alignment = 1

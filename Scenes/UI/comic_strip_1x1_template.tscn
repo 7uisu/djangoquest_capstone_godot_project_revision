@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://ddhxj7idcxfr1"]
+
+[ext_resource type="Script" path="res://Scripts/UI/comic_strip_template.gd" id="1_script"]
+
+[node name="ComicStrip1x1Template" type="CanvasLayer"]
+layer = 50
+script = ExtResource("1_script")
+
+[node name="GutterBackground" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.07, 0.1, 1)
+
+[node name="ComicGrid" type="Control" parent="."]
+texture_filter = 4
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel1" type="Polygon2D" parent="ComicGrid"]
+polygon = PackedVector2Array(0, 0, 992, 0, 992, 544, 0, 544)
+uv = PackedVector2Array(0, 0, 1376, 0, 1376, 768, 0, 768)

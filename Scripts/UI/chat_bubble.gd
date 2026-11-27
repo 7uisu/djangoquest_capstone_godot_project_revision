@@ -7,6 +7,7 @@ signal dialogue_started
 signal dialogue_finished
 
 @onready var panel: PanelContainer  = $Panel
+@onready var cloud_bg: CloudDialogueBubble = $Panel.get_node_or_null("CloudBackground") as CloudDialogueBubble
 @onready var name_label: Label      = $Panel/MarginContainer/VBoxContainer/NameLabel
 @onready var text_label: RichTextLabel = $Panel/MarginContainer/VBoxContainer/TextLabel
 @onready var continue_indicator: Label = $Panel/MarginContainer/VBoxContainer/ContinueIndicator
@@ -31,6 +32,9 @@ var _room_indicator_was_visible := true
 ## Set by scripted cutscenes that manage player.can_move themselves.
 var suppress_player_unlock: bool = false
 
+var _pop_scale: float = 1.0
+
+
 func _ready():
 	add_to_group("chat_bubble")
 	visible = false
@@ -48,8 +52,12 @@ func _clamp_to_viewport():
 	if camera == null:
 		return
 
-	var viewport_size = get_viewport_rect().size
-	var zoom = camera.zoom
+	var viewport_size: Vector2 = get_viewport_rect().size
+	var zoom: Vector2 = camera.zoom
+	# Keep bubble crisp at screen-pixel size regardless of world camera zoom
+	var base_scale: Vector2 = Vector2.ONE / zoom
+	scale = base_scale * _pop_scale
+
 	# Camera visible area in world coords
 	var cam_pos = camera.global_position
 	var half_view = viewport_size / (2.0 * zoom)
@@ -60,24 +68,43 @@ func _clamp_to_viewport():
 
 	# Bubble size in world coords
 	var bubble_size = panel.size / zoom
-	var padding = 8.0  # pixels of padding from screen edge
+	var padding = 8.0 / zoom.x  # pixels of padding from screen edge
 
 	# Get parent NPC's world position as the anchor
 	var npc_pos = get_parent().global_position if get_parent() else global_position
 
 	# Default desired position: above the NPC, centered
 	var desired_x = npc_pos.x - bubble_size.x / 2.0
-	var desired_y = npc_pos.y - bubble_size.y - 60.0 / zoom.y  # 60px gap above NPC
+	var desired_y = npc_pos.y - bubble_size.y - 52.0 / zoom.y  # Clear gap above NPC head
 
 	# Clamp X: keep bubble within left/right edges
 	desired_x = clampf(desired_x, cam_left + padding, cam_right - bubble_size.x - padding)
 
 	# Clamp Y: if bubble would go above camera top, push it below the NPC instead
+	var placed_below := false
 	if desired_y < cam_top + padding:
-		desired_y = npc_pos.y + 16.0 / zoom.y  # Below the NPC sprite
+		desired_y = npc_pos.y + 24.0 / zoom.y  # Below the NPC sprite
+		placed_below = true
 	desired_y = clampf(desired_y, cam_top + padding, cam_bottom - bubble_size.y - padding)
 
 	global_position = Vector2(desired_x, desired_y)
+
+	# Aim the cloud tail directly at the speaker (bottom-left / middle / bottom-right, or top equivalents)
+	if cloud_bg and panel.size.x > 0.0:
+		var local_npc_x: float = (float(npc_pos.x) - float(desired_x)) * zoom.x
+		var rel_x: float = clampf(local_npc_x / panel.size.x, 0.14, 0.86)
+		var base_x: float = clampf(panel.size.x * rel_x, 15.0, panel.size.x - 15.0)
+		var tip_dx: float = clampf(local_npc_x - base_x, -42.0, 42.0)
+		var tip_dy: float = -18.0 if placed_below else 18.0
+
+		var target_side := CloudDialogueBubble.PointerSide.TOP if placed_below else CloudDialogueBubble.PointerSide.BOTTOM
+		if cloud_bg.pointer_side != target_side:
+			cloud_bg.pointer_side = target_side
+		if absf(cloud_bg.pointer_anchor_x - rel_x) > 0.01:
+			cloud_bg.pointer_anchor_x = rel_x
+		var target_offset := Vector2(tip_dx, tip_dy)
+		if cloud_bg.pointer_offset.distance_to(target_offset) > 0.5:
+			cloud_bg.pointer_offset = target_offset
 
 func _input(event):
 	if not is_active:
@@ -101,6 +128,13 @@ func start(lines: Array, _speaker_portrait: Texture2D = null):
 	current_line_index = -1
 	is_active = true
 	visible = true
+	pivot_offset = Vector2.ZERO
+	_pop_scale = 0.86
+	modulate.a = 0.0
+	_clamp_to_viewport()
+	var pop_tw := create_tween().set_parallel(true)
+	pop_tw.tween_property(self, "_pop_scale", 1.0, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	pop_tw.tween_property(self, "modulate:a", 1.0, 0.12)
 
 	_set_player_can_move(false)
 	emit_signal("dialogue_started")

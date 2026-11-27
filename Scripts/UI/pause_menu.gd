@@ -17,7 +17,10 @@ func _ready():
 func _process(_delta):
 	if Input.is_action_just_pressed("ui_cancel"):
 		var current_scene = get_tree().current_scene
-		if current_scene and (current_scene.name == "MainMenu" or current_scene.name == "IntroSlides" or current_scene.name == "LoginScreen"):
+		if current_scene == null:
+			return
+		var scene_path: String = str(current_scene.scene_file_path).to_lower()
+		if current_scene.name in ["MainMenu", "IntroSlides", "LoginScreen", "GenderSelect"] or scene_path.ends_with("gender_select.tscn"):
 			return
 		
 		var is_story_mode = false

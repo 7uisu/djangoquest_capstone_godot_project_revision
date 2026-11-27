@@ -35,8 +35,26 @@ func _ready():
 	_update_button_states()
 	
 	# ─── Programmatically Add SIS UI ─────────────────────────────
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
 	var sis_btn = Button.new()
-	sis_btn.text = "View SIS Grades"
+	sis_btn.text = "🎓 View SIS Grades"
+	sis_btn.custom_minimum_size = Vector2(180, 40)
+	sis_btn.add_theme_font_override("font", pixel_font)
+	sis_btn.add_theme_font_size_override("font_size", 15)
+	var sis_normal = StyleBoxFlat.new()
+	sis_normal.bg_color = Color(0.14, 0.28, 0.56, 0.96)
+	sis_normal.border_color = Color(0.42, 0.62, 0.95, 0.9)
+	sis_normal.set_border_width_all(2)
+	sis_normal.set_corner_radius_all(8)
+	var sis_hover = sis_normal.duplicate()
+	sis_hover.bg_color = Color(0.2, 0.38, 0.72, 1.0)
+	sis_hover.border_color = Color(0.62, 0.78, 1.0, 1.0)
+	var sis_pressed = sis_normal.duplicate()
+	sis_pressed.bg_color = Color(0.1, 0.2, 0.42, 1.0)
+	sis_btn.add_theme_stylebox_override("normal", sis_normal)
+	sis_btn.add_theme_stylebox_override("hover", sis_hover)
+	sis_btn.add_theme_stylebox_override("pressed", sis_pressed)
+	sis_btn.add_theme_color_override("font_color", Color(0.95, 0.98, 1.0))
 	var btn_container = $CenterContainer/VBoxContainer/ButtonContainer
 	if btn_container:
 		btn_container.add_child(sis_btn)
@@ -113,8 +131,48 @@ func _ready():
 	add_child(sis_overlay)
 
 func _update_button_states():
-	# For now, make all buttons unlocked already as requested by the user
-	pass
+	var cards := {
+		"markup": {"btn": markup_button, "accent": Color("#e34c26"), "label": "🌐  01 • Prof. Markup\nHTML5, CSS3 & Web Basics"},
+		"syntax": {"btn": syntax_button, "accent": Color("#3572a5"), "label": "🐍  02 • Prof. Syntax\nPython Logic & OOP"},
+		"view": {"btn": view_button, "accent": Color("#10b981"), "label": "⚡  03 • Prof. View\nDjango Views, URLs & MVT"},
+		"query": {"btn": query_button, "accent": Color("#f59e0b"), "label": "🗄️  04 • Prof. Query\nModels, Migrations & ORM"},
+		"auth": {"btn": auth_button, "accent": Color("#8b5cf6"), "label": "🔐  05 • Prof. Auth\nUsers, Sessions & Permissions"},
+		"token": {"btn": token_button, "accent": Color("#ec4899"), "label": "🛡️  06 • Prof. Token\nForms, CSRF & Validation"},
+		"rest": {"btn": rest_button, "accent": Color("#06b6d4"), "label": "🔌  07 • Prof. REST\nAPIs, Serializers & JSON"},
+	}
+	var grades: Dictionary = character_data.learning_mode_grades if character_data else {}
+	var completed_count := 0
+	for prof_id in cards.keys():
+		var info: Dictionary = cards[prof_id]
+		var btn: Button = info["btn"]
+		if not btn:
+			continue
+		var accent: Color = info["accent"]
+		var is_done: bool = grades.has(prof_id)
+		if is_done:
+			completed_count += 1
+			btn.text = "%s\n✓ Best: %.2f" % [info["label"], float(grades[prof_id])]
+		else:
+			btn.text = info["label"]
+
+		var normal := StyleBoxFlat.new()
+		normal.bg_color = Color(0.085, 0.125, 0.215, 0.96)
+		normal.border_color = accent if is_done else accent.darkened(0.15)
+		normal.set_border_width_all(2)
+		normal.border_width_left = 5
+		normal.set_corner_radius_all(8)
+		normal.set_content_margin_all(10)
+
+		var hover := normal.duplicate()
+		hover.bg_color = Color(0.14, 0.2, 0.34, 0.98)
+		hover.border_color = accent.lightened(0.25)
+
+		btn.add_theme_stylebox_override("normal", normal)
+		btn.add_theme_stylebox_override("hover", hover)
+
+	var progress_badge := get_node_or_null("CenterContainer/VBoxContainer/HeaderBox/ProgressBadge") as Label
+	if progress_badge:
+		progress_badge.text = "%d / 7 Modules Completed" % completed_count
 
 func _on_markup_pressed():
 	professor_selected.emit("markup")

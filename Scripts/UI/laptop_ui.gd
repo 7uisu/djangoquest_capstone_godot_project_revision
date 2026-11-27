@@ -47,6 +47,9 @@ func _ready():
 	visible = false
 	_build_ui()
 
+var _open_tween: Tween = null
+
+
 func open():
 	is_open = true
 	visible = true
@@ -59,6 +62,15 @@ func open():
 		_cred_label.text = str(cd.credits)
 	_show_desktop()
 	_update_college_locks()
+
+	if screen_panel:
+		if _open_tween and _open_tween.is_valid():
+			_open_tween.kill()
+		screen_panel.scale = Vector2(0.95, 0.95)
+		screen_panel.modulate.a = 0.0
+		_open_tween = create_tween().set_parallel(true)
+		_open_tween.tween_property(screen_panel, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_open_tween.tween_property(screen_panel, "modulate:a", 1.0, 0.14)
 
 func close():
 	if is_saving: return
@@ -99,8 +111,98 @@ func _collect_buttons(node: Node, result: Array):
 
 # ─── Build Full UI ───────────────────────────────────────────────────────────
 
+func _bind_scene_ui() -> void:
+	screen_panel = $ScreenPanel
+	desktop_view = $ScreenPanel/MainVBox/ContentArea/ContentStack/DesktopView
+	app_view = $ScreenPanel/MainVBox/ContentArea/ContentStack/AppView
+	app_back_button = $ScreenPanel/MainVBox/ContentArea/ContentStack/AppView/VBox/TitleBar/HBox/BackButton
+	app_title_label = $ScreenPanel/MainVBox/ContentArea/ContentStack/AppView/VBox/TitleBar/HBox/AppTitleLabel
+	app_content = $ScreenPanel/MainVBox/ContentArea/ContentStack/AppView/VBox/AppContent
+	taskbar = $ScreenPanel/MainVBox/Taskbar
+	_cred_label = $ScreenPanel/MainVBox/Taskbar/HBox/CreditDisplay/CreditLabel
+
+	var close_btn := $ScreenPanel/MainVBox/TopBar/HBox/CloseButton as Button
+	if close_btn:
+		close_btn.pressed.connect(close)
+	if app_back_button:
+		app_back_button.pressed.connect(_back_to_desktop)
+
+	var save_btn := $ScreenPanel/MainVBox/Taskbar/HBox/SaveButton as Button
+	var exit_btn := $ScreenPanel/MainVBox/Taskbar/HBox/ExitGameButton as Button
+	if save_btn:
+		save_btn.pressed.connect(_on_save_pressed.bind(save_btn, exit_btn))
+	if exit_btn:
+		exit_btn.pressed.connect(_on_main_menu_pressed)
+
+	var app_grid := $ScreenPanel/MainVBox/ContentArea/ContentStack/DesktopView/Center/AppGrid
+	if app_grid:
+		for app_id in ["sis", "retro_browser", "notes", "quest_log", "settings", "certificates", "achievements"]:
+			var icon_btn := app_grid.get_node_or_null("App_%s/IconBtn" % app_id) as Button
+			if icon_btn:
+				_setup_app_btn_hover(icon_btn)
+				icon_btn.pressed.connect(func(): _open_app(app_id))
+
+	if app_content:
+		retro_browser_content = _build_retro_browser()
+		notes_content = _build_notes()
+		quest_log_content = _build_quest_log()
+		settings_content = _build_settings()
+		sis_content = _build_sis()
+		certificates_content = _build_certificates()
+		achievements_content = _build_achievements()
+
+		app_content.add_child(retro_browser_content)
+		app_content.add_child(notes_content)
+		app_content.add_child(quest_log_content)
+		app_content.add_child(settings_content)
+		app_content.add_child(sis_content)
+		app_content.add_child(certificates_content)
+		app_content.add_child(achievements_content)
+
+
+func _setup_app_btn_hover(btn: Button) -> void:
+	btn.pivot_offset = btn.custom_minimum_size * 0.5
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.focus_mode = Control.FOCUS_NONE
+
+	var normal_style := btn.get_theme_stylebox("normal") as StyleBoxFlat
+	if normal_style:
+		var hover_style := normal_style.duplicate() as StyleBoxFlat
+		hover_style.bg_color = normal_style.bg_color.lightened(0.18)
+		hover_style.border_color = normal_style.border_color.lightened(0.35)
+		hover_style.shadow_color = Color(normal_style.border_color.r, normal_style.border_color.g, normal_style.border_color.b, 0.45)
+		hover_style.shadow_size = 10
+		btn.add_theme_stylebox_override("hover", hover_style)
+
+		var pressed_style := normal_style.duplicate() as StyleBoxFlat
+		pressed_style.bg_color = normal_style.bg_color.darkened(0.15)
+		pressed_style.border_color = normal_style.border_color
+		btn.add_theme_stylebox_override("pressed", pressed_style)
+
+		var disabled_style := normal_style.duplicate() as StyleBoxFlat
+		disabled_style.bg_color = Color(0.1, 0.11, 0.15, 0.7)
+		disabled_style.border_color = Color(0.22, 0.24, 0.3, 0.5)
+		btn.add_theme_stylebox_override("disabled", disabled_style)
+
+	btn.mouse_entered.connect(func():
+		if btn.disabled:
+			return
+		var tw := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(btn, "scale", Vector2(1.1, 1.1), 0.12)
+	)
+	btn.mouse_exited.connect(func():
+		var tw := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(btn, "scale", Vector2.ONE, 0.12)
+	)
+
+
 func _build_ui():
-	# Full screen dimmer
+	# Prefer scene-defined nodes from laptop_ui.tscn so the layout is editable in Godot Editor.
+	if has_node("ScreenPanel"):
+		_bind_scene_ui()
+		return
+
+	# Full screen dimmer (fallback if script instantiated without scene)
 	var dimmer = ColorRect.new()
 	dimmer.color = Color(0, 0, 0, 0.7)
 	dimmer.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -573,6 +675,7 @@ func _launch_retro_challenge(challenge: Dictionary) -> void:
 
 	var ui = CODING_UI_SCENE.instantiate()
 	ui.hide_close_button = false
+	ui.skip_laptop_transition = true
 	canvas.add_child(ui)
 	ui.tree_exited.connect(func():
 		if is_instance_valid(canvas):
@@ -2708,7 +2811,10 @@ func _unhandled_input(event):
 				return
 
 		var current_scene = get_tree().current_scene
-		if current_scene and (current_scene.name == "MainMenu" or current_scene.name == "IntroSlides" or current_scene.name == "LoginScreen"):
+		if current_scene == null:
+			return
+		var scene_path: String = str(current_scene.scene_file_path).to_lower()
+		if current_scene.name in ["MainMenu", "IntroSlides", "LoginScreen", "GenderSelect"] or scene_path.ends_with("gender_select.tscn"):
 			return
 
 		var is_story_mode = false

@@ -1,6 +1,247 @@
-[gd_scene load_steps=2 format=3 uid="uid://shop_ui_scene"]
+[gd_scene format=3 uid="uid://shop_ui_scene"]
 
 [ext_resource type="Script" path="res://Scripts/UI/shop_ui.gd" id="1_shop"]
+[ext_resource type="FontFile" path="res://Textures/Fonts/CyberpunkCraftpixPixel.otf" id="2_font_title"]
+[ext_resource type="FontFile" path="res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf" id="3_font_body"]
+[ext_resource type="Texture2D" path="res://Textures/School Textures/Items/Interactable/Credit-32x32.png" id="4_credit_icon"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.06, 0.08, 0.14, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.32, 0.54, 0.9, 0.95)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0.08, 0.18, 0.4, 0.5)
+shadow_size = 18
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.09, 0.12, 0.21, 1)
+border_width_bottom = 2
+border_color = Color(0.24, 0.38, 0.66, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_credit_pill"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.14, 0.13, 0.07, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.92, 0.78, 0.3, 0.8)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_x"]
+bg_color = Color(0.2, 0.11, 0.15, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.76, 0.34, 0.42, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_well"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.04, 0.05, 0.1, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.18, 0.25, 0.42, 0.75)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_footer"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.08, 0.1, 0.17, 1)
+border_width_top = 1
+border_color = Color(0.2, 0.3, 0.5, 0.8)
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_btn"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.32, 0.13, 0.17, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8, 0.35, 0.42, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [node name="ShopUI" type="CanvasLayer"]
+process_mode = 3
+layer = 95
 script = ExtResource("1_shop")
+
+[node name="Dimmer" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.02, 0.05, 0.68)
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -235.0
+offset_right = 360.0
+offset_bottom = 235.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(360, 235)
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="MainVBox" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Header" type="PanelContainer" parent="Panel/MainVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_header")
+
+[node name="HBox" type="HBoxContainer" parent="Panel/MainVBox/Header"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleCol" type="VBoxContainer" parent="Panel/MainVBox/Header/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="TitleLabel" type="Label" parent="Panel/MainVBox/Header/HBox/TitleCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.9, 1, 1)
+theme_override_colors/font_shadow_color = Color(0.08, 0.14, 0.3, 0.9)
+theme_override_fonts/font = ExtResource("2_font_title")
+theme_override_font_sizes/font_size = 19
+text = "IT STAFF'S SUPPLY CLOSET"
+
+[node name="SubtitleLabel" type="Label" parent="Panel/MainVBox/Header/HBox/TitleCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.66, 0.86, 0.9)
+theme_override_fonts/font = ExtResource("3_font_body")
+theme_override_font_sizes/font_size = 11
+text = "Developer Buffs & Consumable Gear"
+
+[node name="CreditPill" type="PanelContainer" parent="Panel/MainVBox/Header/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_credit_pill")
+
+[node name="HBox" type="HBoxContainer" parent="Panel/MainVBox/Header/HBox/CreditPill"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="CreditIcon" type="TextureRect" parent="Panel/MainVBox/Header/HBox/CreditPill/HBox"]
+texture_filter = 1
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_credit_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CreditLabel" type="Label" parent="Panel/MainVBox/Header/HBox/CreditPill/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.35, 1)
+theme_override_fonts/font = ExtResource("3_font_body")
+theme_override_font_sizes/font_size = 15
+text = "0"
+
+[node name="TopCloseButton" type="Button" parent="Panel/MainVBox/Header/HBox"]
+custom_minimum_size = Vector2(30, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.96, 0.74, 0.78, 1)
+theme_override_fonts/font = ExtResource("3_font_body")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_close_x")
+text = "X"
+
+[node name="BodyMargin" type="MarginContainer" parent="Panel/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="BodyWell" type="PanelContainer" parent="Panel/MainVBox/BodyMargin"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_well")
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Panel/MainVBox/BodyMargin/BodyWell"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="ItemContainer" type="VBoxContainer" parent="Panel/MainVBox/BodyMargin/BodyWell/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="Footer" type="PanelContainer" parent="Panel/MainVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_footer")
+
+[node name="HBox" type="HBoxContainer" parent="Panel/MainVBox/Footer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HintLabel" type="Label" parent="Panel/MainVBox/Footer/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.55, 0.64, 0.8, 0.9)
+theme_override_fonts/font = ExtResource("3_font_body")
+theme_override_font_sizes/font_size = 11
+text = "Purchased items are stored in your bag [I]"
+vertical_alignment = 1
+
+[node name="CloseButton" type="Button" parent="Panel/MainVBox/Footer/HBox"]
+custom_minimum_size = Vector2(140, 32)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.92, 1)
+theme_override_fonts/font = ExtResource("3_font_body")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_close_btn")
+text = "Close Shop [ESC]"

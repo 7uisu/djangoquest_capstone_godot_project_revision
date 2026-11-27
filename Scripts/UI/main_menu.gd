@@ -211,31 +211,57 @@ func _build_settings_popup() -> void:
 	_settings_overlay.add_child(center)
 
 	var panel = PanelContainer.new()
-	panel.custom_minimum_size = Vector2(380, 235)
+	panel.custom_minimum_size = Vector2(430, 0)
 	var panel_style = StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.08, 0.1, 0.16, 0.98)
-	panel_style.border_color = Color(0.42, 0.5, 0.82, 0.9)
+	panel_style.bg_color = Color(0.055, 0.08, 0.145, 0.97)
+	panel_style.border_color = Color(0.34, 0.52, 0.88, 0.92)
 	panel_style.set_border_width_all(2)
-	panel_style.set_corner_radius_all(10)
-	panel_style.set_content_margin_all(16)
+	panel_style.set_corner_radius_all(12)
+	panel_style.shadow_color = Color(0, 0, 0, 0.48)
+	panel_style.shadow_size = 16
+	panel_style.shadow_offset = Vector2(0, 8)
+	panel_style.set_content_margin_all(20)
 	panel.add_theme_stylebox_override("panel", panel_style)
 	center.add_child(panel)
 
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+
 	var vbox = VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 12)
+	vbox.add_theme_constant_override("separation", 14)
 	panel.add_child(vbox)
 
+	var header_row = HBoxContainer.new()
+	header_row.add_theme_constant_override("separation", 8)
+	vbox.add_child(header_row)
+
 	var title = Label.new()
-	title.text = "Audio Settings"
+	title.text = "⚙  Audio Settings"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_override("font", pixel_font)
 	title.add_theme_font_size_override("font_size", 22)
-	title.add_theme_color_override("font_color", Color(0.84, 0.89, 1.0))
-	vbox.add_child(title)
+	title.add_theme_color_override("font_color", Color(0.88, 0.93, 1.0))
+	header_row.add_child(title)
+
+	var x_btn = Button.new()
+	x_btn.text = "✕"
+	x_btn.custom_minimum_size = Vector2(32, 30)
+	x_btn.add_theme_font_override("font", pixel_font)
+	x_btn.add_theme_font_size_override("font_size", 13)
+	var x_style = StyleBoxFlat.new()
+	x_style.bg_color = Color(0.12, 0.15, 0.24, 0.95)
+	x_style.border_color = Color(0.32, 0.44, 0.72, 0.8)
+	x_style.set_border_width_all(1)
+	x_style.set_corner_radius_all(6)
+	x_btn.add_theme_stylebox_override("normal", x_style)
+	x_btn.pressed.connect(func(): _settings_overlay.visible = false)
+	header_row.add_child(x_btn)
 
 	var subtitle = Label.new()
-	subtitle.text = "Adjust the background music and the sound effects separately."
+	subtitle.text = "Adjust background music and sound effects separately."
 	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	subtitle.add_theme_font_size_override("font_size", 11)
-	subtitle.add_theme_color_override("font_color", Color(0.62, 0.68, 0.8))
+	subtitle.add_theme_font_override("font", pixel_font)
+	subtitle.add_theme_font_size_override("font_size", 12)
+	subtitle.add_theme_color_override("font_color", Color(0.64, 0.72, 0.86))
 	vbox.add_child(subtitle)
 
 	var audio_manager = _get_audio_manager()
@@ -245,24 +271,48 @@ func _build_settings_popup() -> void:
 		music_volume = audio_manager.get_music_volume()
 		sfx_volume = audio_manager.get_sfx_volume()
 
-	_add_volume_row(vbox, "Background Music", music_volume, _on_music_volume_changed)
-	_add_volume_row(vbox, "Sound Effects", sfx_volume, _on_sfx_volume_changed)
+	_add_volume_row(vbox, "🎵  Background Music", music_volume, _on_music_volume_changed)
+	_add_volume_row(vbox, "🔊  Sound Effects", sfx_volume, _on_sfx_volume_changed)
 
 	var close_button = Button.new()
-	close_button.text = "Close"
-	close_button.custom_minimum_size = Vector2(0, 36)
+	close_button.text = "Done"
+	close_button.custom_minimum_size = Vector2(0, 38)
+	close_button.add_theme_font_override("font", pixel_font)
+	close_button.add_theme_font_size_override("font_size", 14)
+	var btn_style = StyleBoxFlat.new()
+	btn_style.bg_color = Color(0.16, 0.34, 0.64, 0.98)
+	btn_style.border_color = Color(0.45, 0.66, 0.98, 1.0)
+	btn_style.set_border_width_all(1)
+	btn_style.set_corner_radius_all(8)
+	var btn_hover = btn_style.duplicate()
+	btn_hover.bg_color = Color(0.22, 0.44, 0.78, 1.0)
+	close_button.add_theme_stylebox_override("normal", btn_style)
+	close_button.add_theme_stylebox_override("hover", btn_hover)
+	close_button.add_theme_color_override("font_color", Color(0.95, 0.98, 1.0))
 	close_button.pressed.connect(func(): _settings_overlay.visible = false)
 	vbox.add_child(close_button)
 
 func _add_volume_row(parent: VBoxContainer, label_text: String, current_value: float, changed_handler: Callable) -> void:
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+	var card = PanelContainer.new()
+	var card_style = StyleBoxFlat.new()
+	card_style.bg_color = Color(0.09, 0.13, 0.22, 0.92)
+	card_style.border_color = Color(0.24, 0.36, 0.6, 0.72)
+	card_style.set_border_width_all(1)
+	card_style.set_corner_radius_all(8)
+	card_style.set_content_margin_all(12)
+	card.add_theme_stylebox_override("panel", card_style)
+	parent.add_child(card)
+
 	var block = VBoxContainer.new()
-	block.add_theme_constant_override("separation", 6)
-	parent.add_child(block)
+	block.add_theme_constant_override("separation", 8)
+	card.add_child(block)
 
 	var heading = Label.new()
 	heading.text = label_text
-	heading.add_theme_font_size_override("font_size", 12)
-	heading.add_theme_color_override("font_color", Color(0.86, 0.9, 0.98))
+	heading.add_theme_font_override("font", pixel_font)
+	heading.add_theme_font_size_override("font_size", 13)
+	heading.add_theme_color_override("font_color", Color(0.88, 0.92, 0.99))
 	block.add_child(heading)
 
 	var row = HBoxContainer.new()
@@ -275,14 +325,26 @@ func _add_volume_row(parent: VBoxContainer, label_text: String, current_value: f
 	slider.step = 1.0
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.value = roundi(current_value * 100.0)
+	var rail = StyleBoxFlat.new()
+	rail.bg_color = Color(0.16, 0.21, 0.34, 1.0)
+	rail.set_corner_radius_all(4)
+	rail.content_margin_top = 4
+	rail.content_margin_bottom = 4
+	var fill = StyleBoxFlat.new()
+	fill.bg_color = Color(0.35, 0.6, 0.96, 1.0)
+	fill.set_corner_radius_all(4)
+	slider.add_theme_stylebox_override("slider", rail)
+	slider.add_theme_stylebox_override("grabber_area", fill)
+	slider.add_theme_stylebox_override("grabber_area_highlight", fill)
 	row.add_child(slider)
 
 	var value_label = Label.new()
-	value_label.custom_minimum_size = Vector2(44, 0)
+	value_label.custom_minimum_size = Vector2(46, 0)
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	value_label.text = "%d%%" % int(slider.value)
-	value_label.add_theme_font_size_override("font_size", 11)
-	value_label.add_theme_color_override("font_color", Color(0.7, 0.78, 0.9))
+	value_label.add_theme_font_override("font", pixel_font)
+	value_label.add_theme_font_size_override("font_size", 12)
+	value_label.add_theme_color_override("font_color", Color(0.66, 0.82, 1.0))
 	row.add_child(value_label)
 
 	slider.value_changed.connect(changed_handler.bind(value_label))
