@@ -387,6 +387,10 @@ func _play_module_1_web_basics(skip_ide: bool):
 		],
 		"header": "MODULE 1 — WEB BASICS",
 		"slide_num": "1 / 10",
+		"faq": [
+			{"q": "Why doesn't the browser just read files from my PC?", "a": "Websites live on remote servers so anyone can access them from any device over the internet."},
+			{"q": "What is inside a server's response?", "a": "Usually an HTML page, CSS/JS assets, or JSON data along with a status code like 200 OK."}
+		],
 		"reference": "Source: Mozilla Developer Network - Web Docs"
 	})
 	if dialogue_box:
@@ -412,8 +416,18 @@ func _play_module_1_web_basics(skip_ide: bool):
 			"Every form submission = a POST request"
 		],
 		"code": "GET /home/ HTTP/1.1\nHost: www.example.com",
+		"snippet_preview": {
+			"lang": "http",
+			"preview_title": "HTTP 200 OK",
+			"theme": "dark",
+			"bbcode": "[color=#7ee787][b]HTTP/1.1 200 OK[/b][/color]\n[color=#8b949e]Content-Type: text/html[/color]\n\n[color=#f0f6fc]<html>\n  <h1>Welcome Home!</h1>\n</html>[/color]"
+		},
 		"header": "MODULE 1 — WEB BASICS",
 		"slide_num": "2 / 10",
+		"faq": [
+			{"q": "When should I use GET vs POST?", "a": "Use GET to fetch/read a page, and POST when sending user data like login forms or comments."},
+			{"q": "What does HTTP/1.1 mean at the end?", "a": "It specifies the HTTP protocol version the browser and server use to format the request."}
+		],
 		"reference": "Source: Web Development with HTML/CSS/JS (Lemay et al., 2021)"
 	})
 	if dialogue_box:
@@ -575,8 +589,18 @@ func _play_module_2_html(skip_ide: bool):
 			"Good HTML → accessible, searchable, meaningful"
 		],
 		"code": "<body>\n  <h1>Hello</h1>\n  <p>World</p>\n</body>",
+		"snippet_preview": {
+			"lang": "index.html",
+			"preview_title": "Browser Render",
+			"theme": "light",
+			"bbcode": "[color=#1f2937][font_size=22][b]Hello[/b][/font_size]\n[font_size=13]World[/font_size][/color]"
+		},
 		"header": "MODULE 2 — HTML DOCUMENTS",
 		"slide_num": "4 / 10",
+		"faq": [
+			{"q": "Why not just use <div> for everything?", "a": "Screen readers, search engines, and browsers rely on semantic tags like <h1> and <p> to understand page structure."},
+			{"q": "Can a page have multiple <h1> tags?", "a": "Technically yes, but best practice is one main <h1> per page for the primary title."}
+		],
 		"reference": "Source: Responsive Web Design with HTML5 & CSS (Frain, 2022)"
 	})
 	if dialogue_box:
@@ -591,6 +615,14 @@ func _play_module_2_html(skip_ide: bool):
 		])
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
+
+	await _run_slide_fill_blank(
+		"<body>\n  [ ____ ]Hello</h1>\n  <p>World</p>\n</body>",
+		"<body>\n  <h1>Hello</h1>\n  <p>World</p>\n</body>",
+		["<h1>", "<div>", "<span>"],
+		0,
+		"Goal: Mark 'Hello' as a top-level heading"
+	)
 
 	await _transition_from_teaching_to_ide(skip_ide)
 	
@@ -691,8 +723,18 @@ func _play_module_3_css(skip_ide: bool):
 			"[b]border[/b]: the visible edge of the box"
 		],
 		"code": ".box {\n  margin: 20px;   /* outside */\n  padding: 10px;  /* inside */\n}",
+		"snippet_preview": {
+			"lang": "style.css",
+			"preview_title": "Box Model Preview",
+			"theme": "dark",
+			"bbcode": "[color=#f59e0b]┌── Margin: 20px (outside) ──┐[/color]\n[color=#60a5fa]│ ┌─ Padding: 10px (inside) ─┐ │[/color]\n[color=#7ee787]│ │   [   Content Box   ]    │ │[/color]\n[color=#60a5fa]│ └──────────────────────────┘ │[/color]\n[color=#f59e0b]└──────────────────────────────┘[/color]"
+		},
 		"header": "MODULE 3 — CSS BASICS",
 		"slide_num": "6 / 10",
+		"faq": [
+			{"q": "Which one pushes neighboring elements away?", "a": "Margin! Margin is outside the border, so it creates space between separate boxes."},
+			{"q": "Does background color show inside padding?", "a": "Yes! Background color fills content + padding, while margin stays transparent."}
+		],
 		"reference": "Source: Responsive Web Design with HTML5 & CSS (Frain, 2022)"
 	})
 	if dialogue_box:
@@ -812,8 +854,18 @@ func _play_module_4_flexbox(skip_ide: bool):
 			"center, space-between, space-around, flex-start, flex-end"
 		],
 		"code": ".container {\n  display: flex;\n  justify-content: center;\n}",
+		"snippet_preview": {
+			"lang": "layout.css",
+			"preview_title": "Flexbox Render",
+			"theme": "light",
+			"bbcode": "[center][color=#4b5563]flex container (justify-content: center)[/color]\n\n[color=#1d4ed8][b][ Box 1 ][/b][/color]   [color=#1d4ed8][b][ Box 2 ][/b][/color]   [color=#1d4ed8][b][ Box 3 ][/b][/color][/center]"
+		},
 		"header": "MODULE 4 — FLEXBOX",
 		"slide_num": "8 / 10",
+		"faq": [
+			{"q": "How do I center vertically too?", "a": "Add align-items: center; alongside justify-content: center; on the flex container."},
+			{"q": "Do I put display: flex on the parent or child?", "a": "Always on the parent container — its direct children automatically become flex items."}
+		],
 		"reference": "Source: MDN Web Docs - HTML & CSS"
 	})
 	if dialogue_box:
@@ -824,6 +876,14 @@ func _play_module_4_flexbox(skip_ide: bool):
 		])
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
+
+	await _run_slide_fill_blank(
+		".container {\n  display: flex;\n  justify-content: [ ____ ];\n}",
+		".container {\n  display: flex;\n  justify-content: center;\n}",
+		["center", "block", "inline"],
+		0,
+		"Goal: Center items horizontally in the flex container"
+	)
 
 	await _transition_from_teaching_to_ide(skip_ide)
 	
@@ -923,8 +983,18 @@ func _play_module_5_responsiveness(skip_ide: bool):
 			"Good websites [b]adapt[/b] — bad websites [b]break[/b]"
 		],
 		"code": "@media (max-width: 600px) {\n  .container {\n    flex-direction: column;\n  }\n}",
+		"snippet_preview": {
+			"lang": "responsive.css",
+			"preview_title": "Mobile (<=600px)",
+			"theme": "light",
+			"bbcode": "[center][color=#4b5563]Viewport <= 600px (column)[/color]\n[color=#1d4ed8][b][   Item 1   ][/b][/color]\n[color=#1d4ed8][b][   Item 2   ][/b][/color]\n[color=#1d4ed8][b][   Item 3   ][/b][/color][/center]"
+		},
 		"header": "MODULE 5 — RESPONSIVENESS",
 		"slide_num": "10 / 10",
+		"faq": [
+			{"q": "What is a breakpoint?", "a": "A screen width threshold like 600px or 768px where your CSS switches layout rules for mobile vs desktop."},
+			{"q": "Does @media affect desktop screens?", "a": "With max-width: 600px, those rules only apply when the viewport is 600px wide or narrower."}
+		],
 		"reference": "Source: MDN Web Docs - HTML & CSS"
 	})
 	if dialogue_box:
@@ -1247,9 +1317,27 @@ func _create_placeholder_panel() -> CenterContainer:
 			return inst
 	return CenterContainer.new()
 
+func _run_slide_fill_blank(masked_code: String, full_code: String, chips: Array, correct_index: int, goal_prompt: String = "") -> void:
+	if not _teaching_canvas:
+		return
+	if dialogue_box:
+		_show_dialogue_with_log(dialogue_box, [
+			{ "name": "Professor Markup", "text": "Quick check on this snippet — pick the missing keyword chip to complete it!" }
+		])
+		await dialogue_box.dialogue_finished
+	var placeholder = _teaching_canvas.get_node_or_null("PlaceholderPanel")
+	if placeholder and placeholder.has_method("run_fill_blank"):
+		await placeholder.run_fill_blank(masked_code, full_code, chips, correct_index, goal_prompt)
+
+
 func _run_slide_quick_check(question: String, options: Array, correct_index: int, explanation: String = "") -> void:
 	if not _teaching_canvas:
 		return
+	if dialogue_box:
+		_show_dialogue_with_log(dialogue_box, [
+			{ "name": "Professor Markup", "text": "Before we jump into coding, let's do a quick check on what we just covered!" }
+		])
+		await dialogue_box.dialogue_finished
 	var placeholder = _teaching_canvas.get_node_or_null("PlaceholderPanel")
 	if placeholder and placeholder.has_method("run_quick_check"):
 		await placeholder.run_quick_check(question, options, correct_index, explanation)
@@ -1306,6 +1394,14 @@ func _show_teaching_slide(slide_data: Dictionary) -> void:
 			code_panel.visible = true
 		else:
 			code_panel.visible = false
+	if placeholder.has_method("configure_snippet_preview"):
+		placeholder.configure_snippet_preview(slide_data.get("snippet_preview", {}))
+	if placeholder.has_method("configure_ask_prof"):
+		placeholder.configure_ask_prof(slide_data.get("faq", []))
+	if placeholder.has_method("configure_log_button"):
+		placeholder.configure_log_button(true)
+	if placeholder.has_signal("log_requested") and not placeholder.log_requested.is_connected(_toggle_log_overlay):
+		placeholder.log_requested.connect(_toggle_log_overlay)
 
 	var slide_num_lbl = placeholder.find_child("SlideNum", true, false)
 	if slide_num_lbl is Label:

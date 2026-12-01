@@ -612,6 +612,20 @@ func _run_college_sis_tutorial(cd) -> void:
 			await cert_overlay.tutorial_finished
 			cert_overlay.queue_free()
 
+		# Spotlight the Notes button
+		var notes_btn = _find_app_button(laptop, "📝")
+		if notes_btn:
+			var notes_overlay = await _create_tutorial_overlay()
+			notes_overlay.start_tutorial([
+				{
+					"text": "Your [color=#f0c674]Notes[/color] app saves each professor's full lecture module once you finish their lesson.\nReview slides anytime!",
+					"highlight_node": notes_btn,
+					"tooltip_side": "bottom"
+				}
+			])
+			await notes_overlay.tutorial_finished
+			notes_overlay.queue_free()
+
 		# Spotlight the credit display
 		var credit_display = laptop.find_child("CreditDisplay", true, false)
 		if credit_display:

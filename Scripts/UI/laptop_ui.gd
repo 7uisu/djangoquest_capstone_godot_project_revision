@@ -850,25 +850,31 @@ func _show_note_deck(deck: Dictionary) -> void:
 	var overlay = Panel.new()
 	overlay.name = "NotesSlideViewer"
 	var overlay_style = StyleBoxFlat.new()
-	overlay_style.bg_color = Color(0, 0, 0, 0.9)
+	overlay_style.bg_color = Color(0.02, 0.03, 0.07, 0.84)
 	overlay.add_theme_stylebox_override("panel", overlay_style)
 	overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	screen_panel.add_child(overlay)
 
+	var center = CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+
 	var frame = PanelContainer.new()
 	var frame_style = StyleBoxFlat.new()
-	frame_style.bg_color = Color(0.08, 0.09, 0.14)
-	frame_style.border_color = Color(0.85, 0.75, 0.2, 0.55)
+	frame_style.bg_color = Color(0.055, 0.08, 0.145, 0.98)
+	frame_style.border_color = Color(0.34, 0.52, 0.88, 0.92)
 	frame_style.set_border_width_all(2)
-	frame_style.set_corner_radius_all(8)
-	frame_style.set_content_margin_all(16)
+	frame_style.set_corner_radius_all(12)
+	frame_style.shadow_color = Color(0, 0, 0, 0.5)
+	frame_style.shadow_size = 18
+	frame_style.shadow_offset = Vector2(0, 8)
+	frame_style.set_content_margin_all(18)
 	frame.add_theme_stylebox_override("panel", frame_style)
-	frame.set_anchors_preset(Control.PRESET_CENTER)
-	frame.custom_minimum_size = Vector2(620, 420)
-	frame.size = Vector2(620, 420)
-	frame.position = Vector2(-310, -210)
-	overlay.add_child(frame)
+	frame.custom_minimum_size = Vector2(700, 445)
+	center.add_child(frame)
 
 	var layout = VBoxContainer.new()
 	layout.add_theme_constant_override("separation", 10)
@@ -876,55 +882,141 @@ func _show_note_deck(deck: Dictionary) -> void:
 	layout.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	frame.add_child(layout)
 
+	# Header bar
+	var header_row = HBoxContainer.new()
+	header_row.add_theme_constant_override("separation", 10)
+	layout.add_child(header_row)
+
 	var title = Label.new()
-	title.text = str(deck.get("title", "Notes"))
+	title.text = "📝  " + str(deck.get("title", "Notes"))
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_override("font", pixel_font)
 	title.add_theme_font_size_override("font_size", 18)
-	title.add_theme_color_override("font_color", Color(0.95, 0.85, 0.35))
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_color", Color(0.95, 0.86, 0.42))
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	layout.add_child(title)
+	header_row.add_child(title)
+
+	var slide_badge = Label.new()
+	slide_badge.add_theme_font_override("font", pixel_font)
+	slide_badge.add_theme_font_size_override("font_size", 12)
+	slide_badge.add_theme_color_override("font_color", Color(0.64, 0.8, 1.0))
+	header_row.add_child(slide_badge)
+
+	var top_close_btn = Button.new()
+	top_close_btn.text = "✕"
+	top_close_btn.custom_minimum_size = Vector2(32, 28)
+	top_close_btn.add_theme_font_override("font", pixel_font)
+	top_close_btn.add_theme_font_size_override("font_size", 13)
+	var x_style = StyleBoxFlat.new()
+	x_style.bg_color = Color(0.18, 0.11, 0.14, 0.95)
+	x_style.border_color = Color(0.72, 0.3, 0.35, 0.85)
+	x_style.set_border_width_all(1)
+	x_style.set_corner_radius_all(6)
+	var x_hover = x_style.duplicate()
+	x_hover.bg_color = Color(0.32, 0.15, 0.18, 1.0)
+	top_close_btn.add_theme_stylebox_override("normal", x_style)
+	top_close_btn.add_theme_stylebox_override("hover", x_hover)
+	top_close_btn.add_theme_color_override("font_color", Color(1.0, 0.78, 0.8))
+	top_close_btn.pressed.connect(func(): overlay.queue_free())
+	header_row.add_child(top_close_btn)
+
+	# Progress bar
+	var progress = ProgressBar.new()
+	progress.custom_minimum_size = Vector2(0, 5)
+	progress.show_percentage = false
+	var p_bg = StyleBoxFlat.new()
+	p_bg.bg_color = Color(0.11, 0.15, 0.24, 1.0)
+	p_bg.set_corner_radius_all(3)
+	var p_fill = StyleBoxFlat.new()
+	p_fill.bg_color = Color(0.35, 0.62, 0.98, 1.0)
+	p_fill.set_corner_radius_all(3)
+	progress.add_theme_stylebox_override("background", p_bg)
+	progress.add_theme_stylebox_override("fill", p_fill)
+	layout.add_child(progress)
+
+	# Content well
+	var content_well = PanelContainer.new()
+	content_well.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var well_style = StyleBoxFlat.new()
+	well_style.bg_color = Color(0.085, 0.115, 0.195, 0.96)
+	well_style.border_color = Color(0.22, 0.32, 0.54, 0.8)
+	well_style.set_border_width_all(1)
+	well_style.set_corner_radius_all(8)
+	well_style.set_content_margin_all(14)
+	content_well.add_theme_stylebox_override("panel", well_style)
+	layout.add_child(content_well)
+
+	var well_vbox = VBoxContainer.new()
+	well_vbox.add_theme_constant_override("separation", 8)
+	content_well.add_child(well_vbox)
 
 	var slide_title = Label.new()
-	slide_title.add_theme_font_size_override("font_size", 15)
-	slide_title.add_theme_color_override("font_color", Color(0.85, 0.88, 0.95))
+	slide_title.add_theme_font_override("font", pixel_font)
+	slide_title.add_theme_font_size_override("font_size", 16)
+	slide_title.add_theme_color_override("font_color", Color(0.86, 0.93, 1.0))
 	slide_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	layout.add_child(slide_title)
+	well_vbox.add_child(slide_title)
+
+	var sep = HSeparator.new()
+	sep.add_theme_color_override("separator", Color(0.22, 0.32, 0.52, 0.7))
+	well_vbox.add_child(sep)
 
 	var body = RichTextLabel.new()
 	body.bbcode_enabled = true
 	body.fit_content = false
 	body.scroll_active = true
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_font_size_override("normal_font_size", 12)
-	body.add_theme_color_override("default_color", Color(0.72, 0.76, 0.86))
+	body.add_theme_font_override("normal_font", pixel_font)
+	body.add_theme_font_size_override("normal_font_size", 13)
+	body.add_theme_color_override("default_color", Color(0.8, 0.85, 0.94))
 	body.meta_underlined = true
 	body.meta_clicked.connect(_on_notes_glossary_clicked)
-	layout.add_child(body)
+	well_vbox.add_child(body)
 
+	# Footer nav bar
 	var nav = HBoxContainer.new()
-	nav.add_theme_constant_override("separation", 8)
+	nav.add_theme_constant_override("separation", 10)
 	layout.add_child(nav)
 
-	var prev_btn = Button.new()
-	prev_btn.text = "← Previous"
-	prev_btn.add_theme_font_size_override("font_size", 11)
+	var make_nav_btn = func(label_text: String, is_primary: bool) -> Button:
+		var b = Button.new()
+		b.text = label_text
+		b.custom_minimum_size = Vector2(118, 34)
+		b.add_theme_font_override("font", pixel_font)
+		b.add_theme_font_size_override("font_size", 12)
+		var st = StyleBoxFlat.new()
+		st.bg_color = Color(0.16, 0.34, 0.64, 0.98) if is_primary else Color(0.11, 0.15, 0.25, 0.96)
+		st.border_color = Color(0.45, 0.66, 0.98, 1.0) if is_primary else Color(0.3, 0.44, 0.72, 0.85)
+		st.set_border_width_all(1)
+		st.set_corner_radius_all(8)
+		var hov = st.duplicate()
+		hov.bg_color = st.bg_color.lightened(0.14)
+		var dis = st.duplicate()
+		dis.bg_color = Color(0.08, 0.1, 0.16, 0.6)
+		dis.border_color = Color(0.2, 0.25, 0.35, 0.45)
+		b.add_theme_stylebox_override("normal", st)
+		b.add_theme_stylebox_override("hover", hov)
+		b.add_theme_stylebox_override("disabled", dis)
+		b.add_theme_color_override("font_color", Color(0.95, 0.98, 1.0))
+		b.add_theme_color_override("font_disabled_color", Color(0.42, 0.46, 0.56))
+		return b
+
+	var prev_btn: Button = make_nav_btn.call("← Previous", false)
 	nav.add_child(prev_btn)
 
 	var slide_count = Label.new()
 	slide_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	slide_count.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	slide_count.add_theme_font_size_override("font_size", 11)
-	slide_count.add_theme_color_override("font_color", Color(0.55, 0.6, 0.7))
+	slide_count.add_theme_font_override("font", pixel_font)
+	slide_count.add_theme_font_size_override("font_size", 12)
+	slide_count.add_theme_color_override("font_color", Color(0.62, 0.7, 0.86))
 	nav.add_child(slide_count)
 
-	var next_btn = Button.new()
-	next_btn.text = "Next →"
-	next_btn.add_theme_font_size_override("font_size", 11)
+	var next_btn: Button = make_nav_btn.call("Next →", true)
 	nav.add_child(next_btn)
 
-	var close_btn = Button.new()
-	close_btn.text = "Close"
-	close_btn.add_theme_font_size_override("font_size", 11)
+	var close_btn: Button = make_nav_btn.call("Close", false)
+	close_btn.custom_minimum_size = Vector2(92, 34)
 	nav.add_child(close_btn)
 
 	var state = {"index": 0}
@@ -933,7 +1025,9 @@ func _show_note_deck(deck: Dictionary) -> void:
 		var slide: Dictionary = slides[i]
 		slide_title.text = str(slide.get("title", "Review Slide"))
 		body.text = _format_note_slide_body(slide)
+		slide_badge.text = "%d / %d" % [i + 1, slides.size()]
 		slide_count.text = "Slide %d of %d" % [i + 1, slides.size()]
+		progress.value = (float(i + 1) / float(max(1, slides.size()))) * 100.0
 		prev_btn.disabled = i <= 0
 		next_btn.disabled = i >= slides.size() - 1
 
