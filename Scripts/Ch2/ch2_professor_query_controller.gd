@@ -224,7 +224,7 @@ func _start_lesson_sequence():
 	
 	# ─── DEBUG SKIP IDE ────────────────────────────────────────────
 	# @TODO: CHANGE THIS TO false WHEN DONE TESTING
-	var DEBUG_SKIP_IDE = false
+	var DEBUG_SKIP_IDE: bool = character_data.is_dev_skip("prof_query", false) if character_data else false
 	# ─── END OF DEBUG SKIP IDE ────────────────────────────────────
 	
 	_challenge_canvas = null
@@ -407,6 +407,16 @@ func _play_module_1_models(skip_ide: bool):
 			"Django auto-generates SQL from your Models."
 		],
 		"code": "class Student(models.Model):\n    name = models.CharField(max_length=100)\n    grade = models.CharField(max_length=2)",
+		"snippet_preview": {
+			"lang": "models.py",
+			"preview_title": "Generated Table",
+			"theme": "dark",
+			"bbcode": "[color=#7ee787]TABLE app_student (\n  id INTEGER PRIMARY KEY,\n  name VARCHAR(100),\n  grade VARCHAR(2)\n)[/color]"
+		},
+		"faq": [
+			{"q": "Do I need to write an id field manually?", "a": "No! Django automatically creates an auto-incrementing id primary key for every model."},
+			{"q": "Why inherit from models.Model?", "a": "It gives your Python class all of Django's ORM database methods like .save() and .objects."}
+		],
 		"header": "MODULE 1 — MODELS & MIGRATIONS",
 		"header_icon": "🗃️",
 		"slide_num": "1 / 10"
@@ -435,6 +445,16 @@ func _play_module_1_models(skip_ide: bool):
 			"→ Applies those instructions to the actual database."
 		],
 		"code": "python manage.py makemigrations\npython manage.py migrate",
+		"snippet_preview": {
+			"lang": "terminal",
+			"preview_title": "Migration Log",
+			"theme": "dark",
+			"bbcode": "[color=#7ee787]Migrations for 'app': 0001_initial.py\nApplying app.0001_initial... OK[/color]"
+		},
+		"faq": [
+			{"q": "What is the difference between makemigrations and migrate?", "a": "makemigrations creates the migration blueprint file; migrate actually updates the database."},
+			{"q": "When should I run these commands?", "a": "Any time you add, remove, or change a field on a model in models.py."}
+		],
 		"header": "MODULE 1 — MODELS & MIGRATIONS",
 		"header_icon": "🗃️",
 		"slide_num": "2 / 10"
@@ -450,6 +470,13 @@ func _play_module_1_models(skip_ide: bool):
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
 	
+	await _run_slide_quick_check(
+		"Which command applies pending migration files to the database?",
+		["python manage.py makemigrations", "python manage.py migrate", "python manage.py runserver"],
+		1,
+		"migrate executes the SQL changes in your database."
+	)
+
 	await _transition_from_teaching_to_ide(skip_ide)
 	
 	# ─── Coding Challenge ─────────────────────────────────────────
@@ -477,6 +504,8 @@ func _play_module_1_models(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	if ui.has_method("is_intro_active") and ui.is_intro_active():
+		await ui.intro_dismissed
 	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
@@ -511,6 +540,12 @@ func _play_module_1_models(skip_ide: bool):
 			"You configure this inside [b]settings.py[/b]!"
 		],
 		"code": "DATABASES = {\n    'default': {\n        'ENGINE': 'django.db.backends.sqlite3',\n        'NAME': BASE_DIR / 'db.sqlite3',\n    }\n}",
+		"snippet_preview": {
+			"lang": "settings.py",
+			"preview_title": "DB Connection",
+			"theme": "dark",
+			"bbcode": "[color=#7ee787]Engine: SQLite 3\nFile:   ./db.sqlite3 (Connected)[/color]"
+		},
 		"header": "MODULE 1 — MODELS & MIGRATIONS",
 		"header_icon": "🗃️",
 		"slide_num": "3 / 10"
@@ -523,6 +558,14 @@ func _play_module_1_models(skip_ide: bool):
 		])
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
+
+	await _run_slide_fill_blank(
+		"author = models.ForeignKey(Author, on_delete=models.[ ____ ])",
+		"author = models.ForeignKey(Author, on_delete=models.CASCADE)",
+		["CASCADE", "CharField", "Filter"],
+		0,
+		"Goal: Automatically delete related posts when the Author is deleted"
+	)
 
 	await _transition_from_teaching_to_ide(skip_ide)
 	
@@ -569,6 +612,8 @@ func _play_module_1_models(skip_ide: bool):
 		}
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "settings.py": "file", "urls.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "migrations": {"0001_initial.py": "file"}, "models.py": "file", "views.py": "file"}, "db.sqlite3": "file", "manage.py": "file"}
 		ui.load_challenge(ch_data)
+		if ui.has_method("is_intro_active") and ui.is_intro_active():
+			await ui.intro_dismissed
 		_show_challenge_canvas()
 		ui.lock_typing(true)
 		
@@ -599,6 +644,16 @@ func _play_module_1_models(skip_ide: bool):
 			"[b]Many-to-Many (ManyToManyField)[/b]: Many Students take Many Courses."
 		],
 		"code": "author = models.ForeignKey(Author, on_delete=models.CASCADE)",
+		"snippet_preview": {
+			"lang": "models.py",
+			"preview_title": "Relation Preview",
+			"theme": "dark",
+			"bbcode": "[color=#7ee787]Author (1) ──▶ Post (Many)\nDelete Author -> cascades to Posts[/color]"
+		},
+		"faq": [
+			{"q": "What does ForeignKey represent?", "a": "A many-to-one link: many Posts can belong to one Author."},
+			{"q": "Why is on_delete required?", "a": "Django needs to know what to do with child rows if the parent Author is deleted."}
+		],
 		"header": "MODULE 1 — MODELS & MIGRATIONS",
 		"header_icon": "🗃️",
 		"slide_num": "4 / 10"
@@ -642,6 +697,12 @@ func _play_module_2_orm(skip_ide: bool):
 			"[b]Model.objects.get(id=1)[/b] → Retrieves one specific row."
 		],
 		"code": "# Get ALL students\nstudents = Student.objects.all()\n\n# Get ONE student by ID\nstudent = Student.objects.get(id=1)",
+		"snippet_preview": {
+			"lang": "shell",
+			"preview_title": "ORM Query Result",
+			"theme": "dark",
+			"bbcode": "[color=#7ee787]<QuerySet [<Student: Alice>, <Student: Bob>]>\n<Student: Alice>[/color]"
+		},
 		"header": "MODULE 2 — THE ORM",
 		"header_icon": "🔎",
 		"slide_num": "5 / 10",
@@ -670,6 +731,16 @@ func _play_module_2_orm(skip_ide: bool):
 			"The database does the heavy lifting, not Python."
 		],
 		"code": "# Get students with grade 'A'\nhonor_roll = Student.objects.filter(grade='A')\n\n# Chain filters\nseniors = Student.objects.filter(grade='A', year=4)",
+		"snippet_preview": {
+			"lang": "shell",
+			"preview_title": "Filtered QuerySet",
+			"theme": "dark",
+			"bbcode": "[color=#7ee787]honor_roll -> <QuerySet [<Student: Alice>]>\nseniors    -> <QuerySet [<Student: Alice>]>[/color]"
+		},
+		"faq": [
+			{"q": "When should I use filter() vs get()?", "a": "Use get() for a single unique match, and filter() when 0, 1, or many rows may match."},
+			{"q": "Does filter() crash if nothing matches?", "a": "No, filter() safely returns an empty QuerySet [], whereas get() raises DoesNotExist."}
+		],
 		"header": "MODULE 2 — THE ORM",
 		"header_icon": "🔎",
 		"slide_num": "6 / 10",
@@ -686,6 +757,13 @@ func _play_module_2_orm(skip_ide: bool):
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
 	
+	await _run_slide_quick_check(
+		"Which ORM method safely returns a QuerySet of all matching records (even if empty)?",
+		["Student.objects.get(...)", "Student.objects.filter(...)", "Student.objects.create(...)"],
+		1,
+		"filter() returns a QuerySet of matching rows without crashing on empty results."
+	)
+
 	await _transition_from_teaching_to_ide(skip_ide)
 	
 	if skip_ide:
@@ -712,6 +790,8 @@ func _play_module_2_orm(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	if ui.has_method("is_intro_active") and ui.is_intro_active():
+		await ui.intro_dismissed
 	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
@@ -781,6 +861,16 @@ func _play_module_3_admin(skip_ide: bool):
 			"The model will now appear in your Admin dashboard."
 		],
 		"code": "# admin.py\nfrom django.contrib import admin\nfrom .models import Student\n\nadmin.site.register(Student)",
+		"snippet_preview": {
+			"lang": "admin.py",
+			"preview_title": "/admin/ Dashboard",
+			"theme": "light",
+			"bbcode": "[color=#1f2937][b]Django Administration[/b]\nApp: Students  |  + Add   ✎ Change[/color]"
+		},
+		"faq": [
+			{"q": "Why don't my models show in /admin/ automatically?", "a": "You must explicitly register each model in admin.py with admin.site.register()."},
+			{"q": "Who can log into /admin/?", "a": "Staff or superuser accounts created with python manage.py createsuperuser."}
+		],
 		"header": "MODULE 3 — ADMIN PANEL",
 		"header_icon": "🛠️",
 		"slide_num": "8 / 10",
@@ -795,6 +885,14 @@ func _play_module_3_admin(skip_ide: bool):
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
 	
+	await _run_slide_fill_blank(
+		"admin.site.[ ____ ](Student)",
+		"admin.site.register(Student)",
+		["register", "migrate", "render"],
+		0,
+		"Goal: Add the Student model to the Django Admin site"
+	)
+
 	await _transition_from_teaching_to_ide(skip_ide)
 	
 	if skip_ide:
@@ -819,6 +917,8 @@ func _play_module_3_admin(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	if ui.has_method("is_intro_active") and ui.is_intro_active():
+		await ui.intro_dismissed
 	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
@@ -887,6 +987,16 @@ func _play_module_4_mvt(skip_ide: bool):
 			"3. Pass to render: [b]return render(request, 'page.html', context)[/b]"
 		],
 		"code": "def student_list(request):\n    students = Student.objects.all()\n    return render(request, 'list.html', {'students': students})",
+		"snippet_preview": {
+			"lang": "views.py",
+			"preview_title": "Rendered list.html",
+			"theme": "light",
+			"bbcode": "[color=#1f2937][b]Student Roster[/b]\n• Alice (A)\n• Bob (B+)[/color]"
+		},
+		"faq": [
+			{"q": "How do Model, View, and Template connect here?", "a": "Model fetches Student rows, View runs the logic, and Template renders the HTML."},
+			{"q": "How does list.html loop over students?", "a": "Using {% for student in students %} inside the Django template."}
+		],
 		"header": "MODULE 4 — MVT FLOW",
 		"header_icon": "🔁",
 		"slide_num": "10 / 10",
@@ -901,6 +1011,13 @@ func _play_module_4_mvt(skip_ide: bool):
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
 	
+	await _run_slide_quick_check(
+		"In MVT, how does a view pass database records into an HTML template?",
+		["Through settings.py", "Through the context dictionary in render()", "Through makemigrations"],
+		1,
+		"The context dict passed to render() exposes variables to the template."
+	)
+
 	await _transition_from_teaching_to_ide(skip_ide)
 	
 	if skip_ide:
@@ -925,6 +1042,8 @@ func _play_module_4_mvt(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	if ui.has_method("is_intro_active") and ui.is_intro_active():
+		await ui.intro_dismissed
 	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
@@ -1064,6 +1183,32 @@ func _create_placeholder_panel() -> CenterContainer:
 			return inst
 	return CenterContainer.new()
 
+func _run_slide_fill_blank(masked_code: String, full_code: String, chips: Array, correct_index: int, goal_prompt: String = "") -> void:
+	if not _teaching_canvas:
+		return
+	if dialogue_box:
+		_show_dialogue_with_log(dialogue_box, [
+			{ "name": "Professor Query", "text": "Quick check on this snippet — pick the missing keyword chip to complete it!" }
+		])
+		await dialogue_box.dialogue_finished
+	var placeholder = _teaching_canvas.get_node_or_null("PlaceholderPanel")
+	if placeholder and placeholder.has_method("run_fill_blank"):
+		await placeholder.run_fill_blank(masked_code, full_code, chips, correct_index, goal_prompt)
+
+
+func _run_slide_quick_check(question: String, options: Array, correct_index: int, explanation: String = "") -> void:
+	if not _teaching_canvas:
+		return
+	if dialogue_box:
+		_show_dialogue_with_log(dialogue_box, [
+			{ "name": "Professor Query", "text": "Before we jump into coding, let's do a quick check on what we just covered!" }
+		])
+		await dialogue_box.dialogue_finished
+	var placeholder = _teaching_canvas.get_node_or_null("PlaceholderPanel")
+	if placeholder and placeholder.has_method("run_quick_check"):
+		await placeholder.run_quick_check(question, options, correct_index, explanation)
+
+
 func _show_teaching_slide(slide_data: Dictionary) -> void:
 	_ensure_teaching_canvas()
 	var img_rect = _teaching_canvas.get_node_or_null("TextureRect")
@@ -1113,6 +1258,14 @@ func _show_teaching_slide(slide_data: Dictionary) -> void:
 			code_panel.visible = true
 		else:
 			code_panel.visible = false
+	if placeholder.has_method("configure_snippet_preview"):
+		placeholder.configure_snippet_preview(slide_data.get("snippet_preview", {}))
+	if placeholder.has_method("configure_ask_prof"):
+		placeholder.configure_ask_prof(slide_data.get("faq", []))
+	if placeholder.has_method("configure_log_button"):
+		placeholder.configure_log_button(true)
+	if placeholder.has_signal("log_requested") and not placeholder.log_requested.is_connected(_toggle_log_overlay):
+		placeholder.log_requested.connect(_toggle_log_overlay)
 
 	var slide_num_lbl = placeholder.find_child("SlideNum", true, false)
 	if slide_num_lbl is Label:
@@ -1140,35 +1293,48 @@ func _show_teaching_slide(slide_data: Dictionary) -> void:
 	_teaching_canvas.visible = true
 	
 func _create_log_button(parent_canvas: CanvasLayer):
-	if parent_canvas.get_node_or_null("LogButton"):
+	if parent_canvas.find_child("LogButton", true, false):
 		return
 	var btn = Button.new()
 	btn.name = "LogButton"
 	btn.text = "📜 Log"
-	btn.custom_minimum_size = Vector2(70, 30)
-	btn.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	btn.offset_left = 10
-	btn.offset_right = 80
-	btn.offset_top = 6
-	btn.offset_bottom = 36
+	btn.custom_minimum_size = Vector2(78, 30)
+	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+	btn.add_theme_font_override("font", pixel_font)
+	btn.add_theme_font_size_override("font_size", 12)
+	btn.add_theme_color_override("font_color", Color(0.86, 0.92, 1.0))
+	btn.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0))
 
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.18, 0.18, 0.28, 0.9)
-	style.border_color = Color(0.45, 0.55, 0.85, 0.8)
+	style.bg_color = Color(0.11, 0.16, 0.27, 0.96)
+	style.border_color = Color(0.36, 0.54, 0.88, 0.85)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(6)
-	style.set_content_margin_all(4)
+	style.set_content_margin_all(6)
 	btn.add_theme_stylebox_override("normal", style)
 
 	var hover_style = style.duplicate()
-	hover_style.bg_color = Color(0.25, 0.25, 0.4, 0.95)
+	hover_style.bg_color = Color(0.18, 0.26, 0.42, 1.0)
+	hover_style.border_color = Color(0.58, 0.76, 1.0, 1.0)
 	btn.add_theme_stylebox_override("hover", hover_style)
 
-	btn.add_theme_color_override("font_color", Color(0.8, 0.85, 1.0))
-	btn.add_theme_font_size_override("font_size", 12)
-
 	btn.pressed.connect(_toggle_log_overlay)
-	parent_canvas.add_child(btn)
+
+	var title_bar := _challenge_ui.get_node_or_null("IDEScreen/TitleBar") if is_instance_valid(_challenge_ui) else null
+	if title_bar:
+		title_bar.add_child(btn)
+		var item_btn := title_bar.get_node_or_null("ItemButton")
+		if item_btn:
+			title_bar.move_child(btn, item_btn.get_index())
+	else:
+		btn.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		btn.offset_left = -92
+		btn.offset_right = -14
+		btn.offset_top = 6
+		btn.offset_bottom = 36
+		parent_canvas.add_child(btn)
 
 func _toggle_log_overlay():
 	if _log_overlay and is_instance_valid(_log_overlay):
@@ -1191,44 +1357,74 @@ func _toggle_log_overlay():
 
 	var panel = PanelContainer.new()
 	panel.name = "LogPanel"
-	panel.custom_minimum_size = Vector2(600, 400)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.offset_left = -320
+	panel.offset_right = 320
+	panel.offset_top = -245
+	panel.offset_bottom = 245
+
 	var panel_style = StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.1, 0.1, 0.15, 0.95)
-	panel_style.border_color = Color(0.4, 0.5, 0.8, 0.8)
+	panel_style.bg_color = Color(0.055, 0.08, 0.145, 0.97)
+	panel_style.border_color = Color(0.34, 0.52, 0.88, 0.92)
 	panel_style.set_border_width_all(2)
-	panel_style.set_corner_radius_all(8)
-	panel_style.set_content_margin_all(16)
+	panel_style.set_corner_radius_all(12)
+	panel_style.shadow_color = Color(0, 0, 0, 0.5)
+	panel_style.shadow_size = 16
+	panel_style.shadow_offset = Vector2(0, 8)
+	panel_style.set_content_margin_all(18)
 	panel.add_theme_stylebox_override("panel", panel_style)
-	
-	var center = CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.add_child(panel)
-	_log_overlay.add_child(center)
+	_log_overlay.add_child(panel)
+
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
 
 	var vbox = VBoxContainer.new()
 	vbox.name = "VBox"
-	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_theme_constant_override("separation", 10)
 	panel.add_child(vbox)
 
 	var title_bar = HBoxContainer.new()
+	title_bar.add_theme_constant_override("separation", 10)
 	vbox.add_child(title_bar)
 
+	var title_col = VBoxContainer.new()
+	title_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_col.add_theme_constant_override("separation", 2)
+	title_bar.add_child(title_col)
+
 	var title = Label.new()
-	title.text = "Conversation Log"
-	title.add_theme_font_size_override("font_size", 18)
-	title.add_theme_color_override("font_color", Color(0.8, 0.9, 1.0))
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_bar.add_child(title)
+	title.text = "📜  Dialogue Log"
+	title.add_theme_font_override("font", pixel_font)
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", Color(0.86, 0.93, 1.0))
+	title_col.add_child(title)
+
+	var subtitle = Label.new()
+	subtitle.text = "Recent lecture & guidance transcript"
+	subtitle.add_theme_font_override("font", pixel_font)
+	subtitle.add_theme_font_size_override("font_size", 11)
+	subtitle.add_theme_color_override("font_color", Color(0.58, 0.68, 0.84))
+	title_col.add_child(subtitle)
 
 	var close_btn = Button.new()
-	close_btn.text = "Close"
-	close_btn.custom_minimum_size = Vector2(60, 24)
+	close_btn.text = "✕"
+	close_btn.custom_minimum_size = Vector2(34, 32)
+	close_btn.add_theme_font_override("font", pixel_font)
+	close_btn.add_theme_font_size_override("font_size", 14)
+	var close_style = StyleBoxFlat.new()
+	close_style.bg_color = Color(0.18, 0.11, 0.14, 0.95)
+	close_style.border_color = Color(0.72, 0.3, 0.35, 0.85)
+	close_style.set_border_width_all(1)
+	close_style.set_corner_radius_all(6)
+	var close_hover = close_style.duplicate()
+	close_hover.bg_color = Color(0.32, 0.15, 0.18, 1.0)
+	close_btn.add_theme_stylebox_override("normal", close_style)
+	close_btn.add_theme_stylebox_override("hover", close_hover)
+	close_btn.add_theme_color_override("font_color", Color(1.0, 0.78, 0.8))
 	close_btn.pressed.connect(func(): _log_overlay.visible = false)
 	title_bar.add_child(close_btn)
 
 	var sep = HSeparator.new()
-	sep.add_theme_color_override("separator", Color(0.3, 0.35, 0.55))
+	sep.add_theme_color_override("separator", Color(0.24, 0.34, 0.56, 0.85))
 	vbox.add_child(sep)
 
 	var scroll = ScrollContainer.new()
@@ -1240,8 +1436,23 @@ func _toggle_log_overlay():
 	var log_vbox = VBoxContainer.new()
 	log_vbox.name = "LogContent"
 	log_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	log_vbox.add_theme_constant_override("separation", 4)
+	log_vbox.add_theme_constant_override("separation", 6)
 	scroll.add_child(log_vbox)
+
+	var footer_btn = Button.new()
+	footer_btn.text = "Close Log"
+	footer_btn.custom_minimum_size = Vector2(0, 34)
+	footer_btn.add_theme_font_override("font", pixel_font)
+	footer_btn.add_theme_font_size_override("font_size", 13)
+	var f_style = StyleBoxFlat.new()
+	f_style.bg_color = Color(0.12, 0.18, 0.32, 0.96)
+	f_style.border_color = Color(0.36, 0.54, 0.88, 0.88)
+	f_style.set_border_width_all(1)
+	f_style.set_corner_radius_all(8)
+	footer_btn.add_theme_stylebox_override("normal", f_style)
+	footer_btn.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
+	footer_btn.pressed.connect(func(): _log_overlay.visible = false)
+	vbox.add_child(footer_btn)
 
 	_refresh_log_content()
 

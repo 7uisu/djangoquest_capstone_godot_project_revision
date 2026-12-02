@@ -41,8 +41,7 @@ func _ready() -> void:
 ## Start the 5-student sequence for a given professor
 func start_sequence(prof_key: String, npc_nodes: Array) -> void:
 	# ─── DEBUG SKIP STUDENTS ────────────────────────────────────────────
-	# @TODO: CHANGE THIS TO false WHEN DONE TESTING
-	var DEBUG_SKIP_STUDENTS = false
+	var DEBUG_SKIP_STUDENTS: bool = _character_data.is_dev_skip("student_quiz", true) if _character_data else true
 	# ─── END OF DEBUG SKIP STUDENTS ────────────────────────────────────
 	if DEBUG_SKIP_STUDENTS:
 		_prof_key = prof_key

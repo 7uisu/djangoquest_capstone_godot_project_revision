@@ -10,11 +10,18 @@ func _ready():
 	female_button.pressed.connect(_on_female_pressed)
 
 func _on_male_pressed():
-	character_data.selected_gender = "male"
-	get_tree().change_scene_to_file("res://Scenes/UI/intro_slides.tscn")
+	_begin_intro("male", male_button)
 
 func _on_female_pressed():
-	character_data.selected_gender = "female"
+	_begin_intro("female", female_button)
+
+func _begin_intro(gender: String, clicked_btn: Button) -> void:
+	male_button.disabled = true
+	female_button.disabled = true
+	if clicked_btn:
+		clicked_btn.text = "Loading..."
+	character_data.selected_gender = gender
+	await get_tree().process_frame
 	get_tree().change_scene_to_file("res://Scenes/UI/intro_slides.tscn")
 
 func _input(event):

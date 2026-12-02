@@ -7,6 +7,8 @@ const DIALOGUE_BOX_SCENE = preload("res://Scenes/UI/dialogue_box.tscn")
 const PROFESSOR_SELECT_SCENE = preload("res://Scenes/UI/learning_professor_select.tscn")
 const LEARNING_USB_QUANTITY: int = 100
 const PROFESSOR_MUSIC := {
+	"shs": "SHS_PROFESSOR",
+	"spaghetti": "SPAGHETTI_MAN_CUTSCENE",
 	"markup": "Professor_Markup",
 	"syntax": "Professor_Syntax",
 	"view": "Professor_View",
@@ -98,6 +100,10 @@ func _on_professor_selected(professor_name: String):
 	var prof_title = "Professor " + professor_name.capitalize()
 	if professor_name == "rest":
 		prof_title = "Professor REST"
+	elif professor_name == "shs":
+		prof_title = "SHS Professor (Python History)"
+	elif professor_name == "spaghetti":
+		prof_title = "Spaghetti Guy (Python Basics)"
 		
 	dialogue_box = _get_dialogue_box()
 	if dialogue_box:
@@ -132,6 +138,10 @@ func _launch_professor_lessons(professor_name: String):
 	_play_professor_music(professor_name)
 
 	match professor_name:
+		"shs":
+			_launch_shs_lessons()
+		"spaghetti":
+			_launch_spaghetti_lessons()
 		"markup":
 			_launch_markup_lessons()
 		"syntax":
@@ -156,6 +166,34 @@ func _play_professor_music(professor_name: String) -> void:
 		return
 	if PROFESSOR_MUSIC.has(professor_name):
 		audio_manager.play_track(PROFESSOR_MUSIC[professor_name])
+
+func _launch_shs_lessons():
+	const SHSController = preload("res://Scripts/Ch1/ch1_school_controller.gd")
+	var controller = Node.new()
+	controller.set_script(SHSController)
+	controller.is_learning_mode = true
+	add_child(controller)
+	controller.learning_mode_finished.connect(func():
+		controller.queue_free()
+		_show_professor_selection()
+		enable_professor_selector()
+	)
+	controller.start_learning_mode(_get_dialogue_box())
+
+
+func _launch_spaghetti_lessons():
+	const SpagController = preload("res://Scripts/Ch1/ch1_internet_cafe_controller.gd")
+	var controller = CharacterBody2D.new()
+	controller.set_script(SpagController)
+	controller.is_learning_mode = true
+	add_child(controller)
+	controller.learning_mode_finished.connect(func():
+		controller.queue_free()
+		_show_professor_selection()
+		enable_professor_selector()
+	)
+	controller.start_learning_mode(_get_dialogue_box())
+
 
 func _launch_markup_lessons():
 	# Create and configure Professor Markup controller

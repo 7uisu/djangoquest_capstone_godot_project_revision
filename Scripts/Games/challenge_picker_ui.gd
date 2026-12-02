@@ -4,6 +4,8 @@ extends Control
 
 var ChallengeData = preload("res://Scripts/Games/coding_challenge_data.gd")
 var ChallengeScene = preload("res://Scenes/Games/coding_challenge_ui.tscn")
+var ThesisChallenges = preload("res://Scripts/Ch2/thesis_challenge_data.gd")
+const INTERVIEW_CHOICE_SCENE = preload("res://Scenes/Ch3/interview_choice_panel.tscn")
 
 var current_topic: String = "python"
 
@@ -19,6 +21,7 @@ const TOPIC_COLORS = {
 	"html": Color("e34c26"),
 	"css": Color("563d7c"),
 	"django": Color("0C4B33"),
+	"boss": Color("8b2635"),
 }
 
 const TYPE_ICONS = {
@@ -45,9 +48,9 @@ func _create_topic_buttons():
 		if child is Button:
 			child.queue_free()
 
-	for topic in ["python", "html", "css", "django"]:
+	for topic in ["python", "html", "css", "django", "boss"]:
 		var btn = Button.new()
-		btn.text = "  " + topic.to_upper() + "  "
+		btn.text = "  ⚔️ BOSS / EXAM  " if topic == "boss" else ("  " + topic.to_upper() + "  ")
 		btn.add_theme_font_size_override("font_size", 15)
 
 		var style = StyleBoxFlat.new()
@@ -68,10 +71,6 @@ func _create_topic_buttons():
 
 func _load_topic(topic: String):
 	current_topic = topic
-	var challenges = ChallengeData.get_challenges_by_topic(topic)
-
-	title_label.text = "  📂 " + topic.to_upper() + " Challenges"
-	count_label.text = str(challenges.size()) + " challenges"
 
 	# Clear old buttons
 	for child in challenge_list.get_children():
@@ -79,7 +78,7 @@ func _load_topic(topic: String):
 
 	# Style active topic tab
 	var topic_btns = topic_buttons.get_children()
-	var topics = ["python", "html", "css", "django"]
+	var topics = ["python", "html", "css", "django", "boss"]
 	for i in range(min(topic_btns.size(), topics.size())):
 		var btn = topic_btns[i] as Button
 		if btn == null:
@@ -94,9 +93,17 @@ func _load_topic(topic: String):
 			style.bg_color = Color(0.1, 0.14, 0.23, 0.92)
 			style.border_color = base_col.darkened(0.15)
 			style.set_border_width_all(1)
-		style.set_corner_radius_all(8)
-		style.set_content_margin_all(9)
+		style.set_corner_radius_all(6)
+		style.set_content_margin_all(8)
 		btn.add_theme_stylebox_override("normal", style)
+
+	if topic == "boss":
+		_load_boss_practice()
+		return
+
+	var challenges = ChallengeData.get_challenges_by_topic(topic)
+	title_label.text = "  📂 " + topic.to_upper() + " Challenges"
+	count_label.text = str(challenges.size()) + " challenges"
 
 	# Create challenge cards
 	for i in range(challenges.size()):
@@ -217,3 +224,115 @@ func _input(event):
 	if event.is_action_pressed("ui_cancel"):
 		queue_free()
 		get_viewport().set_input_as_handled()
+
+
+func _load_boss_practice() -> void:
+	title_label.text = "  ⚔️ Exam & Boss Practice"
+	count_label.text = "4 modes"
+
+	var boss_modes := [
+		{ "title": "Thesis Panelist 1 — Panelist Cruz", "sub": "Django Fundamentals (5 challenges)", "action": func(): _launch_thesis_practice(1) },
+		{ "title": "Thesis Panelist 2 — Panelist Santos", "sub": "Models, ORM & Forms (10 rapid-fire 20s MCQs)", "action": func(): _launch_thesis_practice(2) },
+		{ "title": "Thesis Panelist 3 — Panelist Reyes", "sub": "Full Curriculum Debugging (10 debug challenges)", "action": func(): _launch_thesis_practice(3) },
+		{ "title": "Ch 3 Technical Interview Mock", "sub": "3 timed 20s interview questions (DJQ Corp)", "action": _launch_interview_practice }
+	]
+	for bm in boss_modes:
+		var panel := PanelContainer.new()
+		var p_style := StyleBoxFlat.new()
+		p_style.bg_color = Color(0.11, 0.14, 0.22, 0.96)
+		p_style.border_color = Color(0.62, 0.28, 0.36, 0.85)
+		p_style.set_border_width_all(1)
+		p_style.border_width_left = 4
+		p_style.set_corner_radius_all(8)
+		p_style.set_content_margin_all(10)
+		panel.add_theme_stylebox_override("panel", p_style)
+
+		var hbox := HBoxContainer.new()
+		hbox.add_theme_constant_override("separation", 12)
+		panel.add_child(hbox)
+
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var t_lbl := Label.new()
+		t_lbl.text = "⚔️  " + bm["title"]
+		t_lbl.add_theme_font_size_override("font_size", 15)
+		t_lbl.add_theme_color_override("font_color", Color(0.95, 0.96, 1.0))
+		info.add_child(t_lbl)
+		var s_lbl := Label.new()
+		s_lbl.text = bm["sub"]
+		s_lbl.add_theme_font_size_override("font_size", 12)
+		s_lbl.add_theme_color_override("font_color", Color(0.68, 0.76, 0.9))
+		info.add_child(s_lbl)
+		hbox.add_child(info)
+
+		var play_btn := Button.new()
+		play_btn.text = "▶ Practice"
+		play_btn.custom_minimum_size = Vector2(104, 34)
+		var btn_style := StyleBoxFlat.new()
+		btn_style.bg_color = Color("7a2230")
+		btn_style.set_corner_radius_all(6)
+		btn_style.set_content_margin_all(6)
+		play_btn.add_theme_stylebox_override("normal", btn_style)
+		play_btn.add_theme_color_override("font_color", Color(1, 1, 1))
+		play_btn.pressed.connect(bm["action"])
+		hbox.add_child(play_btn)
+
+		challenge_list.add_child(panel)
+
+
+func _launch_thesis_practice(panelist_index: int) -> void:
+	var list: Array = ThesisChallenges.get_challenges(panelist_index)
+	if list.is_empty():
+		return
+	visible = false
+	var idx := [0]
+	var ide = ChallengeScene.instantiate()
+	ide.music_track_override = "PPT"
+	get_tree().root.add_child(ide)
+
+	var on_done := func(_ok: bool, _cid: String):
+		idx[0] += 1
+		if idx[0] >= list.size():
+			if is_instance_valid(ide):
+				ide.queue_free()
+			visible = true
+		else:
+			ide.load_challenge(list[idx[0]])
+
+	ide.challenge_completed.connect(on_done)
+	ide.load_challenge(list[0])
+
+
+func _launch_interview_practice() -> void:
+	visible = false
+	var ui := INTERVIEW_CHOICE_SCENE.instantiate()
+	get_tree().root.add_child(ui)
+
+	var questions := [
+		{
+			"q": "Why should you use Django's ORM or parameterized queries instead of raw string concatenation?",
+			"choices": ["Prevents SQL injection and keeps queries portable", "Raw SQL doesn't work in Python 3", "ORM skips database migrations"],
+			"correct": 0
+		},
+		{
+			"q": "A form submits data but Django rejects it with 403 Forbidden. What is most likely missing?",
+			"choices": ["{% csrf_token %} inside the HTML form", "A CSS stylesheet link", "manage.py runserver"],
+			"correct": 0
+		},
+		{
+			"q": "Why use a serializer in Django REST Framework?",
+			"choices": ["Validates input and converts models to/from JSON", "Replaces all HTML templates automatically", "Stores passwords in plain text"],
+			"correct": 0
+		}
+	]
+
+	var score := 0
+	for item in questions:
+		ui.call("show_choices", item["choices"], item["q"])
+		var picked: int = await ui.choice_selected
+		if picked == item["correct"]:
+			score += 1
+	ui.call("hide_choices")
+	ui.queue_free()
+	visible = true
+	title_label.text = "  ⚔️ Interview Mock Complete — Score: %d / %d" % [score, questions.size()]

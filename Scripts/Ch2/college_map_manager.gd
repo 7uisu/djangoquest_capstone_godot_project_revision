@@ -51,7 +51,7 @@ func _ready() -> void:
 
 	# ── DEBUG: Skip all college challenges ──────────────────────────────
 	# @TODO: Set to false before final build
-	var DEBUG_SKIP_ALL_COLLEGE := false
+	var DEBUG_SKIP_ALL_COLLEGE: bool = cd.is_dev_skip("college_all", false) if cd else false
 	if DEBUG_SKIP_ALL_COLLEGE and cd:
 		# Mark all professor lessons done
 		for flag in PROF_KEY_MAP.values():
@@ -92,6 +92,9 @@ func _ready() -> void:
 	# ── Thesis Panel Controller (Panelists) ─────────────────────────────
 	_setup_thesis_panel_controller(cd)
 
+	# ── Ambient Student NPCs (replace default "Hello, adventurer!") ───────
+	_assign_ambient_student_dialogues()
+
 	# ── College SIS Tutorial (first time only) ────────────────────────
 	if cd and not cd.has_seen_college_sis_tutorial:
 		await get_tree().create_timer(0.5).timeout
@@ -101,6 +104,52 @@ func _ready() -> void:
 	if cd and not cd.has_seen_shop_tutorial:
 		await get_tree().create_timer(0.5).timeout
 		await _run_shop_pan_tutorial(cd)
+
+func _assign_ambient_student_dialogues() -> void:
+	var scene_root = get_tree().current_scene
+	if not scene_root:
+		return
+
+	const AMBIENT_POOLS := [
+		["I slept 2 hours because my indentation was off by one space...", "Wait, why does it work now? I didn't even change anything!"],
+		["Prof's lecture actually made sense today! Feeling unstoppable.", "Okay, never mind — I forgot what a ViewSet does already."],
+		["Is it normal to cry over a missing semicolon in Python? Oh wait, Python doesn't use semicolons.", "Still crying though. My `models.py` won't migrate."],
+		["Bro, I finally got `200 OK` on my first Django route!!", "Don't ask me how, I'm just glad it's green."],
+		["Three cups of iced coffee deep and my ORM query still returns `None`.", "Maybe the real `QuerySet` was the friends we lost during finals."],
+		["Thesis defense is coming up and my knees are already shaking.", "If the panel asks me about migrations, I'm gonna pretend my mic broke."],
+		["Lowkey love CSS Flexbox when everything finally centers.", "Then I resize the browser and everything explodes again."],
+		["Did you finish the `REST` module yet? JSON looks clean ngl.", "Just don't ask me to explain CSRF tokens at 7 AM."],
+		["Someone in the back row is speedrunning their lab activity.", "Meanwhile I'm still reading the error traceback from 20 minutes ago."],
+		["My brain is 90% Django syntax and 10% instant noodles right now.", "Send help... or at least a working `urls.py`."],
+		["Honestly? Building a whole backend from scratch feels kinda badass.", "Even if half my commits are literally named 'pls work'."],
+		["Have you seen the seniors? They look exhausted from OJT prep.", "Still, landing a dev internship sounds super exciting!"]
+	]
+
+	var candidates: Array = []
+	_collect_ambient_npcs(scene_root, candidates)
+	for i in range(candidates.size()):
+		var npc: Node = candidates[i]
+		if npc.has_meta("lesson_controller"):
+			continue
+		var line1 = npc.get("dialogue_line_1")
+		if line1 == null or (str(line1) != "Hello, adventurer!" and str(line1).strip_edges() != ""):
+			continue
+		var pair: Array = AMBIENT_POOLS[i % AMBIENT_POOLS.size()]
+		npc.set("dialogue_line_1", pair[0])
+		npc.set("dialogue_line_1_mode", 1) # CHAT_BUBBLE
+		if str(npc.get("second_visit_dialogue")).strip_edges() == "":
+			npc.set("second_visit_dialogue", pair[1])
+			npc.set("second_visit_mode", 1) # CHAT_BUBBLE
+		if str(npc.get("speaker_name")) == "???":
+			npc.set("speaker_name", "College Student")
+
+
+func _collect_ambient_npcs(root: Node, out: Array) -> void:
+	for child in root.get_children():
+		if "dialogue_line_1" in child and not child.name.begins_with("NPCMaleCollegeProf") and not child.name.begins_with("NPCFemaleCollegeProf") and not child.name.begins_with("NPCPanelist"):
+			out.append(child)
+		_collect_ambient_npcs(child, out)
+
 
 func _setup_professor_markup():
 	# Find the 1st male professor NPC

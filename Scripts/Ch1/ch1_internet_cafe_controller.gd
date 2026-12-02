@@ -2,6 +2,8 @@
 # Attach to SpaghettiGuyNPC (CharacterBody2D) in internet_cafe_map_cutscene.tscn
 extends CharacterBody2D
 
+signal learning_mode_finished
+
 const CHAT_BUBBLE_SCENE = preload("res://Scenes/UI/chat_bubble.tscn")
 const DIALOGUE_BOX_SCENE = preload("res://Scenes/UI/dialogue_box.tscn")
 const CODING_UI_SCENE = preload("res://Scenes/Games/coding_challenge_ui.tscn")
@@ -28,9 +30,12 @@ var spaghetti_guy: Node2D = null
 var dialogue_box = null
 
 var _cutscene_running: bool = false
+var is_learning_mode: bool = false
 var _teaching_canvas: CanvasLayer = null
+var _challenge_ui = null
 var _dialogue_log: Array = []  # stores all dialogue lines shown during cutscene
 var _log_overlay: CanvasLayer = null  # dialogue log overlay UI
+var _ask_overlay: CanvasLayer = null  # beginner FAQ overlay UI
 
 # ── Interaction System (matches dialogue_interactable.gd) ─────────────
 
@@ -38,6 +43,8 @@ var player_is_inside: bool = false
 var _label_tween: Tween = null
 
 func _ready():
+	if is_learning_mode:
+		return
 	spaghetti_guy = self
 
 	if interaction_label:
@@ -179,6 +186,37 @@ func _start_cutscene():
 		])
 		await dialogue_box.dialogue_finished
 
+		# Interactive VN choice before opening the laptop
+		var vn_choice: int = 2
+		var _on_vn_choice := func(idx: int):
+			vn_choice = idx
+		dialogue_box.choice_selected.connect(_on_vn_choice, CONNECT_ONE_SHOT)
+		_show_dialogue_with_log(dialogue_box, [{
+			"name": pname,
+			"text": "Wait, before we jump in...",
+			"choices": ["What's a backend?", "Is Python hard?", "Let's code!"]
+		}])
+		await dialogue_box.dialogue_finished
+
+		if vn_choice == 0:
+			_show_dialogue_with_log(dialogue_box, [
+				{ "name": pname, "text": "Wait — what's a [color=#f0c674]backend[/color]?" },
+				{ "name": "Spaghetti Guy", "text": "Think of a restaurant! The frontend is the menu you see, and the [color=#f0c674]backend[/color] is the kitchen." },
+				{ "name": "Spaghetti Guy", "text": "It handles accounts, saves your data, and sends the right info back to the screen!" }
+			])
+		elif vn_choice == 1:
+			_show_dialogue_with_log(dialogue_box, [
+				{ "name": pname, "text": "Is [color=#f0c674]Python[/color] hard to learn?" },
+				{ "name": "Spaghetti Guy", "text": "Not at all! Python reads almost like plain English — no scary curly braces or semicolons." },
+				{ "name": "Spaghetti Guy", "text": "If you can read a sentence, you can pick up Python basics in minutes!" }
+			])
+		else:
+			_show_dialogue_with_log(dialogue_box, [
+				{ "name": pname, "text": "Alright, I'm hyped — let's try coding!" },
+				{ "name": "Spaghetti Guy", "text": "Haha, love the energy! Let's get your hands on some real code!" }
+			])
+		await dialogue_box.dialogue_finished
+
 	# ─── PHASE 3: Teaching Offer ───────────────────────────────────
 
 	_hide_fullscreen_image()
@@ -201,14 +239,29 @@ func _start_cutscene():
 	await get_tree().create_timer(0.3).timeout
 	
 	# ─── DEBUG SKIP IDE ────────────────────────────────────────────
-	# @TODO: CHANGE THIS TO false WHEN DONE TESTING
-	var DEBUG_SKIP_IDE = true
+	var DEBUG_SKIP_IDE: bool = character_data.is_dev_skip("spaghetti_ide", false) if character_data else false
 	if DEBUG_SKIP_IDE:
 		await _play_completion_sequence(pname)
 		return
 	# ─── END OF DEBUG SKIP IDE ────────────────────────────────────────────
 	
 	# ─── PHASE 4: Guided Coding Challenges ─────────────────────────
+	await _run_guided_ide_challenges()
+
+	await get_tree().create_timer(0.3).timeout
+
+	await _play_completion_sequence(pname)
+
+
+func start_learning_mode(dbox) -> void:
+	is_learning_mode = true
+	dialogue_box = dbox
+	_dialogue_log.clear()
+	await _run_guided_ide_challenges()
+	learning_mode_finished.emit()
+
+
+func _run_guided_ide_challenges() -> void:
 	# The IDE opens and STAYS OPEN. Spaghetti Guy guides via dialogue
 	# box ON TOP of the IDE. Player types code. Rinse and repeat.
 
@@ -220,6 +273,7 @@ func _start_cutscene():
 	var ui = CODING_UI_SCENE.instantiate()
 	ui.hide_close_button = true
 	canvas_layer.add_child(ui)
+	_challenge_ui = ui
 
 	# Wait one frame for the UI's _ready() to finish connecting signals
 	await get_tree().process_frame
@@ -231,15 +285,16 @@ func _start_cutscene():
 	ui.close_button.visible = false
 	ui.continue_button.visible = true # Explicitly keep this on for the popup constraints
 
-	# Add the 📜 Log button to the IDE
+	# Add docked ❓ Ask + 📜 Log buttons inside IDEScreen/TitleBar
 	_create_log_button(canvas_layer)
+	_create_ask_button(canvas_layer)
 
 	# ── IDE SPOTLIGHT TUTORIAL (first time only) ───────────────────────
 	if character_data and not character_data.has_seen_ide_tutorial:
 		var _tut_overlay = await _create_ide_tutorial_overlay()
 		if _tut_overlay:
-			# Find the log button we just created
-			var log_btn = canvas_layer.get_node_or_null("LogButton")
+			# Find the log button we just created (docked in TitleBar)
+			var log_btn = canvas_layer.find_child("LogButton", true, false)
 			
 			_tut_overlay.start_tutorial([
 				{
@@ -340,6 +395,15 @@ func _start_cutscene():
 		])
 		await dialogue_box.dialogue_finished
 
+	# ── CHECKPOINT 1 (Before Challenge 2): No-Keyword Fill-in-the-Blank ───────
+	await _run_spag_fill_blank(
+		"[ ____ ] = 'DjangoQuest'",
+		"name = 'DjangoQuest'",
+		["name", "var", "let", "const"],
+		0,
+		"Goal: Store 'DjangoQuest' in variable name (Python needs no var/let keyword!)"
+	)
+
 	# ── CHALLENGE 2: Create a Variable ────────────────────────────
 
 	var ch2_data = _make_challenge(
@@ -358,6 +422,9 @@ func _start_cutscene():
 	)
 
 	ui.load_challenge(ch2_data)
+	ui.lock_typing(true)
+	if ui.has_method("is_intro_active") and ui.is_intro_active():
+		await ui.intro_dismissed
 
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -386,6 +453,18 @@ func _start_cutscene():
 		])
 		await dialogue_box.dialogue_finished
 
+	# ── CHECKPOINT 2 (Before Challenge 3): Quotes-vs-Variable QuickCheck ──────
+	await _run_spag_quick_check(
+		"If name = 'DjangoQuest', what does print('name') output?",
+		[
+			"name",
+			"DjangoQuest",
+			"SyntaxError"
+		],
+		0,
+		"Quotes make 'name' literal text! Leave out quotes — print(name) — to print the variable's value."
+	)
+
 	# ── CHALLENGE 3: Print a Variable ─────────────────────────────
 
 	var ch3_data = _make_challenge(
@@ -404,6 +483,9 @@ func _start_cutscene():
 	)
 
 	ui.load_challenge(ch3_data)
+	ui.lock_typing(true)
+	if ui.has_method("is_intro_active") and ui.is_intro_active():
+		await ui.intro_dismissed
 
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -435,13 +517,14 @@ func _start_cutscene():
 	if dialogue_box and dialogue_box is CanvasLayer:
 		dialogue_box.layer = _original_dialogue_layer
 
-	# Close the IDE
+	# Close the IDE and clean up overlays
+	_close_ask_overlay()
+	if _log_overlay and is_instance_valid(_log_overlay):
+		_log_overlay.queue_free()
+		_log_overlay = null
+	_challenge_ui = null
 	if canvas_layer and is_instance_valid(canvas_layer):
 		canvas_layer.queue_free()
-
-	await get_tree().create_timer(0.3).timeout
-
-	await _play_completion_sequence(pname)
 
 
 func _play_completion_sequence(pname: String):
@@ -813,35 +896,445 @@ func _show_dialogue_with_log(dbox, lines: Array):
 
 # ── Dialogue Log Overlay UI ──────────────────────────────────────────
 
-func _create_log_button(parent_canvas: CanvasLayer):
-	# Create a small "📜 Log" button in the top-left of the IDE
-	var btn = Button.new()
-	btn.name = "LogButton"
-	btn.text = "📜 Log"
-	btn.custom_minimum_size = Vector2(70, 30)
-	btn.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	btn.offset_left = 10
-	btn.offset_right = 80
-	btn.offset_top = 6
-	btn.offset_bottom = 36
+func _style_title_pill(btn: Button) -> void:
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+	btn.add_theme_font_override("font", pixel_font)
+	btn.add_theme_font_size_override("font_size", 12)
+	btn.add_theme_color_override("font_color", Color(0.86, 0.92, 1.0))
+	btn.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0))
 
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.18, 0.18, 0.28, 0.9)
-	style.border_color = Color(0.45, 0.55, 0.85, 0.8)
+	style.bg_color = Color(0.11, 0.16, 0.27, 0.96)
+	style.border_color = Color(0.36, 0.54, 0.88, 0.85)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(6)
-	style.set_content_margin_all(4)
+	style.set_content_margin_all(6)
 	btn.add_theme_stylebox_override("normal", style)
 
 	var hover_style = style.duplicate()
-	hover_style.bg_color = Color(0.25, 0.25, 0.4, 0.95)
+	hover_style.bg_color = Color(0.18, 0.26, 0.42, 1.0)
+	hover_style.border_color = Color(0.58, 0.76, 1.0, 1.0)
 	btn.add_theme_stylebox_override("hover", hover_style)
 
-	btn.add_theme_color_override("font_color", Color(0.8, 0.85, 1.0))
-	btn.add_theme_font_size_override("font_size", 12)
 
+func _create_log_button(parent_canvas: CanvasLayer):
+	if parent_canvas.find_child("LogButton", true, false):
+		return
+	var btn = Button.new()
+	btn.name = "LogButton"
+	btn.text = "📜 Log"
+	btn.custom_minimum_size = Vector2(78, 30)
+	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_style_title_pill(btn)
 	btn.pressed.connect(_toggle_log_overlay)
-	parent_canvas.add_child(btn)
+
+	var title_bar: Node = _challenge_ui.get_node_or_null("IDEScreen/TitleBar") if is_instance_valid(_challenge_ui) else null
+	if title_bar:
+		title_bar.add_child(btn)
+		var item_btn: Node = title_bar.get_node_or_null("ItemButton")
+		if item_btn:
+			title_bar.move_child(btn, item_btn.get_index())
+	else:
+		btn.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		btn.offset_left = -92
+		btn.offset_right = -14
+		btn.offset_top = 6
+		btn.offset_bottom = 36
+		parent_canvas.add_child(btn)
+
+
+func _create_ask_button(parent_canvas: CanvasLayer):
+	if parent_canvas.find_child("AskSpagButton", true, false):
+		return
+	var btn = Button.new()
+	btn.name = "AskSpagButton"
+	btn.text = "❓ Ask"
+	btn.custom_minimum_size = Vector2(76, 30)
+	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_style_title_pill(btn)
+	btn.pressed.connect(_toggle_ask_overlay)
+
+	var title_bar: Node = _challenge_ui.get_node_or_null("IDEScreen/TitleBar") if is_instance_valid(_challenge_ui) else null
+	if title_bar:
+		title_bar.add_child(btn)
+		var log_btn: Node = title_bar.get_node_or_null("LogButton")
+		if log_btn:
+			title_bar.move_child(btn, log_btn.get_index())
+	else:
+		btn.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		btn.offset_left = -176
+		btn.offset_right = -100
+		btn.offset_top = 6
+		btn.offset_bottom = 36
+		parent_canvas.add_child(btn)
+
+
+func _close_ask_overlay():
+	if _ask_overlay and is_instance_valid(_ask_overlay):
+		_ask_overlay.queue_free()
+		_ask_overlay = null
+	if dialogue_box and is_instance_valid(dialogue_box) and dialogue_box is CanvasLayer:
+		dialogue_box.visible = true
+
+
+func _toggle_ask_overlay():
+	if _ask_overlay and is_instance_valid(_ask_overlay):
+		_close_ask_overlay()
+		return
+
+	if dialogue_box and is_instance_valid(dialogue_box) and dialogue_box is CanvasLayer:
+		dialogue_box.visible = false
+
+	_ask_overlay = CanvasLayer.new()
+	_ask_overlay.layer = 70
+	_ask_overlay.name = "SpagAskOverlay"
+	get_tree().current_scene.add_child(_ask_overlay)
+
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0, 0, 0, 0.58)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	_ask_overlay.add_child(backdrop)
+
+	var panel := PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.offset_left = -280
+	panel.offset_right = 280
+	panel.offset_top = -185
+	panel.offset_bottom = 185
+
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.055, 0.08, 0.145, 0.97)
+	panel_style.border_color = Color(0.38, 0.62, 0.96, 0.92)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(12)
+	panel_style.set_content_margin_all(16)
+	panel.add_theme_stylebox_override("panel", panel_style)
+	_ask_overlay.add_child(panel)
+
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	panel.add_child(vbox)
+
+	var header := HBoxContainer.new()
+	vbox.add_child(header)
+
+	var title := Label.new()
+	title.text = "❓  Ask Spaghetti Guy"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_override("font", pixel_font)
+	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_color_override("font_color", Color(0.86, 0.93, 1.0))
+	header.add_child(title)
+
+	var close_btn := Button.new()
+	close_btn.text = "✕"
+	close_btn.custom_minimum_size = Vector2(32, 30)
+	_style_title_pill(close_btn)
+	close_btn.pressed.connect(_close_ask_overlay)
+	header.add_child(close_btn)
+
+	var questions_box := VBoxContainer.new()
+	questions_box.add_theme_constant_override("separation", 8)
+	vbox.add_child(questions_box)
+
+	var answer_panel := PanelContainer.new()
+	answer_panel.visible = false
+	var ans_style := StyleBoxFlat.new()
+	ans_style.bg_color = Color(0.09, 0.14, 0.24, 0.96)
+	ans_style.border_color = Color(0.36, 0.68, 0.92, 0.8)
+	ans_style.set_border_width_all(1)
+	ans_style.set_corner_radius_all(8)
+	ans_style.set_content_margin_all(10)
+	answer_panel.add_theme_stylebox_override("panel", ans_style)
+	vbox.add_child(answer_panel)
+
+	var answer_lbl := Label.new()
+	answer_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	answer_lbl.add_theme_font_override("font", pixel_font)
+	answer_lbl.add_theme_font_size_override("font_size", 13)
+	answer_lbl.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0))
+	answer_panel.add_child(answer_lbl)
+
+	var faqs := [
+		{ "q": "Single vs double quotes?", "a": "In Python, 'Hello' and \"Hello\" work the exact same — just match your opening and closing quote!" },
+		{ "q": "Why no semicolons?", "a": "Python uses line breaks instead of semicolons! One statement per line keeps code super clean." },
+		{ "q": "What if I get an error?", "a": "Check the Terminal strip at the bottom! Most beginner errors are missing quotes, parentheses, or a small typo." }
+	]
+	for item in faqs:
+		var q_btn := Button.new()
+		q_btn.text = "💬  " + item["q"]
+		q_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		q_btn.custom_minimum_size = Vector2(0, 34)
+		_style_title_pill(q_btn)
+		var ans: String = item["a"]
+		q_btn.pressed.connect(func():
+			answer_lbl.text = "🍝 " + ans
+			answer_panel.visible = true
+		)
+		questions_box.add_child(q_btn)
+
+
+func _run_spag_fill_blank(masked_code: String, full_code: String, chips: Array, correct_index: int, goal_prompt: String = "") -> void:
+	if dialogue_box:
+		_show_dialogue_with_log(dialogue_box, [
+			{ "name": "Spaghetti Guy", "text": "Quick warm-up before we code variables! Tap the right chip to complete the snippet." }
+		])
+		await dialogue_box.dialogue_finished
+
+	var fb_layer := CanvasLayer.new()
+	fb_layer.layer = 65
+	fb_layer.name = "SpagFillBlankOverlay"
+	get_tree().current_scene.add_child(fb_layer)
+
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0, 0, 0, 0.62)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	fb_layer.add_child(backdrop)
+
+	var panel := PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.offset_left = -290
+	panel.offset_right = 290
+	panel.offset_top = -170
+	panel.offset_bottom = 170
+
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.055, 0.08, 0.145, 0.97)
+	panel_style.border_color = Color(0.38, 0.62, 0.96, 0.92)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(12)
+	panel_style.set_content_margin_all(18)
+	panel.add_theme_stylebox_override("panel", panel_style)
+	fb_layer.add_child(panel)
+
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	panel.add_child(vbox)
+
+	var badge_lbl := Label.new()
+	badge_lbl.text = "🧩  FILL IN THE BLANK  ·  Tap the missing token"
+	badge_lbl.add_theme_font_override("font", pixel_font)
+	badge_lbl.add_theme_font_size_override("font_size", 12)
+	badge_lbl.add_theme_color_override("font_color", Color(0.55, 0.78, 1.0))
+	vbox.add_child(badge_lbl)
+
+	if goal_prompt != "":
+		var goal_lbl := Label.new()
+		goal_lbl.text = goal_prompt
+		goal_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		goal_lbl.add_theme_font_override("font", pixel_font)
+		goal_lbl.add_theme_font_size_override("font_size", 14)
+		goal_lbl.add_theme_color_override("font_color", Color(0.95, 0.85, 0.45))
+		vbox.add_child(goal_lbl)
+
+	var code_panel := PanelContainer.new()
+	var code_style := StyleBoxFlat.new()
+	code_style.bg_color = Color(0.03, 0.045, 0.09, 0.98)
+	code_style.border_color = Color(0.28, 0.44, 0.72, 0.8)
+	code_style.set_border_width_all(1)
+	code_style.set_corner_radius_all(8)
+	code_style.set_content_margin_all(12)
+	code_panel.add_theme_stylebox_override("panel", code_style)
+	vbox.add_child(code_panel)
+
+	var code_lbl := Label.new()
+	code_lbl.text = masked_code
+	code_lbl.add_theme_font_override("font", pixel_font)
+	code_lbl.add_theme_font_size_override("font_size", 16)
+	code_lbl.add_theme_color_override("font_color", Color(0.75, 0.93, 1.0))
+	code_panel.add_child(code_lbl)
+
+	var chip_row := HBoxContainer.new()
+	chip_row.add_theme_constant_override("separation", 8)
+	vbox.add_child(chip_row)
+
+	var feedback_lbl := Label.new()
+	feedback_lbl.visible = false
+	feedback_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	feedback_lbl.add_theme_font_override("font", pixel_font)
+	feedback_lbl.add_theme_font_size_override("font_size", 13)
+	vbox.add_child(feedback_lbl)
+
+	var state := { "first_try": true, "done": false }
+	var _finished := [false]
+
+	for i in range(chips.size()):
+		var btn := Button.new()
+		btn.text = str(chips[i])
+		btn.custom_minimum_size = Vector2(74, 34)
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_style_title_pill(btn)
+		btn.pressed.connect(func():
+			if state["done"]:
+				return
+			var res_style := StyleBoxFlat.new()
+			res_style.set_border_width_all(2)
+			res_style.set_corner_radius_all(6)
+			res_style.set_content_margin_all(6)
+			if i == correct_index:
+				state["done"] = true
+				res_style.bg_color = Color(0.1, 0.3, 0.18, 0.98)
+				res_style.border_color = Color(0.35, 0.88, 0.52, 1.0)
+				btn.add_theme_stylebox_override("normal", res_style)
+				btn.add_theme_stylebox_override("hover", res_style)
+				for c in chip_row.get_children():
+					if c is Button:
+						c.disabled = true
+				code_lbl.text = full_code
+				var reward_note := ""
+				if state["first_try"] and character_data and "credits" in character_data:
+					character_data.credits += 5
+					reward_note = " (+5 Credits)"
+				feedback_lbl.text = "✓ Correct%s!" % reward_note
+				feedback_lbl.add_theme_color_override("font_color", Color(0.52, 0.92, 0.64))
+				feedback_lbl.visible = true
+				_finished[0] = true
+			else:
+				state["first_try"] = false
+				res_style.bg_color = Color(0.32, 0.12, 0.15, 0.96)
+				res_style.border_color = Color(0.92, 0.38, 0.42, 1.0)
+				btn.add_theme_stylebox_override("normal", res_style)
+				btn.disabled = true
+				feedback_lbl.text = "✕ Python doesn't use that keyword — try another!"
+				feedback_lbl.add_theme_color_override("font_color", Color(0.96, 0.52, 0.54))
+				feedback_lbl.visible = true
+		)
+		chip_row.add_child(btn)
+
+	while not _finished[0]:
+		await get_tree().create_timer(0.05).timeout
+	await get_tree().create_timer(0.75).timeout
+	fb_layer.queue_free()
+
+
+func _run_spag_quick_check(question: String, options: Array, correct_index: int, explanation: String = "") -> void:
+	if dialogue_box:
+		_show_dialogue_with_log(dialogue_box, [
+			{ "name": "Spaghetti Guy", "text": "Hold up — quick brain check before the final challenge!" }
+		])
+		await dialogue_box.dialogue_finished
+
+	var qc_layer := CanvasLayer.new()
+	qc_layer.layer = 65
+	qc_layer.name = "SpagQuickCheckOverlay"
+	get_tree().current_scene.add_child(qc_layer)
+
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0, 0, 0, 0.62)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	qc_layer.add_child(backdrop)
+
+	var panel := PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.offset_left = -285
+	panel.offset_right = 285
+	panel.offset_top = -185
+	panel.offset_bottom = 185
+
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.055, 0.08, 0.145, 0.97)
+	panel_style.border_color = Color(0.38, 0.62, 0.96, 0.92)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(12)
+	panel_style.set_content_margin_all(18)
+	panel.add_theme_stylebox_override("panel", panel_style)
+	qc_layer.add_child(panel)
+
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	panel.add_child(vbox)
+
+	var badge_lbl := Label.new()
+	badge_lbl.text = "⚡  QUICK CHECK  ·  Click an option below"
+	badge_lbl.add_theme_font_override("font", pixel_font)
+	badge_lbl.add_theme_font_size_override("font_size", 12)
+	badge_lbl.add_theme_color_override("font_color", Color(0.55, 0.78, 1.0))
+	vbox.add_child(badge_lbl)
+
+	var q_lbl := Label.new()
+	q_lbl.text = question
+	q_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	q_lbl.add_theme_font_override("font", pixel_font)
+	q_lbl.add_theme_font_size_override("font_size", 16)
+	q_lbl.add_theme_color_override("font_color", Color(0.94, 0.97, 1.0))
+	vbox.add_child(q_lbl)
+
+	var options_box := VBoxContainer.new()
+	options_box.add_theme_constant_override("separation", 8)
+	vbox.add_child(options_box)
+
+	var feedback_lbl := Label.new()
+	feedback_lbl.visible = false
+	feedback_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	feedback_lbl.add_theme_font_override("font", pixel_font)
+	feedback_lbl.add_theme_font_size_override("font_size", 13)
+	vbox.add_child(feedback_lbl)
+
+	var continue_btn := Button.new()
+	continue_btn.text = "Continue →"
+	continue_btn.visible = false
+	continue_btn.custom_minimum_size = Vector2(140, 34)
+	continue_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_style_title_pill(continue_btn)
+	vbox.add_child(continue_btn)
+
+	var state := { "first_try": true, "done": false }
+
+	for i in range(options.size()):
+		var btn := Button.new()
+		btn.text = "%s)  %s" % [char(65 + i), str(options[i])]
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.custom_minimum_size = Vector2(0, 36)
+		_style_title_pill(btn)
+		btn.pressed.connect(func():
+			if state["done"]:
+				return
+			var res_style := StyleBoxFlat.new()
+			res_style.set_border_width_all(2)
+			res_style.set_corner_radius_all(6)
+			res_style.set_content_margin_all(8)
+			if i == correct_index:
+				state["done"] = true
+				res_style.bg_color = Color(0.1, 0.3, 0.18, 0.98)
+				res_style.border_color = Color(0.35, 0.88, 0.52, 1.0)
+				btn.add_theme_stylebox_override("normal", res_style)
+				btn.add_theme_stylebox_override("hover", res_style)
+				for c in options_box.get_children():
+					if c is Button and c != btn:
+						c.disabled = true
+				var reward_note := ""
+				if state["first_try"] and character_data and "credits" in character_data:
+					character_data.credits += 10
+					reward_note = " (+10 Credits)"
+				feedback_lbl.text = "✓ Correct%s! %s" % [reward_note, explanation]
+				feedback_lbl.add_theme_color_override("font_color", Color(0.52, 0.92, 0.64))
+				feedback_lbl.visible = true
+				continue_btn.visible = true
+				continue_btn.call_deferred("grab_focus")
+			else:
+				state["first_try"] = false
+				res_style.bg_color = Color(0.32, 0.12, 0.15, 0.96)
+				res_style.border_color = Color(0.92, 0.38, 0.42, 1.0)
+				btn.add_theme_stylebox_override("normal", res_style)
+				btn.disabled = true
+				feedback_lbl.text = "✕ Not quite — try another answer."
+				feedback_lbl.add_theme_color_override("font_color", Color(0.96, 0.52, 0.54))
+				feedback_lbl.visible = true
+		)
+		options_box.add_child(btn)
+
+	await continue_btn.pressed
+	qc_layer.queue_free()
+
 
 func _toggle_log_overlay():
 	if _log_overlay and is_instance_valid(_log_overlay):
@@ -850,13 +1343,11 @@ func _toggle_log_overlay():
 			_refresh_log_content()
 		return
 
-	# Create new log overlay
 	_log_overlay = CanvasLayer.new()
-	_log_overlay.layer = 70  # above dialogue and IDE
+	_log_overlay.layer = 70
 	_log_overlay.name = "DialogueLogOverlay"
 	get_tree().current_scene.add_child(_log_overlay)
 
-	# Semi-transparent backdrop
 	var backdrop = ColorRect.new()
 	backdrop.name = "Backdrop"
 	backdrop.color = Color(0, 0, 0, 0.6)
@@ -864,59 +1355,78 @@ func _toggle_log_overlay():
 	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
 	_log_overlay.add_child(backdrop)
 
-	# Main panel
 	var panel = PanelContainer.new()
 	panel.name = "LogPanel"
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.offset_left = -300
-	panel.offset_right = 300
-	panel.offset_top = -250
-	panel.offset_bottom = 250
+	panel.offset_left = -320
+	panel.offset_right = 320
+	panel.offset_top = -245
+	panel.offset_bottom = 245
 
 	var panel_style = StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.08, 0.08, 0.14, 0.95)
-	panel_style.border_color = Color(0.45, 0.55, 0.85, 0.9)
+	panel_style.bg_color = Color(0.055, 0.08, 0.145, 0.97)
+	panel_style.border_color = Color(0.34, 0.52, 0.88, 0.92)
 	panel_style.set_border_width_all(2)
-	panel_style.set_corner_radius_all(10)
-	panel_style.set_content_margin_all(16)
+	panel_style.set_corner_radius_all(12)
+	panel_style.shadow_color = Color(0, 0, 0, 0.5)
+	panel_style.shadow_size = 16
+	panel_style.shadow_offset = Vector2(0, 8)
+	panel_style.set_content_margin_all(18)
 	panel.add_theme_stylebox_override("panel", panel_style)
 	_log_overlay.add_child(panel)
 
-	# VBox
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+
 	var vbox = VBoxContainer.new()
 	vbox.name = "VBox"
-	vbox.add_theme_constant_override("separation", 8)
+	vbox.add_theme_constant_override("separation", 10)
 	panel.add_child(vbox)
 
-	# Title bar
 	var title_bar = HBoxContainer.new()
+	title_bar.add_theme_constant_override("separation", 10)
 	vbox.add_child(title_bar)
 
+	var title_col = VBoxContainer.new()
+	title_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_col.add_theme_constant_override("separation", 2)
+	title_bar.add_child(title_col)
+
 	var title = Label.new()
-	title.text = "📜 Dialogue Log"
-	title.add_theme_font_size_override("font_size", 18)
-	title.add_theme_color_override("font_color", Color(0.65, 0.82, 1.0))
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_bar.add_child(title)
+	title.text = "📜  Dialogue Log"
+	title.add_theme_font_override("font", pixel_font)
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", Color(0.86, 0.93, 1.0))
+	title_col.add_child(title)
+
+	var subtitle = Label.new()
+	subtitle.text = "Recent conversation & guidance transcript"
+	subtitle.add_theme_font_override("font", pixel_font)
+	subtitle.add_theme_font_size_override("font_size", 11)
+	subtitle.add_theme_color_override("font_color", Color(0.58, 0.68, 0.84))
+	title_col.add_child(subtitle)
 
 	var close_btn = Button.new()
 	close_btn.text = "✕"
-	close_btn.custom_minimum_size = Vector2(32, 28)
+	close_btn.custom_minimum_size = Vector2(34, 32)
+	close_btn.add_theme_font_override("font", pixel_font)
+	close_btn.add_theme_font_size_override("font_size", 14)
 	var close_style = StyleBoxFlat.new()
-	close_style.bg_color = Color(0.3, 0.1, 0.1, 0.8)
-	close_style.set_corner_radius_all(4)
-	close_style.set_content_margin_all(2)
+	close_style.bg_color = Color(0.18, 0.11, 0.14, 0.95)
+	close_style.border_color = Color(0.72, 0.3, 0.35, 0.85)
+	close_style.set_border_width_all(1)
+	close_style.set_corner_radius_all(6)
+	var close_hover = close_style.duplicate()
+	close_hover.bg_color = Color(0.32, 0.15, 0.18, 1.0)
 	close_btn.add_theme_stylebox_override("normal", close_style)
-	close_btn.add_theme_color_override("font_color", Color(1, 0.6, 0.6))
+	close_btn.add_theme_stylebox_override("hover", close_hover)
+	close_btn.add_theme_color_override("font_color", Color(1, 0.72, 0.74))
 	close_btn.pressed.connect(func(): _log_overlay.visible = false)
 	title_bar.add_child(close_btn)
 
-	# Separator
 	var sep = HSeparator.new()
-	sep.add_theme_color_override("separator", Color(0.3, 0.35, 0.55))
+	sep.add_theme_color_override("separator", Color(0.24, 0.34, 0.56, 0.7))
 	vbox.add_child(sep)
 
-	# Scroll container
 	var scroll = ScrollContainer.new()
 	scroll.name = "LogScroll"
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -926,7 +1436,7 @@ func _toggle_log_overlay():
 	var log_vbox = VBoxContainer.new()
 	log_vbox.name = "LogContent"
 	log_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	log_vbox.add_theme_constant_override("separation", 4)
+	log_vbox.add_theme_constant_override("separation", 6)
 	scroll.add_child(log_vbox)
 
 	_refresh_log_content()
@@ -939,27 +1449,26 @@ func _refresh_log_content():
 	if not log_content:
 		return
 
-	# Clear existing entries
 	for child in log_content.get_children():
 		child.queue_free()
 
-	# Populate from _dialogue_log
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
 	for entry in _dialogue_log:
 		var line_label = RichTextLabel.new()
 		line_label.bbcode_enabled = true
 		line_label.fit_content = true
 		line_label.scroll_active = false
 		line_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line_label.add_theme_font_override("normal_font", pixel_font)
 		line_label.add_theme_font_size_override("normal_font_size", 13)
 
 		var speaker = entry.get("name", "???")
 		var text = entry.get("text", "")
-		var name_color = "#a3c4f3" if speaker == "Spaghetti Guy" else ("#f0c674" if speaker == "Internet Cafe Owner" else "#c8e6c9")
+		var name_color = "#8cb8ff" if speaker == "Spaghetti Guy" else ("#f0c674" if speaker == "Internet Cafe Owner" else "#a5e8b8")
 
-		line_label.text = "[color=" + name_color + "][b]" + speaker + ":[/b][/color] [color=#d4d4d8]" + text + "[/color]"
+		line_label.text = "[color=" + name_color + "][b]" + speaker + ":[/b][/color] [color=#e2e8f5]" + text + "[/color]"
 		log_content.add_child(line_label)
 
-	# Scroll to bottom
 	var scroll = _log_overlay.get_node_or_null("LogPanel/VBox/LogScroll")
 	if scroll:
 		await get_tree().process_frame

@@ -54,11 +54,6 @@ func _ready():
 	else:
 		current_slides = male_slides
 
-	# Preload textures to prevent loading lag during gameplay
-	for slide in current_slides:
-		if slide.has("image"):
-			slide["loaded_texture"] = _load_slide_texture(slide["image"])
-
 	# Create a fader node for smooth crossfades
 	if background_image:
 		_bg_fader = background_image.duplicate()
@@ -68,8 +63,115 @@ func _ready():
 		background_image.get_parent().move_child(_bg_fader, background_image.get_index() + 1)
 
 	continue_indicator.visible = false
+	if narration_panel:
+		narration_panel.visible = false
+	if slide_label:
+		slide_label.visible = false
+
+	# Preload textures asynchronously on background threads with loading UI
+	await _preload_slides_async()
+
+	if narration_panel:
+		narration_panel.visible = true
+	if slide_label:
+		slide_label.visible = true
 	_start_indicator_blink()
 	_advance()
+
+
+func _preload_slides_async() -> void:
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+
+	var loading_layer := CanvasLayer.new()
+	loading_layer.layer = 80
+	loading_layer.name = "IntroLoadingOverlay"
+	add_child(loading_layer)
+
+	var bg := ColorRect.new()
+	bg.color = Color(0.03, 0.045, 0.08, 1.0)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	loading_layer.add_child(bg)
+
+	var card := PanelContainer.new()
+	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	card.offset_left = -210
+	card.offset_right = 210
+	card.offset_top = -65
+	card.offset_bottom = 65
+	var card_style := StyleBoxFlat.new()
+	card_style.bg_color = Color(0.06, 0.09, 0.16, 0.98)
+	card_style.border_color = Color(0.36, 0.58, 0.94, 0.9)
+	card_style.set_border_width_all(2)
+	card_style.set_corner_radius_all(12)
+	card_style.set_content_margin_all(18)
+	card.add_theme_stylebox_override("panel", card_style)
+	loading_layer.add_child(card)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	card.add_child(vbox)
+
+	var lbl := Label.new()
+	lbl.text = "Loading story..."
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_override("font", pixel_font)
+	lbl.add_theme_font_size_override("font_size", 16)
+	lbl.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0))
+	vbox.add_child(lbl)
+
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = Vector2(0, 14)
+	bar.max_value = 100.0
+	bar.value = 0.0
+	bar.show_percentage = false
+	var bar_bg := StyleBoxFlat.new()
+	bar_bg.bg_color = Color(0.1, 0.14, 0.24, 1.0)
+	bar_bg.set_corner_radius_all(6)
+	var bar_fill := StyleBoxFlat.new()
+	bar_fill.bg_color = Color(0.38, 0.68, 1.0, 1.0)
+	bar_fill.set_corner_radius_all(6)
+	bar.add_theme_stylebox_override("background", bar_bg)
+	bar.add_theme_stylebox_override("fill", bar_fill)
+	vbox.add_child(bar)
+
+	# Queue threaded loads
+	var pending: Array = []
+	for slide in current_slides:
+		if slide.has("image"):
+			var path: String = slide["image"]
+			if ResourceLoader.exists(path):
+				var err := ResourceLoader.load_threaded_request(path, "Texture2D")
+				if err == OK:
+					pending.append({"slide": slide, "path": path})
+				else:
+					slide["loaded_texture"] = _load_slide_texture(path)
+
+	var total := maxf(1.0, float(pending.size()))
+	var loaded_count := 0
+	for item in pending:
+		var path: String = item["path"]
+		var slide: Dictionary = item["slide"]
+		while true:
+			var status := ResourceLoader.load_threaded_get_status(path)
+			if status == ResourceLoader.THREAD_LOAD_LOADED:
+				var res = ResourceLoader.load_threaded_get(path)
+				if res is Texture2D:
+					slide["loaded_texture"] = res
+				break
+			elif status == ResourceLoader.THREAD_LOAD_FAILED or status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+				slide["loaded_texture"] = _load_slide_texture(path)
+				break
+			await get_tree().process_frame
+		loaded_count += 1
+		bar.value = (float(loaded_count) / total) * 100.0
+		lbl.text = "Loading story... (%d / %d)" % [loaded_count, int(total)]
+		await get_tree().process_frame
+
+	var tw := loading_layer.create_tween()
+	tw.tween_property(bg, "modulate:a", 0.0, 0.25)
+	tw.parallel().tween_property(card, "modulate:a", 0.0, 0.25)
+	await tw.finished
+	loading_layer.queue_free()
 
 func _input(event):
 	if not is_active:

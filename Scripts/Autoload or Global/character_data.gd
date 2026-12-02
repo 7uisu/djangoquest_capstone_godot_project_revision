@@ -232,6 +232,27 @@ var picked_up_items: Array = []
 # Achievements unlocked (list of achievement key strings, synced from server)
 var unlocked_achievements: Array = []
 
+# Runtime-only Developer Mode toggles (unlocked via Ctrl+Shift+D on Main Menu)
+var dev_mode_unlocked: bool = false
+var dev_skips: Dictionary = {
+	"shs_quiz": false,
+	"spaghetti_ide": false,
+	"prof_markup": false,
+	"prof_syntax": false,
+	"prof_view": false,
+	"prof_query": false,
+	"prof_auth": false,
+	"prof_token": false,
+	"prof_rest": false,
+	"student_quiz": true,
+	"thesis_panel": false,
+	"college_all": false,
+	"dev_allow_items": false,
+}
+
+func is_dev_skip(key: String, default_val: bool = false) -> bool:
+	return bool(dev_skips.get(key, default_val))
+
 func reset_data():
 	selected_gender = ""
 	player_name = ""

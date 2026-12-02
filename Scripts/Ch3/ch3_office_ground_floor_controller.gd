@@ -1205,7 +1205,44 @@ func _run_ch8_sprint_meeting() -> void:
 		dialogue_box.start([
 			{"name": "Mario Ellan Cruz", "text": "The school division heads are demanding progress reports by next week! If we don't show working progress charts, they'll freeze our deployment grant!"},
 			{"name": "Abel Abendaño", "text": "Mario, I can't build the teacher report cards if I don't know what fields the backend returns! I need mock data! Give me an endpoint or give me peace!"},
-			{"name": "Kenna Louisa Arizobal", "text": "If you build on mock data, you'll guess the field names wrong and we'll spend forty hours refactoring when my endpoints land! Be patient, Abel!"},
+			{"name": "Kenna Louisa Arizobal", "text": "If you build on mock data, you'll guess the field names wrong and we'll spend forty hours refactoring when my endpoints land! Be patient, Abel!"}
+		])
+		await dialogue_box.dialogue_finished
+
+		# Interactive Ch 8 Sprint Planning Choice
+		var sprint_choice := {"idx": 0}
+		var _on_sprint_choice := func(idx: int): sprint_choice["idx"] = idx
+		dialogue_box.choice_selected.connect(_on_sprint_choice, CONNECT_ONE_SHOT)
+		dialogue_box.start([{
+			"name": "Ivana Daniela Gabani",
+			"text": "Intern — you heard both sides. Which build order keeps the sprint clean?",
+			"choices": [
+				"Model/Migration -> Serializer/API -> Frontend UI",
+				"Build Frontend with fake data first, Backend later",
+				"Skip contracts and push straight to production"
+			]
+		}])
+		await dialogue_box.dialogue_finished
+		if dialogue_box.choice_selected.is_connected(_on_sprint_choice):
+			dialogue_box.choice_selected.disconnect(_on_sprint_choice)
+
+		if sprint_choice["idx"] == 0:
+			if character_data and "credits" in character_data:
+				character_data.credits += 10
+			dialogue_box.start([
+				{"name": "Ivana Daniela Gabani", "text": "Sharp call. Lock the data model and serializer contract first, then wire the UI. (+10 Credits)"}
+			])
+		elif sprint_choice["idx"] == 1:
+			dialogue_box.start([
+				{"name": "Kenna Louisa Arizobal", "text": "Careful — guessing field names upfront usually causes painful rewrites. Contract first is safer!"}
+			])
+		else:
+			dialogue_box.start([
+				{"name": "Ivana Daniela Gabani", "text": "Absolutely not. Skipping contracts is how 500 errors happen in production."}
+			])
+		await dialogue_box.dialogue_finished
+
+		dialogue_box.start([
 			{"name": "Kenna Louisa Arizobal", "text": "Agreed. I'll publish those response fields with the endpoint details today."},
 			{"name": "Abel Abendaño", "text": "Perfect! Then I can build against the real contract instead of mocking data."},
 			{"name": "Ivana Daniela Gabani", "text": "Kenna, write the serializer contract today. Abel, hold frontend development until the contract is merged. Meeting adjourned."},

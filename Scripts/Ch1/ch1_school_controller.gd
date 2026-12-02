@@ -8,6 +8,8 @@
 #   Phase 4 (hallway):      BFs move to hallway. Interacting triggers next scene.
 extends Node
 
+signal learning_mode_finished
+
 const QUIZ_SCENE = preload("res://Scenes/Ch1/Games/Game Scenes/python_history_quiz_game.tscn")
 
 @onready var character_data = get_node("/root/CharacterData")
@@ -33,12 +35,46 @@ var _is_fading: bool = false
 var _teaching_image_rect: ColorRect = null  # DEPRECATED — kept for compatibility
 var _hallway_dialogue_played: bool = false
 var _did_remedial_class: bool = false
+var is_learning_mode: bool = false
+var _dialogue_log: Array = []
+var _log_overlay: CanvasLayer = null
+var _log_rtl: RichTextLabel = null
+var _ask_prof_btn: Button = null
+var _slide_log_btn: Button = null
+var _ask_prof_overlay: CanvasLayer = null
+var _current_faq: Array = []
 
 func _ready():
+	if is_learning_mode:
+		return
 	# Wait a frame so all sibling nodes are ready
 	await get_tree().process_frame
 	_find_nodes()
 	_setup_initial_state()
+
+
+func start_learning_mode(dbox) -> void:
+	is_learning_mode = true
+	dialogue_box = dbox
+	await _play_teaching_sequence()
+	_cleanup_teaching_image()
+
+	var quiz_canvas := CanvasLayer.new()
+	quiz_canvas.name = "LearningSHSQuizOverlay"
+	quiz_canvas.layer = 60
+	get_parent().add_child(quiz_canvas)
+
+	var quiz_instance = QUIZ_SCENE.instantiate()
+	quiz_canvas.add_child(quiz_instance)
+	var score: int = await quiz_instance.quiz_completed
+	quiz_canvas.queue_free()
+
+	if dialogue_box:
+		dialogue_box.start([
+			{ "name": "SHS Professor", "text": "Great practice! You scored %d on the Python History Quiz." % score }
+		])
+		await dialogue_box.dialogue_finished
+	learning_mode_finished.emit()
 
 # -----------------------------------------------------------------------
 #  SETUP
@@ -245,12 +281,20 @@ func _play_teaching_sequence():
 	var img_student_raising = SLIDES + ("StudentRaisingHandMale.png" if is_male else "StudentRaisingHandFemale.png")
 	var img_student_talking = SLIDES + ("StudentTalkingMale.png" if is_male else "StudentTalkingFemale.png")
 	var img_player_with_students = SLIDES + ("PlayerWithStudentsMale.png" if is_male else "PlayerWithStudentsFemale.png")
+	var pname: String = "You"
+	if character_data and character_data.player_name != "":
+		pname = character_data.player_name
+	_dialogue_log.clear()
 	
 	# ─── Part 1: Introduction ──────────────────────────────────────────
 	_show_teaching_image_fullscreen(SLIDES + "TeacherFacingStudentStanding.png")
+	_set_slide_faq([
+		{ "q": "Why start with Python's history?", "a": "Knowing why Python was built helps you understand why its syntax is so clean and beginner-friendly." },
+		{ "q": "Will this be on the quiz?", "a": "Yes! Pay attention to the highlighted yellow terms — creators, dates, and key concepts." }
+	])
 	
 	if dialogue_box:
-		dialogue_box.start([
+		_show_dialogue_with_log(dialogue_box, [
 			{ "name": "Professor", "text": "Good morning, class! Since you are all graduating soon, this will be our very last lesson." },
 			{ "name": "Professor", "text": "And fittingly, today we'll be diving into the history of [color=#f0c674]Python[/color]." },
 			{ "name": "Professor", "text": "Pay attention — there will be a [color=#f0c674]quiz[/color] at the end!" }
@@ -259,29 +303,65 @@ func _play_teaching_sequence():
 	
 	# ─── Part 2: Creator & Origins (Quiz Q1, Q3, Q6) ─────────────────────
 	_change_teaching_image(SLIDES + "TeacherFacingStudentPointingAtBoard.png")
+	_set_slide_faq([
+		{ "q": "Who created Python again?", "a": "Guido van Rossum, a Dutch programmer, started creating Python in December 1989." },
+		{ "q": "What was the ABC language?", "a": "ABC was a teaching language Guido worked on earlier; it inspired Python's indentation and clean syntax." }
+	])
 	
 	if dialogue_box:
-		dialogue_box.start([
+		_show_dialogue_with_log(dialogue_box, [
 			{ "name": "Professor", "text": "[color=#f0c674]Python[/color] was created by a Dutch programmer named [color=#f0c674]Guido van Rossum[/color]." },
 			{ "name": "Professor", "text": "He began working on it back in [color=#f0c674]1989[/color] — that's over 30 years ago!" },
 			{ "name": "Professor", "text": "Before Python, he worked on a language called [color=#f0c674]ABC[/color], which heavily influenced Python's clean structure." }
 		])
 		await dialogue_box.dialogue_finished
 	
-	# Student raises hand — "Is Python named after the snake?"
+	# Interactive "Raise Hand" choice before showing StudentRaisingHand
+	var hand_choice: int = 0
+	if dialogue_box:
+		var _on_hand_choice := func(idx: int):
+			hand_choice = idx
+		dialogue_box.choice_selected.connect(_on_hand_choice, CONNECT_ONE_SHOT)
+		_show_dialogue_with_log(dialogue_box, [{
+			"name": pname,
+			"text": "I want to raise my hand and ask a question...",
+			"choices": ["Is Python named after the snake?", "Why did Guido move on from ABC?"]
+		}])
+		await dialogue_box.dialogue_finished
+	
 	_change_teaching_image(img_student_raising)
 	
-	if dialogue_box:
-		dialogue_box.start([
-			{ "name": "Student", "text": "Sir! Is Python named after the snake? 🐍" }
-		])
-		await dialogue_box.dialogue_finished
+	if hand_choice == 1:
+		if dialogue_box:
+			_show_dialogue_with_log(dialogue_box, [
+				{ "name": pname, "text": "Sir! Why did Guido move on from ABC to make a brand-new language?" }
+			])
+			await dialogue_box.dialogue_finished
+		_change_teaching_image(SLIDES + "TeacherFacingStudentArmsCrossed2.png")
+		if dialogue_box:
+			_show_dialogue_with_log(dialogue_box, [
+				{ "name": "Professor", "text": "Great question! ABC had clean syntax, but it was hard to extend with new features." },
+				{ "name": "Professor", "text": "So Guido kept the clean style and built a more flexible language — [color=#f0c674]Python[/color]!" }
+			])
+			await dialogue_box.dialogue_finished
+		_change_teaching_image(img_student_talking)
+		if dialogue_box:
+			_show_dialogue_with_log(dialogue_box, [
+				{ "name": "Student", "text": "Wait, speaking of the name... is it named after the snake? 🐍" }
+			])
+			await dialogue_box.dialogue_finished
+	else:
+		if dialogue_box:
+			_show_dialogue_with_log(dialogue_box, [
+				{ "name": pname, "text": "Sir! Is Python named after the snake? 🐍" }
+			])
+			await dialogue_box.dialogue_finished
 	
 	# Professor reacts (amused)
 	_change_teaching_image(SLIDES + "TeacherFacingStudentArmsCrossed2.png")
 	
 	if dialogue_box:
-		dialogue_box.start([
+		_show_dialogue_with_log(dialogue_box, [
 			{ "name": "Professor", "text": "Ha! That's actually a very common misconception." },
 			{ "name": "Professor", "text": "A lot of people think it's named after a snake, but nope!" }
 		])
@@ -289,9 +369,13 @@ func _play_teaching_sequence():
 	
 	# ─── Part 3: The Name (Quiz Q2) ───────────────────────────────────
 	_change_teaching_image(SLIDES + "TeacherFacingWWhiteboardLookingAtStudents1.png")
+	_set_slide_faq([
+		{ "q": "Why Monty Python?", "a": "Guido wanted a short, unique, and slightly mysterious name — and he loved the comedy troupe Monty Python." },
+		{ "q": "Why is the logo two snakes then?", "a": "Because 'python' is a snake in real life, the community adopted snake mascots later, even though the name came from comedy." }
+	])
 	
 	if dialogue_box:
-		dialogue_box.start([
+		_show_dialogue_with_log(dialogue_box, [
 			{ "name": "Professor", "text": "The name actually comes from a British comedy show..." },
 			{ "name": "Professor", "text": "[color=#f0c674]\"Monty Python's Flying Circus!\"[/color] Guido was a huge fan." },
 			{ "name": "Professor", "text": "He wanted his programming language to be just as fun and approachable." }
@@ -302,7 +386,7 @@ func _play_teaching_sequence():
 	_change_teaching_image(img_student_talking)
 	
 	if dialogue_box:
-		dialogue_box.start([
+		_show_dialogue_with_log(dialogue_box, [
 			{ "name": "Student", "text": "Wait, so it's from a comedy show? That's actually cool!" }
 		])
 		await dialogue_box.dialogue_finished
@@ -311,16 +395,32 @@ func _play_teaching_sequence():
 	_change_teaching_image(img_student_raising)
 	
 	if dialogue_box:
-		dialogue_box.start([
+		_show_dialogue_with_log(dialogue_box, [
 			{ "name": "Student", "text": "I thought programmers were supposed to be serious... guess not! 😂" }
 		])
 		await dialogue_box.dialogue_finished
 	
+	# Mid-Lecture QuickCheck 1 — Why the Name Python?
+	await _run_shs_quick_check(
+		"Where did the name 'Python' actually come from?",
+		[
+			"A species of Burmese snake",
+			"Monty Python's Flying Circus",
+			"Guido van Rossum's pet"
+		],
+		1,
+		"Guido named it after the British comedy show Monty Python's Flying Circus!"
+	)
+	
 	# ─── Part 4: Design Goals, Zen, and Foundation (Quiz Q4, Q7, Q8, Q9) ───────────────────────────────
 	_change_teaching_image(SLIDES + "TeacherFacingWWhiteboardLookingAtStudents2.png")
+	_set_slide_faq([
+		{ "q": "What is The Zen of Python?", "a": "It's 19 guiding principles (like 'Simple is better than complex') written by Tim Peters. You can even type `import this` in Python!" },
+		{ "q": "What does the PSF do?", "a": "The Python Software Foundation is the non-profit that manages Python's open-source license, conferences, and community." }
+	])
 	
 	if dialogue_box:
-		dialogue_box.start([
+		_show_dialogue_with_log(dialogue_box, [
 			{ "name": "Professor", "text": "Now, one of Python's core design goals is [color=#f0c674]readability and simplicity[/color]." },
 			{ "name": "Professor", "text": "It even has a 19-principle guide for writing good code, called [color=#f0c674]The Zen of Python[/color]." },
 			{ "name": "Professor", "text": "To protect and promote the language, the [color=#f0c674]Python Software Foundation[/color] was created!" }
@@ -331,7 +431,7 @@ func _play_teaching_sequence():
 	_change_teaching_image(img_student_raising)
 	
 	if dialogue_box:
-		dialogue_box.start([
+		_show_dialogue_with_log(dialogue_box, [
 			{ "name": "Student", "text": "So that's why the code almost looks like plain English? That's neat!" }
 		])
 		await dialogue_box.dialogue_finished
@@ -339,7 +439,7 @@ func _play_teaching_sequence():
 	_change_teaching_image(SLIDES + "TeacherFacingStudentArmsCrossed1.png")
 	
 	if dialogue_box:
-		dialogue_box.start([
+		_show_dialogue_with_log(dialogue_box, [
 			{ "name": "Professor", "text": "Exactly! That's one of the reasons [color=#f0c674]Python[/color] is so popular with beginners." },
 			{ "name": "Professor", "text": "Another major milestone was [color=#f0c674]Python 3.0[/color] released in [color=#f0c674]2008[/color], designed to fix old language flaws." }
 		])
@@ -347,9 +447,13 @@ func _play_teaching_sequence():
 	
 	# ─── Part 5: Python Today (Quiz Q5, Q10) ───────────────────────────────
 	_change_teaching_image(SLIDES + "TeacherFacingWWhiteboardLookingAtStudents3.png")
+	_set_slide_faq([
+		{ "q": "How does NASA use Python?", "a": "NASA uses Python for scientific computing, data analysis, and automating spacecraft/mission workflows." },
+		{ "q": "What is Django used for?", "a": "Django is a high-level Python web framework used to build fast, secure backends — just like what you'll build in DjangoQuest!" }
+	])
 	
 	if dialogue_box:
-		dialogue_box.start([
+		_show_dialogue_with_log(dialogue_box, [
 			{ "name": "Professor", "text": "Today, [color=#f0c674]Python[/color] is used everywhere. Even [color=#f0c674]NASA[/color] uses it for space-related tasks." },
 			{ "name": "Professor", "text": "Companies like Google and Netflix also rely heavily on it." },
 			{ "name": "Professor", "text": "It's also famous for its powerful web development framework, [color=#f0c674]Django[/color], which is what we will learn!" }
@@ -360,7 +464,7 @@ func _play_teaching_sequence():
 	_change_teaching_image(img_student_raising)
 	
 	if dialogue_box:
-		dialogue_box.start([
+		_show_dialogue_with_log(dialogue_box, [
 			{ "name": "Student", "text": "Wow, even NASA uses it?! That's awesome! 🚀" }
 		])
 		await dialogue_box.dialogue_finished
@@ -368,16 +472,29 @@ func _play_teaching_sequence():
 	_change_teaching_image(img_student_talking)
 	
 	if dialogue_box:
-		dialogue_box.start([
+		_show_dialogue_with_log(dialogue_box, [
 			{ "name": "Student", "text": "I can't wait to build a web app with Django!" }
 		])
 		await dialogue_box.dialogue_finished
 	
+	# Mid-Lecture QuickCheck 2 — Python Today
+	await _run_shs_quick_check(
+		"Which Python web framework will we be learning to build web apps?",
+		[
+			"Django",
+			"React",
+			"Laravel"
+		],
+		0,
+		"Django is Python's famous full-featured web development framework!"
+	)
+	
 	# ─── Part 6: Wrap-up & Quiz Announcement ──────────────────────────
 	_change_teaching_image(SLIDES + "TeacherFacingStudentStanding.png")
+	_set_slide_faq([])
 	
 	if dialogue_box:
-		dialogue_box.start([
+		_show_dialogue_with_log(dialogue_box, [
 			{ "name": "Professor", "text": "Alright class, that wraps up our lesson on [color=#f0c674]Python's history[/color]!" },
 			{ "name": "Professor", "text": "The references for today's lesson are from [color=#f0c674]Python Crash Course (Matthes, 2023)[/color] and the official Python Documentation." },
 			{ "name": "Professor", "text": "Now, let's see how well you were paying attention..." },
@@ -411,6 +528,45 @@ func _show_teaching_image_fullscreen(texture_path: String):
 		_teaching_texture_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 		_teaching_canvas.add_child(_teaching_texture_rect)
 		
+		var pill_bar = HBoxContainer.new()
+		pill_bar.name = "SlideHeaderPills"
+		pill_bar.anchor_left = 1.0
+		pill_bar.anchor_right = 1.0
+		pill_bar.anchor_top = 0.0
+		pill_bar.anchor_bottom = 0.0
+		pill_bar.offset_left = -280
+		pill_bar.offset_top = 14
+		pill_bar.offset_right = -14
+		pill_bar.offset_bottom = 50
+		pill_bar.alignment = BoxContainer.ALIGNMENT_END
+		pill_bar.add_theme_constant_override("separation", 8)
+		_teaching_canvas.add_child(pill_bar)
+		
+		var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+		
+		_ask_prof_btn = Button.new()
+		_ask_prof_btn.name = "AskProfButton"
+		_ask_prof_btn.text = "❓ Ask Prof"
+		_ask_prof_btn.custom_minimum_size = Vector2(118, 34)
+		_ask_prof_btn.add_theme_font_override("font", pixel_font)
+		_ask_prof_btn.add_theme_font_size_override("font_size", 13)
+		_ask_prof_btn.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0))
+		_ask_prof_btn.visible = false
+		_style_header_pill(_ask_prof_btn)
+		_ask_prof_btn.pressed.connect(_toggle_ask_prof_overlay)
+		pill_bar.add_child(_ask_prof_btn)
+		
+		_slide_log_btn = Button.new()
+		_slide_log_btn.name = "SlideLogButton"
+		_slide_log_btn.text = "📜 Log"
+		_slide_log_btn.custom_minimum_size = Vector2(92, 34)
+		_slide_log_btn.add_theme_font_override("font", pixel_font)
+		_slide_log_btn.add_theme_font_size_override("font_size", 13)
+		_slide_log_btn.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0))
+		_style_header_pill(_slide_log_btn)
+		_slide_log_btn.pressed.connect(_toggle_log_overlay)
+		pill_bar.add_child(_slide_log_btn)
+		
 	# Load and set the texture
 	var tex = load(texture_path)
 	if tex:
@@ -429,14 +585,24 @@ func _change_teaching_image(texture_path: String):
 		_show_teaching_image_fullscreen(texture_path)
 
 func _hide_teaching_image():
+	_close_ask_prof_overlay()
+	if _log_overlay and is_instance_valid(_log_overlay):
+		_log_overlay.visible = false
 	if _teaching_canvas:
 		_teaching_canvas.visible = false
 
 func _cleanup_teaching_image():
+	_close_ask_prof_overlay()
+	if _log_overlay and is_instance_valid(_log_overlay):
+		_log_overlay.queue_free()
+		_log_overlay = null
+		_log_rtl = null
 	if _teaching_canvas:
 		_teaching_canvas.queue_free()
 		_teaching_canvas = null
 		_teaching_texture_rect = null
+		_ask_prof_btn = null
+		_slide_log_btn = null
 
 ## Spawn or reuse a chat bubble on any NPC node and start dialogue
 func _start_bubble_on(npc: Node2D, bubble_scene: PackedScene, lines: Array):
@@ -454,8 +620,7 @@ func _start_bubble_on(npc: Node2D, bubble_scene: PackedScene, lines: Array):
 
 func _show_quiz():
 	# ─── DEBUG SKIP QUIZ ────────────────────────────────────────────
-	# @TODO: CHANGE THIS TO false WHEN DONE TESTING
-	var DEBUG_SKIP_QUIZ = true
+	var DEBUG_SKIP_QUIZ: bool = character_data.is_dev_skip("shs_quiz", false) if character_data else false
 	if DEBUG_SKIP_QUIZ:
 		_on_quiz_completed(3)
 		return
@@ -807,3 +972,401 @@ func _sync_school_quest():
 	var qm = get_node_or_null("/root/QuestManager")
 	if qm and qm.has_method("refresh_ch1_school_quest"):
 		qm.refresh_ch1_school_quest()
+
+
+# ── Interactive Lecture Helpers (QuickCheck, Ask Prof, Slide Log) ─────
+
+func _style_header_pill(btn: Button) -> void:
+	if not btn:
+		return
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.08, 0.12, 0.24, 0.94)
+	normal.border_color = Color(0.42, 0.65, 0.98, 0.9)
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(8)
+	normal.set_content_margin_all(6)
+	var hover := normal.duplicate()
+	hover.bg_color = normal.bg_color.lightened(0.15)
+	btn.add_theme_stylebox_override("normal", normal)
+	btn.add_theme_stylebox_override("hover", hover)
+
+
+func _set_slide_faq(faq_list: Array) -> void:
+	_current_faq = faq_list
+	_close_ask_prof_overlay()
+	if _ask_prof_btn:
+		_ask_prof_btn.visible = not faq_list.is_empty()
+
+
+func _close_ask_prof_overlay() -> void:
+	if _ask_prof_overlay and is_instance_valid(_ask_prof_overlay):
+		_ask_prof_overlay.queue_free()
+		_ask_prof_overlay = null
+	if dialogue_box and is_instance_valid(dialogue_box) and dialogue_box is CanvasLayer:
+		dialogue_box.visible = true
+
+
+func _toggle_ask_prof_overlay() -> void:
+	if _ask_prof_overlay and is_instance_valid(_ask_prof_overlay):
+		_close_ask_prof_overlay()
+		return
+	if _current_faq.is_empty():
+		return
+
+	if dialogue_box and is_instance_valid(dialogue_box) and dialogue_box is CanvasLayer:
+		dialogue_box.visible = false
+
+	_ask_prof_overlay = CanvasLayer.new()
+	_ask_prof_overlay.layer = 65
+	_ask_prof_overlay.name = "SHSAskProfOverlay"
+	get_tree().current_scene.add_child(_ask_prof_overlay)
+
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0, 0, 0, 0.58)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	_ask_prof_overlay.add_child(backdrop)
+
+	var panel := PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.offset_left = -270
+	panel.offset_right = 270
+	panel.offset_top = -175
+	panel.offset_bottom = 175
+
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.055, 0.08, 0.145, 0.97)
+	panel_style.border_color = Color(0.38, 0.62, 0.96, 0.92)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(12)
+	panel_style.set_content_margin_all(16)
+	panel.add_theme_stylebox_override("panel", panel_style)
+	_ask_prof_overlay.add_child(panel)
+
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	panel.add_child(vbox)
+
+	var header := HBoxContainer.new()
+	vbox.add_child(header)
+
+	var title := Label.new()
+	title.text = "❓  Ask Professor"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_override("font", pixel_font)
+	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_color_override("font_color", Color(0.86, 0.93, 1.0))
+	header.add_child(title)
+
+	var close_btn := Button.new()
+	close_btn.text = "✕"
+	close_btn.custom_minimum_size = Vector2(32, 30)
+	close_btn.add_theme_font_override("font", pixel_font)
+	close_btn.add_theme_font_size_override("font_size", 13)
+	close_btn.pressed.connect(_close_ask_prof_overlay)
+	header.add_child(close_btn)
+
+	var questions_box := VBoxContainer.new()
+	questions_box.add_theme_constant_override("separation", 8)
+	vbox.add_child(questions_box)
+
+	var answer_panel := PanelContainer.new()
+	answer_panel.visible = false
+	var ans_style := StyleBoxFlat.new()
+	ans_style.bg_color = Color(0.09, 0.14, 0.24, 0.96)
+	ans_style.border_color = Color(0.36, 0.68, 0.92, 0.8)
+	ans_style.set_border_width_all(1)
+	ans_style.set_corner_radius_all(8)
+	ans_style.set_content_margin_all(10)
+	answer_panel.add_theme_stylebox_override("panel", ans_style)
+	vbox.add_child(answer_panel)
+
+	var answer_lbl := Label.new()
+	answer_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	answer_lbl.add_theme_font_override("font", pixel_font)
+	answer_lbl.add_theme_font_size_override("font_size", 13)
+	answer_lbl.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0))
+	answer_panel.add_child(answer_lbl)
+
+	for item in _current_faq:
+		var q_text := str(item.get("q", ""))
+		var a_text := str(item.get("a", ""))
+		var q_btn := Button.new()
+		q_btn.text = "💬  " + q_text
+		q_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		q_btn.custom_minimum_size = Vector2(0, 34)
+		q_btn.add_theme_font_override("font", pixel_font)
+		q_btn.add_theme_font_size_override("font_size", 12)
+		q_btn.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
+
+		var q_normal := StyleBoxFlat.new()
+		q_normal.bg_color = Color(0.11, 0.16, 0.27, 0.96)
+		q_normal.border_color = Color(0.32, 0.48, 0.8, 0.85)
+		q_normal.set_border_width_all(1)
+		q_normal.set_corner_radius_all(6)
+		q_normal.set_content_margin_all(8)
+		var q_hover := q_normal.duplicate()
+		q_hover.bg_color = Color(0.18, 0.27, 0.44, 1.0)
+		q_btn.add_theme_stylebox_override("normal", q_normal)
+		q_btn.add_theme_stylebox_override("hover", q_hover)
+
+		q_btn.pressed.connect(func():
+			answer_lbl.text = "👨‍🏫 " + a_text
+			answer_panel.visible = true
+		)
+		questions_box.add_child(q_btn)
+
+
+func _run_shs_quick_check(question: String, options: Array, correct_index: int, explanation: String = "") -> void:
+	if dialogue_box:
+		_show_dialogue_with_log(dialogue_box, [
+			{ "name": "Professor", "text": "Before we move on, let's do a quick check on what we just covered!" }
+		])
+		await dialogue_box.dialogue_finished
+
+	var qc_layer := CanvasLayer.new()
+	qc_layer.layer = 65
+	qc_layer.name = "SHSQuickCheckOverlay"
+	get_tree().current_scene.add_child(qc_layer)
+
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0, 0, 0, 0.62)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	qc_layer.add_child(backdrop)
+
+	var panel := PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.offset_left = -285
+	panel.offset_right = 285
+	panel.offset_top = -185
+	panel.offset_bottom = 185
+
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.055, 0.08, 0.145, 0.97)
+	panel_style.border_color = Color(0.38, 0.62, 0.96, 0.92)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(12)
+	panel_style.set_content_margin_all(18)
+	panel.add_theme_stylebox_override("panel", panel_style)
+	qc_layer.add_child(panel)
+
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	panel.add_child(vbox)
+
+	var badge_lbl := Label.new()
+	badge_lbl.text = "⚡  QUICK CHECK  ·  Click an option below"
+	badge_lbl.add_theme_font_override("font", pixel_font)
+	badge_lbl.add_theme_font_size_override("font_size", 12)
+	badge_lbl.add_theme_color_override("font_color", Color(0.55, 0.78, 1.0))
+	vbox.add_child(badge_lbl)
+
+	var q_lbl := Label.new()
+	q_lbl.text = question
+	q_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	q_lbl.add_theme_font_override("font", pixel_font)
+	q_lbl.add_theme_font_size_override("font_size", 16)
+	q_lbl.add_theme_color_override("font_color", Color(0.94, 0.97, 1.0))
+	vbox.add_child(q_lbl)
+
+	var options_box := VBoxContainer.new()
+	options_box.add_theme_constant_override("separation", 8)
+	vbox.add_child(options_box)
+
+	var feedback_lbl := Label.new()
+	feedback_lbl.visible = false
+	feedback_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	feedback_lbl.add_theme_font_override("font", pixel_font)
+	feedback_lbl.add_theme_font_size_override("font_size", 13)
+	vbox.add_child(feedback_lbl)
+
+	var continue_btn := Button.new()
+	continue_btn.text = "Continue →"
+	continue_btn.visible = false
+	continue_btn.custom_minimum_size = Vector2(140, 34)
+	continue_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	continue_btn.add_theme_font_override("font", pixel_font)
+	continue_btn.add_theme_font_size_override("font_size", 13)
+	_style_header_pill(continue_btn)
+	vbox.add_child(continue_btn)
+
+	var state := { "first_try": true, "done": false }
+
+	for i in range(options.size()):
+		var btn := Button.new()
+		btn.text = "%s)  %s" % [char(65 + i), str(options[i])]
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.custom_minimum_size = Vector2(0, 36)
+		btn.add_theme_font_override("font", pixel_font)
+		btn.add_theme_font_size_override("font_size", 13)
+		btn.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
+
+		var normal := StyleBoxFlat.new()
+		normal.bg_color = Color(0.11, 0.16, 0.27, 0.95)
+		normal.border_color = Color(0.32, 0.48, 0.8, 0.85)
+		normal.set_border_width_all(1)
+		normal.set_corner_radius_all(6)
+		normal.set_content_margin_all(8)
+		var hover := normal.duplicate()
+		hover.bg_color = Color(0.17, 0.25, 0.42, 0.98)
+		hover.border_color = Color(0.55, 0.74, 1.0, 1.0)
+		btn.add_theme_stylebox_override("normal", normal)
+		btn.add_theme_stylebox_override("hover", hover)
+
+		btn.pressed.connect(func():
+			if state["done"]:
+				return
+			var res_style := StyleBoxFlat.new()
+			res_style.set_border_width_all(2)
+			res_style.set_corner_radius_all(6)
+			res_style.set_content_margin_all(8)
+			if i == correct_index:
+				state["done"] = true
+				res_style.bg_color = Color(0.1, 0.3, 0.18, 0.98)
+				res_style.border_color = Color(0.35, 0.88, 0.52, 1.0)
+				btn.add_theme_stylebox_override("normal", res_style)
+				btn.add_theme_stylebox_override("hover", res_style)
+				for c in options_box.get_children():
+					if c is Button and c != btn:
+						c.disabled = true
+				var reward_note := ""
+				if state["first_try"] and character_data and "credits" in character_data:
+					character_data.credits += 10
+					reward_note = " (+10 Credits)"
+				feedback_lbl.text = "✓ Correct%s! %s" % [reward_note, explanation]
+				feedback_lbl.add_theme_color_override("font_color", Color(0.52, 0.92, 0.64))
+				feedback_lbl.visible = true
+				continue_btn.visible = true
+				continue_btn.call_deferred("grab_focus")
+			else:
+				state["first_try"] = false
+				res_style.bg_color = Color(0.32, 0.12, 0.15, 0.96)
+				res_style.border_color = Color(0.92, 0.38, 0.42, 1.0)
+				btn.add_theme_stylebox_override("normal", res_style)
+				btn.disabled = true
+				feedback_lbl.text = "✕ Not quite — try another answer."
+				feedback_lbl.add_theme_color_override("font_color", Color(0.96, 0.52, 0.54))
+				feedback_lbl.visible = true
+		)
+		options_box.add_child(btn)
+
+	await continue_btn.pressed
+	qc_layer.queue_free()
+
+
+func _show_dialogue_with_log(dbox, lines: Array) -> void:
+	for entry in lines:
+		if entry is Dictionary:
+			_dialogue_log.append({
+				"name": entry.get("name", ""),
+				"text": entry.get("text", "")
+			})
+	if dbox:
+		dbox.start(lines)
+
+
+func _toggle_log_overlay() -> void:
+	if _log_overlay and is_instance_valid(_log_overlay):
+		_log_overlay.visible = not _log_overlay.visible
+		if _log_overlay.visible:
+			_refresh_log_content()
+		return
+
+	_log_overlay = CanvasLayer.new()
+	_log_overlay.layer = 70
+	_log_overlay.name = "DialogueLogOverlay"
+	get_tree().current_scene.add_child(_log_overlay)
+
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0, 0, 0, 0.6)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	_log_overlay.add_child(backdrop)
+
+	var panel := PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.offset_left = -320
+	panel.offset_right = 320
+	panel.offset_top = -245
+	panel.offset_bottom = 245
+
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.055, 0.08, 0.145, 0.97)
+	panel_style.border_color = Color(0.34, 0.52, 0.88, 0.92)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(12)
+	panel_style.set_content_margin_all(18)
+	panel.add_theme_stylebox_override("panel", panel_style)
+	_log_overlay.add_child(panel)
+
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	panel.add_child(vbox)
+
+	var title_bar := HBoxContainer.new()
+	title_bar.add_theme_constant_override("separation", 10)
+	vbox.add_child(title_bar)
+
+	var title_col := VBoxContainer.new()
+	title_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_col.add_theme_constant_override("separation", 2)
+	title_bar.add_child(title_col)
+
+	var title := Label.new()
+	title.text = "📜  Dialogue Log"
+	title.add_theme_font_override("font", pixel_font)
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", Color(0.86, 0.93, 1.0))
+	title_col.add_child(title)
+
+	var subtitle := Label.new()
+	subtitle.text = "Recent lecture transcript"
+	subtitle.add_theme_font_override("font", pixel_font)
+	subtitle.add_theme_font_size_override("font_size", 11)
+	subtitle.add_theme_color_override("font_color", Color(0.58, 0.68, 0.84))
+	title_col.add_child(subtitle)
+
+	var close_btn := Button.new()
+	close_btn.text = "✕"
+	close_btn.custom_minimum_size = Vector2(34, 32)
+	close_btn.add_theme_font_override("font", pixel_font)
+	close_btn.add_theme_font_size_override("font_size", 14)
+	close_btn.pressed.connect(func(): _log_overlay.visible = false)
+	title_bar.add_child(close_btn)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(scroll)
+
+	_log_rtl = RichTextLabel.new()
+	_log_rtl.bbcode_enabled = true
+	_log_rtl.fit_content = true
+	_log_rtl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_log_rtl.add_theme_font_override("normal_font", pixel_font)
+	_log_rtl.add_theme_font_size_override("normal_font_size", 14)
+	scroll.add_child(_log_rtl)
+
+	_refresh_log_content()
+
+
+func _refresh_log_content() -> void:
+	if not _log_rtl:
+		return
+	var bb := ""
+	for entry in _dialogue_log:
+		var speaker: String = entry.get("name", "")
+		var txt: String = entry.get("text", "")
+		if speaker != "":
+			bb += "[color=#8cb8ff][b]%s:[/b][/color] %s\n\n" % [speaker, txt]
+		else:
+			bb += "%s\n\n" % txt
+	if bb == "":
+		bb = "[color=#7b8ba6]No lecture lines recorded yet.[/color]"
+	_log_rtl.text = bb

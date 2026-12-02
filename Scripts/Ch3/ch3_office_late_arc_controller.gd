@@ -354,6 +354,7 @@ func _on_ch3_narrative_interacted(npc: Node2D) -> void:
 				{"name": "Divino Cinaon", "text": "Then come back to the cause with me before we change production."}
 			])
 			get_tree().root.set_meta("ch3_divino_incident_briefed", true)
+			await _grant_server_keycard()
 			_set_stage(121, "ch12_production_incident", _server_terminal_text("triage_objective_text", "Access the primary console."), "ServerRackInteractable")
 			sequence_running = false
 			_restore_walk_hud()
@@ -363,6 +364,8 @@ func _on_ch3_narrative_interacted(npc: Node2D) -> void:
 		await _offer_optional_npc_choice(npc)
 		return
 	if not has_active_story_beat:
+		if await _try_pantry_gossip(npc, total_visit_number):
+			return
 		if total_visit_number > 1:
 			await _play_npc_repeat(npc, total_visit_number)
 		else:
@@ -506,6 +509,56 @@ func _play_npc_initial(npc: Node2D) -> void:
 	await _play_bubble(npc, lines)
 	sequence_running = false
 	_restore_walk_hud()
+
+
+func _try_pantry_gossip(npc: Node2D, visit_number: int) -> bool:
+	var role := String(npc.get_meta("ch3_narrative_role", ""))
+	var gossip_pool := {
+		"noriela": [
+			{"name": "Noriela Asahan", "text": "Be careful with migrations — someone once pushed code to production without applying migrations and the whole portal threw a 500 error!"},
+			{"name": "Noriela Asahan", "text": "Also, pro tip: never commit API keys in settings.py. Divino checks the repository history like a hawk."}
+		],
+		"luka": [
+			{"name": "Luka Neri", "text": "Break room coffee is the only thing keeping Floor 2 alive during release week."},
+			{"name": "Luka Neri", "text": "Word is Ivana only approves PRs if your authorization checks are completely airtight."}
+		],
+		"patricio": [
+			{"name": "Patricio Mateo", "text": "Mario keeps trying to add 'just one small chart' right before executive demos. Good luck!"},
+			{"name": "Patricio Mateo", "text": "Have you talked to Noriela? She remembers every production outage this company has ever had."}
+		]
+	}
+	if not gossip_pool.has(role):
+		return false
+	var lines: Array = gossip_pool[role]
+	var picked: Dictionary = lines[(visit_number - 1) % lines.size()]
+	sequence_running = true
+	await _play_bubble(npc, [picked])
+	sequence_running = false
+	_restore_walk_hud()
+	return true
+
+
+func _grant_server_keycard() -> void:
+	var inventory := get_node_or_null("/root/InventoryManager")
+	if inventory == null or inventory.has_item("server_keycard"):
+		return
+	var icon = load("res://Textures/Items/color_blue_ID_pixelart.png")
+	var item_popup := get_node_or_null("/root/ItemPopup")
+	if item_popup and item_popup.has_method("show_item"):
+		await item_popup.show_item(
+			"server_keycard",
+			"Server Room Access Keycard",
+			"Temporary clearance granted by Divino for Floor 3 Server Room & IT Storage incident triage.",
+			icon
+		)
+	else:
+		inventory.add_item(
+			"server_keycard",
+			"Server Room Access Keycard",
+			"Temporary clearance granted by Divino for Floor 3 Server Room & IT Storage incident triage.",
+			icon,
+			1
+		)
 
 
 func _chapter_9_backend(npc: Node2D) -> void:
@@ -1202,7 +1255,7 @@ func _chapter_12_secrets(npc: Node2D) -> void:
 		fade_back_in.tween_property(overlay, "color:a", 0.0, 0.55)
 		await fade_back_in.finished
 		overlay_layer.visible = false
-	await _show_placeholder("Chapter 12 - Secrets Audit", "Gameplay Placeholder\nReplace the exposed configuration value with an environment variable. Verify the safe configuration and check that no credential remains in public project files.")
+	await _run_ch12_secrets_audit_minigame()
 	_set_stage(123, "ch12_code_review", "Meet Ivana in the Lead's Office to review a teammate's pull request.", "NPCIvanaDanielaGabani")
 	sequence_running = false
 	_restore_walk_hud()
@@ -1235,6 +1288,173 @@ func _set_npc_facing(npc: Node2D, direction: String) -> void:
 	var sprite := npc.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 	if sprite and sprite.sprite_frames and sprite.sprite_frames.has_animation("idle_" + direction):
 		sprite.play("idle_" + direction)
+
+
+func _run_ch12_secrets_audit_minigame() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 70
+	layer.name = "SecretsAuditOverlay"
+	get_tree().current_scene.add_child(layer)
+
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0.015, 0.02, 0.04, 0.72)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.add_child(backdrop)
+
+	var panel := PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.offset_left = -350
+	panel.offset_right = 350
+	panel.offset_top = -235
+	panel.offset_bottom = 235
+
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.055, 0.08, 0.145, 0.98)
+	panel_style.border_color = Color(0.92, 0.42, 0.45, 0.92)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(12)
+	panel_style.set_content_margin_all(18)
+	panel.add_theme_stylebox_override("panel", panel_style)
+	layer.add_child(panel)
+
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	panel.add_child(vbox)
+
+	var badge := Label.new()
+	badge.text = "🔐  SECURITY AUDIT  ·  CH 12c  ·  REMOVE EXPOSED SECRET"
+	badge.add_theme_font_override("font", pixel_font)
+	badge.add_theme_font_size_override("font_size", 12)
+	badge.add_theme_color_override("font_color", Color(0.96, 0.56, 0.58))
+	vbox.add_child(badge)
+
+	var title := Label.new()
+	title.text = "Hardcoded AWS key detected in settings.py!"
+	title.add_theme_font_override("font", pixel_font)
+	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
+	vbox.add_child(title)
+
+	var code_box := PanelContainer.new()
+	var code_style := StyleBoxFlat.new()
+	code_style.bg_color = Color(0.03, 0.045, 0.09, 0.98)
+	code_style.border_color = Color(0.28, 0.42, 0.68, 0.85)
+	code_style.set_border_width_all(1)
+	code_style.set_corner_radius_all(8)
+	code_style.set_content_margin_all(12)
+	code_box.add_theme_stylebox_override("panel", code_style)
+	vbox.add_child(code_box)
+
+	var code_rtl := RichTextLabel.new()
+	code_rtl.bbcode_enabled = true
+	code_rtl.fit_content = true
+	code_rtl.scroll_active = false
+	code_rtl.add_theme_font_override("normal_font", pixel_font)
+	code_rtl.add_theme_font_size_override("normal_font_size", 13)
+	code_rtl.text = "[color=#7dacf0]# settings.py (EXPOSED!)[/color]\n[color=#ff7b72]AWS_SECRET_KEY = \"AKIA-EXPOSED-9942-SECRET\"[/color]\n\n[color=#7dacf0]# .env (gitignored)[/color]\n[color=#8b949e]# empty[/color]"
+	code_box.add_child(code_rtl)
+
+	var prompt_lbl := Label.new()
+	prompt_lbl.text = "Select the secure fix to rotate & isolate the secret:"
+	prompt_lbl.add_theme_font_override("font", pixel_font)
+	prompt_lbl.add_theme_font_size_override("font_size", 13)
+	prompt_lbl.add_theme_color_override("font_color", Color(0.84, 0.9, 1.0))
+	vbox.add_child(prompt_lbl)
+
+	var options_box := VBoxContainer.new()
+	options_box.add_theme_constant_override("separation", 8)
+	vbox.add_child(options_box)
+
+	var feedback_lbl := Label.new()
+	feedback_lbl.visible = false
+	feedback_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	feedback_lbl.add_theme_font_override("font", pixel_font)
+	feedback_lbl.add_theme_font_size_override("font_size", 13)
+	vbox.add_child(feedback_lbl)
+
+	var continue_btn := Button.new()
+	continue_btn.text = "Verify & Continue →"
+	continue_btn.visible = false
+	continue_btn.custom_minimum_size = Vector2(180, 36)
+	continue_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	continue_btn.add_theme_font_override("font", pixel_font)
+	continue_btn.add_theme_font_size_override("font_size", 13)
+	vbox.add_child(continue_btn)
+
+	var options := [
+		"Move rotated key to .env and read via os.environ.get(\"AWS_SECRET_KEY\")",
+		"Comment out the line in settings.py and leave it in git history",
+		"Rename the variable to PUBLIC_KEY = \"AKIA-EXPOSED-9942-SECRET\""
+	]
+	var state := {"first_try": true, "done": false}
+
+	for i in range(options.size()):
+		var btn := Button.new()
+		btn.text = "%s)  %s" % [char(65 + i), options[i]]
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		btn.custom_minimum_size = Vector2(0, 36)
+		btn.add_theme_font_override("font", pixel_font)
+		btn.add_theme_font_size_override("font_size", 12)
+		btn.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
+
+		var normal := StyleBoxFlat.new()
+		normal.bg_color = Color(0.11, 0.16, 0.27, 0.96)
+		normal.border_color = Color(0.32, 0.48, 0.8, 0.85)
+		normal.set_border_width_all(1)
+		normal.set_corner_radius_all(6)
+		normal.set_content_margin_all(8)
+		var hover := normal.duplicate()
+		hover.bg_color = Color(0.17, 0.25, 0.42, 1.0)
+		btn.add_theme_stylebox_override("normal", normal)
+		btn.add_theme_stylebox_override("hover", hover)
+
+		btn.pressed.connect(func():
+			if state["done"]:
+				return
+			var res_style := StyleBoxFlat.new()
+			res_style.set_border_width_all(2)
+			res_style.set_corner_radius_all(6)
+			res_style.set_content_margin_all(8)
+			if i == 0:
+				state["done"] = true
+				res_style.bg_color = Color(0.1, 0.3, 0.18, 0.98)
+				res_style.border_color = Color(0.35, 0.88, 0.52, 1.0)
+				btn.add_theme_stylebox_override("normal", res_style)
+				btn.add_theme_stylebox_override("hover", res_style)
+				for c in options_box.get_children():
+					if c is Button and c != btn:
+						c.disabled = true
+				panel_style.border_color = Color(0.35, 0.88, 0.52, 0.95)
+				badge.text = "🔐  SECURITY AUDIT  ·  CH 12c  ·  CLEAN"
+				badge.add_theme_color_override("font_color", Color(0.52, 0.92, 0.64))
+				code_rtl.text = "[color=#7dacf0]# settings.py (SECURE)[/color]\n[color=#7ee787]AWS_SECRET_KEY = os.environ.get(\"AWS_SECRET_KEY\")[/color]\n\n[color=#7dacf0]# .env (gitignored ✓)[/color]\n[color=#7ee787]AWS_SECRET_KEY=rot_new_secure_token_***[/color]"
+				var reward := ""
+				if state["first_try"] and character_data and "credits" in character_data:
+					character_data.credits += 15
+					reward = " (+15 Credits)"
+				feedback_lbl.text = "✓ Secret rotated, moved to .env, and gitignored%s!" % reward
+				feedback_lbl.add_theme_color_override("font_color", Color(0.52, 0.92, 0.64))
+				feedback_lbl.visible = true
+				continue_btn.visible = true
+				continue_btn.call_deferred("grab_focus")
+			else:
+				state["first_try"] = false
+				res_style.bg_color = Color(0.32, 0.12, 0.15, 0.96)
+				res_style.border_color = Color(0.92, 0.38, 0.42, 1.0)
+				btn.add_theme_stylebox_override("normal", res_style)
+				btn.disabled = true
+				feedback_lbl.text = "✕ That still exposes the credential — use .env + os.environ.get()!"
+				feedback_lbl.add_theme_color_override("font_color", Color(0.96, 0.52, 0.54))
+				feedback_lbl.visible = true
+		)
+		options_box.add_child(btn)
+
+	await continue_btn.pressed
+	layer.queue_free()
 
 
 func _chapter_12_code_review(npc: Node2D) -> void:
@@ -1733,3 +1953,170 @@ func _face_npc_toward_player(npc: Node2D) -> void:
 	var sprite := npc.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 	if sprite and sprite.sprite_frames and sprite.sprite_frames.has_animation("idle_" + direction):
 		sprite.play("idle_" + direction)
+
+
+func _run_ch12_secrets_audit_minigame() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 70
+	layer.name = "SecretsAuditOverlay"
+	get_tree().current_scene.add_child(layer)
+
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0.015, 0.02, 0.04, 0.72)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.add_child(backdrop)
+
+	var panel := PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.offset_left = -350
+	panel.offset_right = 350
+	panel.offset_top = -235
+	panel.offset_bottom = 235
+
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.055, 0.08, 0.145, 0.98)
+	panel_style.border_color = Color(0.92, 0.42, 0.45, 0.92)
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(12)
+	panel_style.set_content_margin_all(18)
+	panel.add_theme_stylebox_override("panel", panel_style)
+	layer.add_child(panel)
+
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	panel.add_child(vbox)
+
+	var badge := Label.new()
+	badge.text = "🔐  SECURITY AUDIT  ·  CH 12c  ·  REMOVE EXPOSED SECRET"
+	badge.add_theme_font_override("font", pixel_font)
+	badge.add_theme_font_size_override("font_size", 12)
+	badge.add_theme_color_override("font_color", Color(0.96, 0.56, 0.58))
+	vbox.add_child(badge)
+
+	var title := Label.new()
+	title.text = "Hardcoded AWS key detected in settings.py!"
+	title.add_theme_font_override("font", pixel_font)
+	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
+	vbox.add_child(title)
+
+	var code_box := PanelContainer.new()
+	var code_style := StyleBoxFlat.new()
+	code_style.bg_color = Color(0.03, 0.045, 0.09, 0.98)
+	code_style.border_color = Color(0.28, 0.42, 0.68, 0.85)
+	code_style.set_border_width_all(1)
+	code_style.set_corner_radius_all(8)
+	code_style.set_content_margin_all(12)
+	code_box.add_theme_stylebox_override("panel", code_style)
+	vbox.add_child(code_box)
+
+	var code_rtl := RichTextLabel.new()
+	code_rtl.bbcode_enabled = true
+	code_rtl.fit_content = true
+	code_rtl.scroll_active = false
+	code_rtl.add_theme_font_override("normal_font", pixel_font)
+	code_rtl.add_theme_font_size_override("normal_font_size", 13)
+	code_rtl.text = "[color=#7dacf0]# settings.py (EXPOSED!)[/color]\n[color=#ff7b72]AWS_SECRET_KEY = \"AKIA-EXPOSED-9942-SECRET\"[/color]\n\n[color=#7dacf0]# .env (gitignored)[/color]\n[color=#8b949e]# empty[/color]"
+	code_box.add_child(code_rtl)
+
+	var prompt_lbl := Label.new()
+	prompt_lbl.text = "Select the secure fix to rotate & isolate the secret:"
+	prompt_lbl.add_theme_font_override("font", pixel_font)
+	prompt_lbl.add_theme_font_size_override("font_size", 13)
+	prompt_lbl.add_theme_color_override("font_color", Color(0.84, 0.9, 1.0))
+	vbox.add_child(prompt_lbl)
+
+	var options_box := VBoxContainer.new()
+	options_box.add_theme_constant_override("separation", 8)
+	vbox.add_child(options_box)
+
+	var feedback_lbl := Label.new()
+	feedback_lbl.visible = false
+	feedback_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	feedback_lbl.add_theme_font_override("font", pixel_font)
+	feedback_lbl.add_theme_font_size_override("font_size", 13)
+	vbox.add_child(feedback_lbl)
+
+	var continue_btn := Button.new()
+	continue_btn.text = "Verify & Continue →"
+	continue_btn.visible = false
+	continue_btn.custom_minimum_size = Vector2(180, 36)
+	continue_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	continue_btn.add_theme_font_override("font", pixel_font)
+	continue_btn.add_theme_font_size_override("font_size", 13)
+	vbox.add_child(continue_btn)
+
+	var options := [
+		"Move rotated key to .env and read via os.environ.get(\"AWS_SECRET_KEY\")",
+		"Comment out the line in settings.py and leave it in git history",
+		"Rename the variable to PUBLIC_KEY = \"AKIA-EXPOSED-9942-SECRET\""
+	]
+	var state := {"first_try": true, "done": false}
+
+	for i in range(options.size()):
+		var btn := Button.new()
+		btn.text = "%s)  %s" % [char(65 + i), options[i]]
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		btn.custom_minimum_size = Vector2(0, 36)
+		btn.add_theme_font_override("font", pixel_font)
+		btn.add_theme_font_size_override("font_size", 12)
+		btn.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
+
+		var normal := StyleBoxFlat.new()
+		normal.bg_color = Color(0.11, 0.16, 0.27, 0.96)
+		normal.border_color = Color(0.32, 0.48, 0.8, 0.85)
+		normal.set_border_width_all(1)
+		normal.set_corner_radius_all(6)
+		normal.set_content_margin_all(8)
+		var hover := normal.duplicate()
+		hover.bg_color = Color(0.17, 0.25, 0.42, 1.0)
+		btn.add_theme_stylebox_override("normal", normal)
+		btn.add_theme_stylebox_override("hover", hover)
+
+		btn.pressed.connect(func():
+			if state["done"]:
+				return
+			var res_style := StyleBoxFlat.new()
+			res_style.set_border_width_all(2)
+			res_style.set_corner_radius_all(6)
+			res_style.set_content_margin_all(8)
+			if i == 0:
+				state["done"] = true
+				res_style.bg_color = Color(0.1, 0.3, 0.18, 0.98)
+				res_style.border_color = Color(0.35, 0.88, 0.52, 1.0)
+				btn.add_theme_stylebox_override("normal", res_style)
+				btn.add_theme_stylebox_override("hover", res_style)
+				for c in options_box.get_children():
+					if c is Button and c != btn:
+						c.disabled = true
+				panel_style.border_color = Color(0.35, 0.88, 0.52, 0.95)
+				badge.text = "🔐  SECURITY AUDIT  ·  CH 12c  ·  CLEAN"
+				badge.add_theme_color_override("font_color", Color(0.52, 0.92, 0.64))
+				code_rtl.text = "[color=#7dacf0]# settings.py (SECURE)[/color]\n[color=#7ee787]AWS_SECRET_KEY = os.environ.get(\"AWS_SECRET_KEY\")[/color]\n\n[color=#7dacf0]# .env (gitignored ✓)[/color]\n[color=#7ee787]AWS_SECRET_KEY=rot_new_secure_token_***[/color]"
+				var reward := ""
+				if state["first_try"] and character_data and "credits" in character_data:
+					character_data.credits += 15
+					reward = " (+15 Credits)"
+				feedback_lbl.text = "✓ Secret rotated, moved to .env, and gitignored%s!" % reward
+				feedback_lbl.add_theme_color_override("font_color", Color(0.52, 0.92, 0.64))
+				feedback_lbl.visible = true
+				continue_btn.visible = true
+				continue_btn.call_deferred("grab_focus")
+			else:
+				state["first_try"] = false
+				res_style.bg_color = Color(0.32, 0.12, 0.15, 0.96)
+				res_style.border_color = Color(0.92, 0.38, 0.42, 1.0)
+				btn.add_theme_stylebox_override("normal", res_style)
+				btn.disabled = true
+				feedback_lbl.text = "✕ That still exposes the credential — use .env + os.environ.get()!"
+				feedback_lbl.add_theme_color_override("font_color", Color(0.96, 0.52, 0.54))
+				feedback_lbl.visible = true
+		)
+		options_box.add_child(btn)
+
+	await continue_btn.pressed
+	layer.queue_free()

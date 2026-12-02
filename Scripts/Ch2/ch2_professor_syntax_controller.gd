@@ -161,7 +161,7 @@ func _start_lesson_sequence():
 	
 	# ─── DEBUG SKIP IDE ────────────────────────────────────────────
 	# @TODO: CHANGE THIS TO false WHEN DONE TESTING
-	var DEBUG_SKIP_IDE = false
+	var DEBUG_SKIP_IDE: bool = character_data.is_dev_skip("prof_syntax", false) if character_data else false
 	# ─── END OF DEBUG SKIP IDE ────────────────────────────────────
 	
 	_challenge_canvas = null
@@ -335,6 +335,16 @@ func _play_module_1_python_basics(skip_ide: bool):
 			"Loops eliminate repetitive code"
 		],
 		"code": "for i in range(5):\n    print(i)\n# Output: 0, 1, 2, 3, 4",
+		"snippet_preview": {
+			"lang": "loops.py",
+			"preview_title": "Console Output",
+			"theme": "dark",
+			"bbcode": "[color=#7ee787]0\n1\n2\n3\n4[/color]"
+		},
+		"faq": [
+			{"q": "Why does range(5) stop at 4?", "a": "Python range(n) starts at 0 and stops before n, giving 5 numbers: 0, 1, 2, 3, 4."},
+			{"q": "Can I loop over a list directly?", "a": "Yes! Use for item in my_list: to visit every element without needing an index."}
+		],
 		"header": "MODULE 1 — PYTHON BASICS",
 		"slide_num": "1 / 6",
 		"reference": "Source: Python Crash Course (Matthes, 2023)"
@@ -365,6 +375,16 @@ func _play_module_1_python_basics(skip_ide: bool):
 			"Conditions use [b]comparison operators[/b]: ==, !=, <, >"
 		],
 		"code": "if score >= 90:\n    print('A')\nelif score >= 80:\n    print('B')\nelse:\n    print('C')",
+		"snippet_preview": {
+			"lang": "grades.py",
+			"preview_title": "Output (score = 85)",
+			"theme": "dark",
+			"bbcode": "[color=#8b949e]>>> score = 85[/color]\n[color=#7ee787]B[/color]"
+		},
+		"faq": [
+			{"q": "What is the difference between = and ==?", "a": "= assigns a value to a variable, while == checks if two values are equal."},
+			{"q": "Can I have multiple elif branches?", "a": "Yes, Python checks each elif in order and runs only the first branch that is True."}
+		],
 		"header": "MODULE 1 — PYTHON BASICS",
 		"slide_num": "2 / 6",
 		"reference": "Source: Python Crash Course (Matthes, 2023)"
@@ -381,6 +401,13 @@ func _play_module_1_python_basics(skip_ide: bool):
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
 	
+	await _run_slide_quick_check(
+		"If score = 85, what does the if/elif/else block print?",
+		["A", "B", "C"],
+		1,
+		"85 is not >= 90, so it matches elif score >= 80 and prints B."
+	)
+
 	await _transition_from_teaching_to_ide(skip_ide)
 	
 	# ─── Coding Challenge ─────────────────────────────────────────
@@ -409,6 +436,8 @@ func _play_module_1_python_basics(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"loops.py": "file", "student.py": "file", "api_call.py": "file"}
 	ui.load_challenge(ch_data)
+	if ui.has_method("is_intro_active") and ui.is_intro_active():
+		await ui.intro_dismissed
 	ui.lock_typing(true)
 	
 	if dialogue_box:
@@ -444,6 +473,16 @@ func _play_module_1_python_basics(skip_ide: bool):
 			"[b]List[/b] — stores multiple items together (shopping list, student names)"
 		],
 		"code": "name = 'Alice'       # String\nage = 20             # Integer\nis_enrolled = True   # Boolean\ngrades = [90, 85]    # List",
+		"snippet_preview": {
+			"lang": "types.py",
+			"preview_title": "type() Inspector",
+			"theme": "dark",
+			"bbcode": "[color=#7ee787]<class 'str'>   # 'Alice'\n<class 'int'>   # 20\n<class 'bool'>  # True\n<class 'list'>  # [90, 85][/color]"
+		},
+		"faq": [
+			{"q": "Why does '20' differ from 20?", "a": "'20' in quotes is a String (text), while 20 without quotes is an Integer you can do math with."},
+			{"q": "Do booleans need capital T/F in Python?", "a": "Yes! Python booleans must be True or False with an uppercase first letter."}
+		],
 		"header": "MODULE 1 — PYTHON BASICS",
 		"slide_num": "2 / 6",
 		"reference": "Source: Python Crash Course (Matthes, 2023)"
@@ -481,6 +520,16 @@ func _play_module_2_oop(skip_ide: bool):
 			"[b]Django is built entirely on classes[/b]"
 		],
 		"code": "class Student:\n    def __init__(self, name):\n        self.name = name\n\nstudent1 = Student('Alice')",
+		"snippet_preview": {
+			"lang": "student.py",
+			"preview_title": "Object Output",
+			"theme": "dark",
+			"bbcode": "[color=#8b949e]>>> print(student1.name)[/color]\n[color=#7ee787]Alice[/color]"
+		},
+		"faq": [
+			{"q": "What is the difference between a class and an object?", "a": "A class is the blueprint (Student), and an object is a real instance built from it (student1)."},
+			{"q": "Why are class names capitalized?", "a": "Python convention uses PascalCase (like Student) for classes and snake_case for variables."}
+		],
 		"header": "MODULE 2 — OOP",
 		"slide_num": "3 / 6",
 		"reference": "Source: Python Crash Course (Matthes, 2023)"
@@ -512,6 +561,16 @@ func _play_module_2_oop(skip_ide: bool):
 			"Every method's first parameter must be [b]self[/b]"
 		],
 		"code": "class Student:\n    def __init__(self, name, grade):\n        self.name = name\n        self.grade = grade\n    \n    def introduce(self):\n        print(f'I am {self.name}')",
+		"snippet_preview": {
+			"lang": "student.py",
+			"preview_title": "Method Call",
+			"theme": "dark",
+			"bbcode": "[color=#8b949e]>>> student1.introduce()[/color]\n[color=#7ee787]I am Alice[/color]"
+		},
+		"faq": [
+			{"q": "When does __init__ run?", "a": "Automatically every time you create a new object like Student('Alice', 95)."},
+			{"q": "Do I pass self manually when calling introduce()?", "a": "No! Python passes the object as self automatically."}
+		],
 		"header": "MODULE 2 — OOP",
 		"slide_num": "4 / 6",
 		"reference": "Source: Python Crash Course (Matthes, 2023)"
@@ -529,6 +588,13 @@ func _play_module_2_oop(skip_ide: bool):
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
 	
+	await _run_slide_quick_check(
+		"In a Python class method, what does self refer to?",
+		["The current object instance", "A global variable", "The parent module"],
+		0,
+		"self refers to the specific object instance whose method was called."
+	)
+
 	await _transition_from_teaching_to_ide(skip_ide)
 	
 	# ─── Coding Challenge ─────────────────────────────────────────
@@ -558,6 +624,8 @@ func _play_module_2_oop(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"loops.py": "file", "student.py": "file", "api_call.py": "file"}
 	ui.load_challenge(ch_data)
+	if ui.has_method("is_intro_active") and ui.is_intro_active():
+		await ui.intro_dismissed
 	ui.lock_typing(true)
 	
 	if dialogue_box:
@@ -627,6 +695,16 @@ func _play_module_3_http_requests(skip_ide: bool):
 			"And [b].text[/b] or [b].json()[/b] for the response body"
 		],
 		"code": "import requests\n\nresponse = requests.get('https://api.example.com/data')\nprint(response.status_code)  # 200\nprint(response.json())",
+		"snippet_preview": {
+			"lang": "api_call.py",
+			"preview_title": "Console Output",
+			"theme": "dark",
+			"bbcode": "[color=#7ee787]200\n{'status': 'ok', 'items': [1, 2, 3]}[/color]"
+		},
+		"faq": [
+			{"q": "What does status_code 200 mean?", "a": "200 OK means the server received the request and returned data successfully."},
+			{"q": "Why call response.json()?", "a": "It parses the JSON text from the API directly into a Python dictionary or list."}
+		],
 		"header": "MODULE 3 — HTTP & REQUESTS",
 		"slide_num": "6 / 6",
 		"reference": "Source: requests.readthedocs.io"
@@ -642,6 +720,14 @@ func _play_module_3_http_requests(skip_ide: bool):
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
 	
+	await _run_slide_fill_blank(
+		"response = requests.[ ____ ]('https://api.example.com/data')",
+		"response = requests.get('https://api.example.com/data')",
+		["get", "print", "class"],
+		0,
+		"Goal: Send an HTTP GET request to fetch data from the API"
+	)
+
 	await _transition_from_teaching_to_ide(skip_ide)
 	
 	# ─── Coding Challenge ─────────────────────────────────────────
@@ -671,6 +757,8 @@ func _play_module_3_http_requests(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"loops.py": "file", "student.py": "file", "api_call.py": "file"}
 	ui.load_challenge(ch_data)
+	if ui.has_method("is_intro_active") and ui.is_intro_active():
+		await ui.intro_dismissed
 	ui.lock_typing(true)
 	
 	if dialogue_box:
@@ -816,6 +904,32 @@ func _create_placeholder_panel() -> CenterContainer:
 			return inst
 	return CenterContainer.new()
 
+func _run_slide_fill_blank(masked_code: String, full_code: String, chips: Array, correct_index: int, goal_prompt: String = "") -> void:
+	if not _teaching_canvas:
+		return
+	if dialogue_box:
+		_show_dialogue_with_log(dialogue_box, [
+			{ "name": "Professor Syntax", "text": "Quick check on this snippet — pick the missing keyword chip to complete it!" }
+		])
+		await dialogue_box.dialogue_finished
+	var placeholder = _teaching_canvas.get_node_or_null("PlaceholderPanel")
+	if placeholder and placeholder.has_method("run_fill_blank"):
+		await placeholder.run_fill_blank(masked_code, full_code, chips, correct_index, goal_prompt)
+
+
+func _run_slide_quick_check(question: String, options: Array, correct_index: int, explanation: String = "") -> void:
+	if not _teaching_canvas:
+		return
+	if dialogue_box:
+		_show_dialogue_with_log(dialogue_box, [
+			{ "name": "Professor Syntax", "text": "Before we jump into coding, let's do a quick check on what we just covered!" }
+		])
+		await dialogue_box.dialogue_finished
+	var placeholder = _teaching_canvas.get_node_or_null("PlaceholderPanel")
+	if placeholder and placeholder.has_method("run_quick_check"):
+		await placeholder.run_quick_check(question, options, correct_index, explanation)
+
+
 func _show_teaching_slide(slide_data: Dictionary) -> void:
 	_ensure_teaching_canvas()
 	var img_rect = _teaching_canvas.get_node_or_null("TextureRect")
@@ -866,6 +980,14 @@ func _show_teaching_slide(slide_data: Dictionary) -> void:
 			code_panel.visible = true
 		else:
 			code_panel.visible = false
+	if placeholder.has_method("configure_snippet_preview"):
+		placeholder.configure_snippet_preview(slide_data.get("snippet_preview", {}))
+	if placeholder.has_method("configure_ask_prof"):
+		placeholder.configure_ask_prof(slide_data.get("faq", []))
+	if placeholder.has_method("configure_log_button"):
+		placeholder.configure_log_button(true)
+	if placeholder.has_signal("log_requested") and not placeholder.log_requested.is_connected(_toggle_log_overlay):
+		placeholder.log_requested.connect(_toggle_log_overlay)
 
 	var slide_num_lbl = placeholder.find_child("SlideNum", true, false)
 	if slide_num_lbl is Label:
@@ -897,35 +1019,48 @@ func _show_teaching_slide(slide_data: Dictionary) -> void:
 # ── Dialogue Log Overlay UI ──────────────────────────────────────────
 
 func _create_log_button(parent_canvas: CanvasLayer):
-	if parent_canvas.get_node_or_null("LogButton"):
+	if parent_canvas.find_child("LogButton", true, false):
 		return
 	var btn = Button.new()
 	btn.name = "LogButton"
 	btn.text = "📜 Log"
-	btn.custom_minimum_size = Vector2(70, 30)
-	btn.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	btn.offset_left = 10
-	btn.offset_right = 80
-	btn.offset_top = 6
-	btn.offset_bottom = 36
+	btn.custom_minimum_size = Vector2(78, 30)
+	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+	btn.add_theme_font_override("font", pixel_font)
+	btn.add_theme_font_size_override("font_size", 12)
+	btn.add_theme_color_override("font_color", Color(0.86, 0.92, 1.0))
+	btn.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0))
 
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.18, 0.18, 0.28, 0.9)
-	style.border_color = Color(0.45, 0.55, 0.85, 0.8)
+	style.bg_color = Color(0.11, 0.16, 0.27, 0.96)
+	style.border_color = Color(0.36, 0.54, 0.88, 0.85)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(6)
-	style.set_content_margin_all(4)
+	style.set_content_margin_all(6)
 	btn.add_theme_stylebox_override("normal", style)
 
 	var hover_style = style.duplicate()
-	hover_style.bg_color = Color(0.25, 0.25, 0.4, 0.95)
+	hover_style.bg_color = Color(0.18, 0.26, 0.42, 1.0)
+	hover_style.border_color = Color(0.58, 0.76, 1.0, 1.0)
 	btn.add_theme_stylebox_override("hover", hover_style)
 
-	btn.add_theme_color_override("font_color", Color(0.8, 0.85, 1.0))
-	btn.add_theme_font_size_override("font_size", 12)
-
 	btn.pressed.connect(_toggle_log_overlay)
-	parent_canvas.add_child(btn)
+
+	var title_bar := _challenge_ui.get_node_or_null("IDEScreen/TitleBar") if is_instance_valid(_challenge_ui) else null
+	if title_bar:
+		title_bar.add_child(btn)
+		var item_btn := title_bar.get_node_or_null("ItemButton")
+		if item_btn:
+			title_bar.move_child(btn, item_btn.get_index())
+	else:
+		btn.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		btn.offset_left = -92
+		btn.offset_right = -14
+		btn.offset_top = 6
+		btn.offset_bottom = 36
+		parent_canvas.add_child(btn)
 
 func _toggle_log_overlay():
 	if _log_overlay and is_instance_valid(_log_overlay):
@@ -949,49 +1084,73 @@ func _toggle_log_overlay():
 	var panel = PanelContainer.new()
 	panel.name = "LogPanel"
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.offset_left = -300
-	panel.offset_right = 300
-	panel.offset_top = -250
-	panel.offset_bottom = 250
+	panel.offset_left = -320
+	panel.offset_right = 320
+	panel.offset_top = -245
+	panel.offset_bottom = 245
 
 	var panel_style = StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.08, 0.08, 0.14, 0.95)
-	panel_style.border_color = Color(0.45, 0.55, 0.85, 0.9)
+	panel_style.bg_color = Color(0.055, 0.08, 0.145, 0.97)
+	panel_style.border_color = Color(0.34, 0.52, 0.88, 0.92)
 	panel_style.set_border_width_all(2)
-	panel_style.set_corner_radius_all(10)
-	panel_style.set_content_margin_all(16)
+	panel_style.set_corner_radius_all(12)
+	panel_style.shadow_color = Color(0, 0, 0, 0.5)
+	panel_style.shadow_size = 16
+	panel_style.shadow_offset = Vector2(0, 8)
+	panel_style.set_content_margin_all(18)
 	panel.add_theme_stylebox_override("panel", panel_style)
 	_log_overlay.add_child(panel)
 
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+
 	var vbox = VBoxContainer.new()
 	vbox.name = "VBox"
-	vbox.add_theme_constant_override("separation", 8)
+	vbox.add_theme_constant_override("separation", 10)
 	panel.add_child(vbox)
 
 	var title_bar = HBoxContainer.new()
+	title_bar.add_theme_constant_override("separation", 10)
 	vbox.add_child(title_bar)
 
+	var title_col = VBoxContainer.new()
+	title_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_col.add_theme_constant_override("separation", 2)
+	title_bar.add_child(title_col)
+
 	var title = Label.new()
-	title.text = "📜 Dialogue Log"
-	title.add_theme_font_size_override("font_size", 18)
-	title.add_theme_color_override("font_color", Color(0.65, 0.82, 1.0))
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_bar.add_child(title)
+	title.text = "📜  Dialogue Log"
+	title.add_theme_font_override("font", pixel_font)
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", Color(0.86, 0.93, 1.0))
+	title_col.add_child(title)
+
+	var subtitle = Label.new()
+	subtitle.text = "Recent lecture & guidance transcript"
+	subtitle.add_theme_font_override("font", pixel_font)
+	subtitle.add_theme_font_size_override("font_size", 11)
+	subtitle.add_theme_color_override("font_color", Color(0.58, 0.68, 0.84))
+	title_col.add_child(subtitle)
 
 	var close_btn = Button.new()
 	close_btn.text = "✕"
-	close_btn.custom_minimum_size = Vector2(32, 28)
+	close_btn.custom_minimum_size = Vector2(34, 32)
+	close_btn.add_theme_font_override("font", pixel_font)
+	close_btn.add_theme_font_size_override("font_size", 14)
 	var close_style = StyleBoxFlat.new()
-	close_style.bg_color = Color(0.3, 0.1, 0.1, 0.8)
-	close_style.set_corner_radius_all(4)
-	close_style.set_content_margin_all(2)
+	close_style.bg_color = Color(0.18, 0.11, 0.14, 0.95)
+	close_style.border_color = Color(0.72, 0.3, 0.35, 0.85)
+	close_style.set_border_width_all(1)
+	close_style.set_corner_radius_all(6)
+	var close_hover = close_style.duplicate()
+	close_hover.bg_color = Color(0.32, 0.15, 0.18, 1.0)
 	close_btn.add_theme_stylebox_override("normal", close_style)
-	close_btn.add_theme_color_override("font_color", Color(1, 0.6, 0.6))
+	close_btn.add_theme_stylebox_override("hover", close_hover)
+	close_btn.add_theme_color_override("font_color", Color(1.0, 0.78, 0.8))
 	close_btn.pressed.connect(func(): _log_overlay.visible = false)
 	title_bar.add_child(close_btn)
 
 	var sep = HSeparator.new()
-	sep.add_theme_color_override("separator", Color(0.3, 0.35, 0.55))
+	sep.add_theme_color_override("separator", Color(0.24, 0.34, 0.56, 0.85))
 	vbox.add_child(sep)
 
 	var scroll = ScrollContainer.new()
@@ -1003,8 +1162,23 @@ func _toggle_log_overlay():
 	var log_vbox = VBoxContainer.new()
 	log_vbox.name = "LogContent"
 	log_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	log_vbox.add_theme_constant_override("separation", 4)
+	log_vbox.add_theme_constant_override("separation", 6)
 	scroll.add_child(log_vbox)
+
+	var footer_btn = Button.new()
+	footer_btn.text = "Close Log"
+	footer_btn.custom_minimum_size = Vector2(0, 34)
+	footer_btn.add_theme_font_override("font", pixel_font)
+	footer_btn.add_theme_font_size_override("font_size", 13)
+	var f_style = StyleBoxFlat.new()
+	f_style.bg_color = Color(0.12, 0.18, 0.32, 0.96)
+	f_style.border_color = Color(0.36, 0.54, 0.88, 0.88)
+	f_style.set_border_width_all(1)
+	f_style.set_corner_radius_all(8)
+	footer_btn.add_theme_stylebox_override("normal", f_style)
+	footer_btn.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
+	footer_btn.pressed.connect(func(): _log_overlay.visible = false)
+	vbox.add_child(footer_btn)
 
 	_refresh_log_content()
 

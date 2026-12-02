@@ -5,6 +5,8 @@ var ChallengePickerUI = preload("res://Scenes/Games/challenge_picker_ui.tscn")
 var EnrollPopupScene = preload("res://Scenes/UI/enroll_popup.tscn")
 var _loading_overlay = null
 var _settings_overlay: Control = null
+var _dev_overlay: Control = null
+var _dev_button: Button = null
 
 @onready var continue_button: Button = $MenuScroll/MenuCenter/VBoxContainer/PrimaryButtons/ContinueButton
 @onready var story_button: Button = $MenuScroll/MenuCenter/VBoxContainer/PrimaryButtons/StoryButton
@@ -53,6 +55,8 @@ func _ready():
 	learning_button.disabled = false
 	# Enable challenge mode
 	challenge_button.disabled = false
+
+	_create_dev_mode_button()
 	_build_settings_popup()
 
 	# ── Set up Continue button ────────────────────────────────────────
@@ -363,3 +367,247 @@ func _on_sfx_volume_changed(value: float, value_label: Label) -> void:
 
 func _get_audio_manager() -> Node:
 	return get_node_or_null("/root/AudioManager")
+
+
+# ── Secret Developer Mode (Ctrl + Shift + D + J + Q) ──────────────────────────
+
+func _input(event: InputEvent) -> void:
+	if not visible or get_tree().current_scene != self:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.ctrl_pressed and event.shift_pressed and not event.alt_pressed and event.keycode in [KEY_D, KEY_J, KEY_Q]:
+			if Input.is_key_pressed(KEY_D) and Input.is_key_pressed(KEY_J) and Input.is_key_pressed(KEY_Q):
+				var cd := get_node_or_null("/root/CharacterData")
+				if cd:
+					cd.dev_mode_unlocked = not cd.dev_mode_unlocked
+					if _dev_button:
+						_dev_button.visible = cd.dev_mode_unlocked
+				elif _dev_button:
+					_dev_button.visible = not _dev_button.visible
+				get_viewport().set_input_as_handled()
+
+
+func _create_dev_mode_button() -> void:
+	var footer := get_node_or_null("MenuScroll/MenuCenter/VBoxContainer/FooterButtons")
+	if not footer:
+		return
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+	_dev_button = Button.new()
+	_dev_button.name = "DevModeButton"
+	_dev_button.text = "🛠 Developer Mode"
+	_dev_button.custom_minimum_size = Vector2(165, 36)
+	_dev_button.add_theme_font_override("font", pixel_font)
+	_dev_button.add_theme_font_size_override("font_size", 13)
+	_dev_button.add_theme_color_override("font_color", Color(0.98, 0.85, 0.45))
+
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.18, 0.14, 0.06, 0.95)
+	style.border_color = Color(0.88, 0.68, 0.25, 0.9)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
+	style.set_content_margin_all(8)
+	var hover := style.duplicate()
+	hover.bg_color = Color(0.28, 0.21, 0.08, 1.0)
+	_dev_button.add_theme_stylebox_override("normal", style)
+	_dev_button.add_theme_stylebox_override("hover", hover)
+
+	var cd := get_node_or_null("/root/CharacterData")
+	_dev_button.visible = bool(cd and cd.dev_mode_unlocked)
+	_dev_button.pressed.connect(_open_dev_mode_overlay)
+	footer.add_child(_dev_button)
+
+
+func _open_dev_mode_overlay() -> void:
+	if _dev_overlay and is_instance_valid(_dev_overlay):
+		_dev_overlay.visible = true
+		return
+	var cd := get_node_or_null("/root/CharacterData")
+	if not cd:
+		return
+
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+	_dev_overlay = Control.new()
+	_dev_overlay.name = "DevModeOverlay"
+	_dev_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_dev_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_dev_overlay)
+
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0, 0, 0, 0.65)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_dev_overlay.add_child(backdrop)
+
+	var panel := PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.offset_left = -280
+	panel.offset_right = 280
+	panel.offset_top = -245
+	panel.offset_bottom = 245
+	var p_style := StyleBoxFlat.new()
+	p_style.bg_color = Color(0.055, 0.08, 0.145, 0.98)
+	p_style.border_color = Color(0.88, 0.68, 0.25, 0.92)
+	p_style.set_border_width_all(2)
+	p_style.set_corner_radius_all(12)
+	p_style.set_content_margin_all(18)
+	panel.add_theme_stylebox_override("panel", p_style)
+	_dev_overlay.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	panel.add_child(vbox)
+
+	var header := HBoxContainer.new()
+	vbox.add_child(header)
+	var title := Label.new()
+	title.text = "🛠  Developer Mode — Debug Skips"
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.add_theme_font_override("font", pixel_font)
+	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_color_override("font_color", Color(0.98, 0.85, 0.45))
+	header.add_child(title)
+
+	var style_action := func(btn: Button, bg: Color, border: Color, txt_col: Color):
+		btn.add_theme_font_override("font", pixel_font)
+		btn.add_theme_font_size_override("font_size", 12)
+		btn.add_theme_color_override("font_color", txt_col)
+		var st := StyleBoxFlat.new()
+		st.bg_color = bg
+		st.border_color = border
+		st.set_border_width_all(1)
+		st.set_corner_radius_all(6)
+		st.set_content_margin_all(6)
+		var hv := st.duplicate()
+		hv.bg_color = bg.lightened(0.14)
+		btn.add_theme_stylebox_override("normal", st)
+		btn.add_theme_stylebox_override("hover", hv)
+
+	var close_btn := Button.new()
+	close_btn.text = "✕"
+	close_btn.custom_minimum_size = Vector2(34, 32)
+	style_action.call(close_btn, Color(0.22, 0.11, 0.14, 0.95), Color(0.72, 0.3, 0.35, 0.85), Color(1.0, 0.74, 0.76))
+	close_btn.pressed.connect(func():
+		_dev_overlay.queue_free()
+		_dev_overlay = null
+	)
+	header.add_child(close_btn)
+
+	var sub := Label.new()
+	sub.text = "Toggle any skip ON / OFF (Hotkey: Ctrl + Shift + D + J + Q)"
+	sub.add_theme_font_override("font", pixel_font)
+	sub.add_theme_font_size_override("font_size", 12)
+	sub.add_theme_color_override("font_color", Color(0.65, 0.74, 0.88))
+	vbox.add_child(sub)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_child(scroll)
+
+	var list_box := VBoxContainer.new()
+	list_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list_box.add_theme_constant_override("separation", 6)
+	scroll.add_child(list_box)
+
+	var items := [
+		{ "key": "shs_quiz", "label": "Ch 1 • SHS Professor Quiz" },
+		{ "key": "spaghetti_ide", "label": "Ch 1 • Spaghetti Guy IDE" },
+		{ "key": "prof_markup", "label": "Ch 2 • Prof. Markup IDE" },
+		{ "key": "prof_syntax", "label": "Ch 2 • Prof. Syntax IDE" },
+		{ "key": "prof_view", "label": "Ch 2 • Prof. View IDE" },
+		{ "key": "prof_query", "label": "Ch 2 • Prof. Query IDE" },
+		{ "key": "prof_auth", "label": "Ch 2 • Prof. Auth IDE" },
+		{ "key": "prof_token", "label": "Ch 2 • Prof. Token IDE" },
+		{ "key": "prof_rest", "label": "Ch 2 • Prof. REST IDE" },
+		{ "key": "student_quiz", "label": "Ch 2 • 5-Student Sequences" },
+		{ "key": "thesis_panel", "label": "Ch 2 • Thesis Defense Panelists" },
+		{ "key": "college_all", "label": "Ch 2 • Skip All College Map Flags" },
+		{ "key": "dev_allow_items", "label": "Items • Allow in Prof / Panelist / Office" },
+	]
+
+	var toggle_buttons: Array = []
+	var style_toggle := func(btn: Button, is_on: bool):
+		btn.text = "ON" if is_on else "OFF"
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color(0.12, 0.34, 0.2, 0.98) if is_on else Color(0.22, 0.12, 0.14, 0.96)
+		st.border_color = Color(0.35, 0.88, 0.52, 1.0) if is_on else Color(0.75, 0.34, 0.38, 0.9)
+		st.set_border_width_all(1)
+		st.set_corner_radius_all(6)
+		st.set_content_margin_all(4)
+		btn.add_theme_stylebox_override("normal", st)
+		btn.add_theme_stylebox_override("hover", st)
+		btn.add_theme_color_override("font_color", Color(0.75, 0.98, 0.82) if is_on else Color(0.98, 0.72, 0.74))
+
+	for item in items:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var lbl := Label.new()
+		lbl.text = item["label"]
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		lbl.add_theme_font_override("font", pixel_font)
+		lbl.add_theme_font_size_override("font_size", 13)
+		lbl.add_theme_color_override("font_color", Color(0.9, 0.94, 1.0))
+		row.add_child(lbl)
+
+		var k: String = item["key"]
+		var t_btn := Button.new()
+		t_btn.custom_minimum_size = Vector2(68, 28)
+		t_btn.add_theme_font_override("font", pixel_font)
+		t_btn.add_theme_font_size_override("font_size", 12)
+		style_toggle.call(t_btn, cd.is_dev_skip(k))
+		t_btn.pressed.connect(func():
+			var next_val: bool = not cd.is_dev_skip(k)
+			cd.dev_skips[k] = next_val
+			style_toggle.call(t_btn, next_val)
+		)
+		row.add_child(t_btn)
+		list_box.add_child(row)
+		toggle_buttons.append({"key": k, "btn": t_btn})
+
+	var footer := HBoxContainer.new()
+	footer.alignment = BoxContainer.ALIGNMENT_END
+	footer.add_theme_constant_override("separation", 10)
+	vbox.add_child(footer)
+
+	var credits_btn := Button.new()
+	credits_btn.text = "+100 Credits"
+	credits_btn.custom_minimum_size = Vector2(118, 32)
+	style_action.call(credits_btn, Color(0.14, 0.22, 0.12, 0.96), Color(0.38, 0.75, 0.45, 0.88), Color(0.78, 0.96, 0.82))
+	credits_btn.pressed.connect(func():
+		cd.credits += 100
+		credits_btn.text = "+100 (Total: %d)" % cd.credits
+	)
+	footer.add_child(credits_btn)
+
+	var tut_btn := Button.new()
+	tut_btn.text = "Reset Tutorials"
+	tut_btn.custom_minimum_size = Vector2(126, 32)
+	style_action.call(tut_btn, Color(0.11, 0.16, 0.28, 0.96), Color(0.36, 0.56, 0.9, 0.88), Color(0.86, 0.93, 1.0))
+	tut_btn.pressed.connect(func():
+		cd.has_seen_tutorial = false
+		cd.has_seen_ide_tutorial = false
+		cd.has_seen_college_sis_tutorial = false
+		cd.has_seen_shop_tutorial = false
+		tut_btn.text = "Tutorials Reset ✓"
+	)
+	footer.add_child(tut_btn)
+
+	var all_off := Button.new()
+	all_off.text = "All OFF"
+	all_off.custom_minimum_size = Vector2(82, 32)
+	style_action.call(all_off, Color(0.22, 0.12, 0.14, 0.96), Color(0.75, 0.34, 0.38, 0.9), Color(0.98, 0.74, 0.76))
+	all_off.pressed.connect(func():
+		for tb in toggle_buttons:
+			cd.dev_skips[tb["key"]] = false
+			style_toggle.call(tb["btn"], false)
+	)
+	footer.add_child(all_off)
+
+	var all_on := Button.new()
+	all_on.text = "All ON"
+	all_on.custom_minimum_size = Vector2(82, 32)
+	style_action.call(all_on, Color(0.12, 0.28, 0.18, 0.96), Color(0.35, 0.82, 0.52, 0.9), Color(0.78, 0.98, 0.84))
+	all_on.pressed.connect(func():
+		for tb in toggle_buttons:
+			cd.dev_skips[tb["key"]] = true
+			style_toggle.call(tb["btn"], true)
+	)
+	footer.add_child(all_on)

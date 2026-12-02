@@ -168,7 +168,7 @@ func _start_lesson_sequence():
 	
 	# ─── DEBUG SKIP IDE ────────────────────────────────────────────
 	# @TODO: CHANGE THIS TO false WHEN DONE TESTING
-	var DEBUG_SKIP_IDE = false
+	var DEBUG_SKIP_IDE: bool = character_data.is_dev_skip("prof_view", false) if character_data else false
 	# ─── END OF DEBUG SKIP IDE ────────────────────────────────────
 	
 	_challenge_canvas = null
@@ -366,6 +366,16 @@ func _play_module_1_project_setup(skip_ide: bool):
 		"code": "python -m venv venv
 source venv/bin/activate  # macOS/Linux
 venv\\Scripts\\activate  # Windows",
+		"snippet_preview": {
+			"lang": "terminal",
+			"preview_title": "Directory Created",
+			"theme": "dark",
+			"bbcode": "[color=#7ee787]Created ./venv/\n├── Scripts/python.exe\n├── Scripts/activate\n└── Lib/site-packages/[/color]"
+		},
+		"faq": [
+			{"q": "Why not install Django globally?", "a": "Different projects need different package versions. A venv keeps each project isolated."},
+			{"q": "What does -m venv mean?", "a": "It tells Python to run its built-in venv module as a script."}
+		],
 		"header": "MODULE 1 — PROJECT SETUP",
 		"header_icon": "🐍",
 		"slide_num": "1 / 17"
@@ -378,6 +388,13 @@ venv\\Scripts\\activate  # Windows",
 		])
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
+
+	await _run_slide_quick_check(
+		"Why do we create a virtual environment (venv) per Django project?",
+		["To speed up CPU clock rate", "To isolate project packages and versions", "To replace HTML files"],
+		1,
+		"Virtual environments keep each project's dependencies cleanly separated."
+	)
 
 	await _transition_from_teaching_to_ide(skip_ide)
 
@@ -408,6 +425,8 @@ venv\\Scripts\\activate  # Windows",
 		ch_data["project_tree_on_success"] = {"venv": {}}
 		
 		ui.load_challenge(ch_data)
+		if ui.has_method("is_intro_active") and ui.is_intro_active():
+			await ui.intro_dismissed
 		_show_challenge_canvas()
 		ui.lock_typing(true)
 		
@@ -556,6 +575,8 @@ venv\\Scripts\\activate  # Windows",
 		)
 		ch_data["project_tree"] = {"venv": {}}
 		ui.load_challenge(ch_data)
+		if ui.has_method("is_intro_active") and ui.is_intro_active():
+			await ui.intro_dismissed
 		_show_challenge_canvas()
 		ui.lock_typing(true)
 		if dialogue_box:
@@ -628,6 +649,8 @@ venv\\Scripts\\activate  # Windows",
 		ch_data["project_tree"] = {"venv": {}}
 		ch_data["project_tree_on_success"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "manage.py": "file"}
 		ui.load_challenge(ch_data)
+		if ui.has_method("is_intro_active") and ui.is_intro_active():
+			await ui.intro_dismissed
 		_show_challenge_canvas()
 		ui.lock_typing(true)
 		if dialogue_box:
@@ -665,6 +688,8 @@ venv\\Scripts\\activate  # Windows",
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "manage.py": "file"}
 		ch_data["active_dir"] = "websites"
 		ui.load_challenge(ch_data)
+		if ui.has_method("is_intro_active") and ui.is_intro_active():
+			await ui.intro_dismissed
 		_show_challenge_canvas()
 		ui.lock_typing(true)
 		if dialogue_box:
@@ -739,6 +764,8 @@ Running migrations:
 		)
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "manage.py": "file"}
 		ui.load_challenge(ch_data)
+		if ui.has_method("is_intro_active") and ui.is_intro_active():
+			await ui.intro_dismissed
 		_show_challenge_canvas()
 		ui.lock_typing(true)
 		if dialogue_box:
@@ -779,6 +806,8 @@ Running migrations:
 		)
 		ch_data2["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "manage.py": "file"}
 		ui.load_challenge(ch_data2)
+		if ui.has_method("is_intro_active") and ui.is_intro_active():
+			await ui.intro_dismissed
 		_show_challenge_canvas()
 		ui.lock_typing(true)
 		if dialogue_box:
@@ -804,6 +833,16 @@ Running migrations:
 			"Next step: register it."
 		],
 		"code": "python manage.py startapp blog",
+		"snippet_preview": {
+			"lang": "terminal",
+			"preview_title": "App Scaffold",
+			"theme": "dark",
+			"bbcode": "[color=#7ee787]myapp/ created!\n  models.py  views.py  admin.py  apps.py[/color]"
+		},
+		"faq": [
+			{"q": "Project vs App — what is the difference?", "a": "A Project is the whole website config; an App is one reusable feature module like blog or users."},
+			{"q": "Where do I register a new app?", "a": "Add its name to INSTALLED_APPS inside settings.py."}
+		],
 		"header": "MODULE 1 — PROJECT SETUP",
 		"header_icon": "🐍",
 		"slide_num": "6 / 17"
@@ -815,6 +854,14 @@ Running migrations:
 		])
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
+
+	await _run_slide_fill_blank(
+		"python manage.py [ ____ ] blog",
+		"python manage.py startapp blog",
+		["startapp", "startproject", "migrate"],
+		0,
+		"Goal: Create a new Django app named blog"
+	)
 
 	await _transition_from_teaching_to_ide(skip_ide)
 
@@ -841,6 +888,8 @@ Running migrations:
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "manage.py": "file"}
 		ch_data["project_tree_on_success"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "templates": {"home.html": "file", "base.html": "file", "book_list.html": "file", "book_form.html": "file"}, "static": {"css": {"style.css": "file"}}}, "manage.py": "file"}
 		ui.load_challenge(ch_data)
+		if ui.has_method("is_intro_active") and ui.is_intro_active():
+			await ui.intro_dismissed
 		_show_challenge_canvas()
 		ui.lock_typing(true)
 		if dialogue_box:
@@ -910,6 +959,8 @@ Running migrations:
 		)
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "templates": {"home.html": "file", "base.html": "file", "book_list.html": "file", "book_form.html": "file"}, "static": {"css": {"style.css": "file"}}}, "manage.py": "file"}
 		ui.load_challenge(ch_data)
+		if ui.has_method("is_intro_active") and ui.is_intro_active():
+			await ui.intro_dismissed
 		_show_challenge_canvas()
 		ui.lock_typing(true)
 		if dialogue_box:
@@ -997,6 +1048,16 @@ func _play_module_2_views_routing(skip_ide: bool):
 			"Views connect [b]URLs[/b] to what the user sees"
 		],
 		"code": "# views.py\nfrom django.http import HttpResponse\n\ndef home(request):\n    return HttpResponse('Welcome!')",
+		"snippet_preview": {
+			"lang": "views.py",
+			"preview_title": "Browser Response",
+			"theme": "light",
+			"bbcode": "[color=#1f2937][font_size=16]Hello Django![/font_size][/color]"
+		},
+		"faq": [
+			{"q": "Why does every view accept request?", "a": "Django passes an HttpRequest object containing URL path, method (GET/POST), and user info."},
+			{"q": "What must every Django view return?", "a": "An HttpResponse object (or render(), which builds an HttpResponse for you)."}
+		],
 		"header": "MODULE 2 — VIEWS & ROUTING",
 		"header_icon": "🌐",
 		"slide_num": "10 / 17",
@@ -1014,6 +1075,13 @@ func _play_module_2_views_routing(skip_ide: bool):
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
 	
+	await _run_slide_quick_check(
+		"What is the required first parameter of a Django function-based view?",
+		["response", "request", "settings"],
+		1,
+		"Every Django view receives the incoming HttpRequest as its first parameter."
+	)
+
 	await _transition_from_teaching_to_ide(skip_ide)
 	
 	# ─── Coding Challenge ─────────────────────────────────────────
@@ -1063,6 +1131,8 @@ func _play_module_2_views_routing(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "templates": {"home.html": "file", "base.html": "file", "book_list.html": "file", "book_form.html": "file"}, "static": {"css": {"style.css": "file"}}}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	if ui.has_method("is_intro_active") and ui.is_intro_active():
+		await ui.intro_dismissed
 	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
@@ -1168,6 +1238,16 @@ func _play_module_3_templates(skip_ide: bool):
 			"This replaces [b]HttpResponse[/b] for real pages"
 		],
 		"code": "# views.py\nfrom django.shortcuts import render\n\ndef home(request):\n    context = {'name': 'Alice'}\n    return render(request, 'home.html', context)",
+		"snippet_preview": {
+			"lang": "views.py",
+			"preview_title": "Rendered Template",
+			"theme": "light",
+			"bbcode": "[color=#1f2937]Welcome, [b]Alex[/b]![/color]"
+		},
+		"faq": [
+			{"q": "What is the context dictionary for?", "a": "It passes Python variables from your view into the HTML template as {{ variable }}."},
+			{"q": "Where does Django look for home.html?", "a": "Inside each registered app's templates/ folder."}
+		],
 		"header": "MODULE 3 — TEMPLATES",
 		"header_icon": "📄",
 		"slide_num": "12 / 17",
@@ -1184,6 +1264,14 @@ func _play_module_3_templates(skip_ide: bool):
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
 	
+	await _run_slide_fill_blank(
+		"return [ ____ ](request, 'home.html', context)",
+		"return render(request, 'home.html', context)",
+		["render", "redirect", "print"],
+		0,
+		"Goal: Render the home.html template with context data"
+	)
+
 	await _transition_from_teaching_to_ide(skip_ide)
 	
 	# ─── Coding Challenge ─────────────────────────────────────────
@@ -1233,6 +1321,8 @@ func _play_module_3_templates(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "templates": {"home.html": "file", "base.html": "file", "book_list.html": "file", "book_form.html": "file"}, "static": {"css": {"style.css": "file"}}}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	if ui.has_method("is_intro_active") and ui.is_intro_active():
+		await ui.intro_dismissed
 	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
@@ -1358,6 +1448,8 @@ func _play_module_4_static_files(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "templates": {"home.html": "file", "base.html": "file", "book_list.html": "file", "book_form.html": "file"}, "static": {"css": {"style.css": "file"}}}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	if ui.has_method("is_intro_active") and ui.is_intro_active():
+		await ui.intro_dismissed
 	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
@@ -1504,6 +1596,32 @@ func _create_placeholder_panel() -> CenterContainer:
 			return inst
 	return CenterContainer.new()
 
+func _run_slide_fill_blank(masked_code: String, full_code: String, chips: Array, correct_index: int, goal_prompt: String = "") -> void:
+	if not _teaching_canvas:
+		return
+	if dialogue_box:
+		_show_dialogue_with_log(dialogue_box, [
+			{ "name": "Professor View", "text": "Quick check on this snippet — pick the missing keyword chip to complete it!" }
+		])
+		await dialogue_box.dialogue_finished
+	var placeholder = _teaching_canvas.get_node_or_null("PlaceholderPanel")
+	if placeholder and placeholder.has_method("run_fill_blank"):
+		await placeholder.run_fill_blank(masked_code, full_code, chips, correct_index, goal_prompt)
+
+
+func _run_slide_quick_check(question: String, options: Array, correct_index: int, explanation: String = "") -> void:
+	if not _teaching_canvas:
+		return
+	if dialogue_box:
+		_show_dialogue_with_log(dialogue_box, [
+			{ "name": "Professor View", "text": "Before we jump into coding, let's do a quick check on what we just covered!" }
+		])
+		await dialogue_box.dialogue_finished
+	var placeholder = _teaching_canvas.get_node_or_null("PlaceholderPanel")
+	if placeholder and placeholder.has_method("run_quick_check"):
+		await placeholder.run_quick_check(question, options, correct_index, explanation)
+
+
 func _show_teaching_slide(slide_data: Dictionary) -> void:
 	_ensure_teaching_canvas()
 	var img_rect = _teaching_canvas.get_node_or_null("TextureRect")
@@ -1554,6 +1672,14 @@ func _show_teaching_slide(slide_data: Dictionary) -> void:
 			code_panel.visible = true
 		else:
 			code_panel.visible = false
+	if placeholder.has_method("configure_snippet_preview"):
+		placeholder.configure_snippet_preview(slide_data.get("snippet_preview", {}))
+	if placeholder.has_method("configure_ask_prof"):
+		placeholder.configure_ask_prof(slide_data.get("faq", []))
+	if placeholder.has_method("configure_log_button"):
+		placeholder.configure_log_button(true)
+	if placeholder.has_signal("log_requested") and not placeholder.log_requested.is_connected(_toggle_log_overlay):
+		placeholder.log_requested.connect(_toggle_log_overlay)
 
 	var slide_num_lbl = placeholder.find_child("SlideNum", true, false)
 	if slide_num_lbl is Label:
@@ -1585,35 +1711,48 @@ func _show_teaching_slide(slide_data: Dictionary) -> void:
 # ── Dialogue Log Overlay UI ──────────────────────────────────────────
 
 func _create_log_button(parent_canvas: CanvasLayer):
-	if parent_canvas.get_node_or_null("LogButton"):
+	if parent_canvas.find_child("LogButton", true, false):
 		return
 	var btn = Button.new()
 	btn.name = "LogButton"
 	btn.text = "📜 Log"
-	btn.custom_minimum_size = Vector2(70, 30)
-	btn.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	btn.offset_left = 10
-	btn.offset_right = 80
-	btn.offset_top = 6
-	btn.offset_bottom = 36
+	btn.custom_minimum_size = Vector2(78, 30)
+	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+	btn.add_theme_font_override("font", pixel_font)
+	btn.add_theme_font_size_override("font_size", 12)
+	btn.add_theme_color_override("font_color", Color(0.86, 0.92, 1.0))
+	btn.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0))
 
 	var style = StyleBoxFlat.new()
-	style.bg_color = Color(0.18, 0.18, 0.28, 0.9)
-	style.border_color = Color(0.45, 0.55, 0.85, 0.8)
+	style.bg_color = Color(0.11, 0.16, 0.27, 0.96)
+	style.border_color = Color(0.36, 0.54, 0.88, 0.85)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(6)
-	style.set_content_margin_all(4)
+	style.set_content_margin_all(6)
 	btn.add_theme_stylebox_override("normal", style)
 
 	var hover_style = style.duplicate()
-	hover_style.bg_color = Color(0.25, 0.25, 0.4, 0.95)
+	hover_style.bg_color = Color(0.18, 0.26, 0.42, 1.0)
+	hover_style.border_color = Color(0.58, 0.76, 1.0, 1.0)
 	btn.add_theme_stylebox_override("hover", hover_style)
 
-	btn.add_theme_color_override("font_color", Color(0.8, 0.85, 1.0))
-	btn.add_theme_font_size_override("font_size", 12)
-
 	btn.pressed.connect(_toggle_log_overlay)
-	parent_canvas.add_child(btn)
+
+	var title_bar := _challenge_ui.get_node_or_null("IDEScreen/TitleBar") if is_instance_valid(_challenge_ui) else null
+	if title_bar:
+		title_bar.add_child(btn)
+		var item_btn := title_bar.get_node_or_null("ItemButton")
+		if item_btn:
+			title_bar.move_child(btn, item_btn.get_index())
+	else:
+		btn.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+		btn.offset_left = -92
+		btn.offset_right = -14
+		btn.offset_top = 6
+		btn.offset_bottom = 36
+		parent_canvas.add_child(btn)
 
 func _toggle_log_overlay():
 	if _log_overlay and is_instance_valid(_log_overlay):
@@ -1637,49 +1776,73 @@ func _toggle_log_overlay():
 	var panel = PanelContainer.new()
 	panel.name = "LogPanel"
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.offset_left = -300
-	panel.offset_right = 300
-	panel.offset_top = -250
-	panel.offset_bottom = 250
+	panel.offset_left = -320
+	panel.offset_right = 320
+	panel.offset_top = -245
+	panel.offset_bottom = 245
 
 	var panel_style = StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.08, 0.08, 0.14, 0.95)
-	panel_style.border_color = Color(0.45, 0.55, 0.85, 0.9)
+	panel_style.bg_color = Color(0.055, 0.08, 0.145, 0.97)
+	panel_style.border_color = Color(0.34, 0.52, 0.88, 0.92)
 	panel_style.set_border_width_all(2)
-	panel_style.set_corner_radius_all(10)
-	panel_style.set_content_margin_all(16)
+	panel_style.set_corner_radius_all(12)
+	panel_style.shadow_color = Color(0, 0, 0, 0.5)
+	panel_style.shadow_size = 16
+	panel_style.shadow_offset = Vector2(0, 8)
+	panel_style.set_content_margin_all(18)
 	panel.add_theme_stylebox_override("panel", panel_style)
 	_log_overlay.add_child(panel)
 
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+
 	var vbox = VBoxContainer.new()
 	vbox.name = "VBox"
-	vbox.add_theme_constant_override("separation", 8)
+	vbox.add_theme_constant_override("separation", 10)
 	panel.add_child(vbox)
 
 	var title_bar = HBoxContainer.new()
+	title_bar.add_theme_constant_override("separation", 10)
 	vbox.add_child(title_bar)
 
+	var title_col = VBoxContainer.new()
+	title_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_col.add_theme_constant_override("separation", 2)
+	title_bar.add_child(title_col)
+
 	var title = Label.new()
-	title.text = "📜 Dialogue Log"
-	title.add_theme_font_size_override("font_size", 18)
-	title.add_theme_color_override("font_color", Color(0.65, 0.82, 1.0))
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_bar.add_child(title)
+	title.text = "📜  Dialogue Log"
+	title.add_theme_font_override("font", pixel_font)
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", Color(0.86, 0.93, 1.0))
+	title_col.add_child(title)
+
+	var subtitle = Label.new()
+	subtitle.text = "Recent lecture & guidance transcript"
+	subtitle.add_theme_font_override("font", pixel_font)
+	subtitle.add_theme_font_size_override("font_size", 11)
+	subtitle.add_theme_color_override("font_color", Color(0.58, 0.68, 0.84))
+	title_col.add_child(subtitle)
 
 	var close_btn = Button.new()
 	close_btn.text = "✕"
-	close_btn.custom_minimum_size = Vector2(32, 28)
+	close_btn.custom_minimum_size = Vector2(34, 32)
+	close_btn.add_theme_font_override("font", pixel_font)
+	close_btn.add_theme_font_size_override("font_size", 14)
 	var close_style = StyleBoxFlat.new()
-	close_style.bg_color = Color(0.3, 0.1, 0.1, 0.8)
-	close_style.set_corner_radius_all(4)
-	close_style.set_content_margin_all(2)
+	close_style.bg_color = Color(0.18, 0.11, 0.14, 0.95)
+	close_style.border_color = Color(0.72, 0.3, 0.35, 0.85)
+	close_style.set_border_width_all(1)
+	close_style.set_corner_radius_all(6)
+	var close_hover = close_style.duplicate()
+	close_hover.bg_color = Color(0.32, 0.15, 0.18, 1.0)
 	close_btn.add_theme_stylebox_override("normal", close_style)
-	close_btn.add_theme_color_override("font_color", Color(1, 0.6, 0.6))
+	close_btn.add_theme_stylebox_override("hover", close_hover)
+	close_btn.add_theme_color_override("font_color", Color(1.0, 0.78, 0.8))
 	close_btn.pressed.connect(func(): _log_overlay.visible = false)
 	title_bar.add_child(close_btn)
 
 	var sep = HSeparator.new()
-	sep.add_theme_color_override("separator", Color(0.3, 0.35, 0.55))
+	sep.add_theme_color_override("separator", Color(0.24, 0.34, 0.56, 0.85))
 	vbox.add_child(sep)
 
 	var scroll = ScrollContainer.new()
@@ -1691,8 +1854,23 @@ func _toggle_log_overlay():
 	var log_vbox = VBoxContainer.new()
 	log_vbox.name = "LogContent"
 	log_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	log_vbox.add_theme_constant_override("separation", 4)
+	log_vbox.add_theme_constant_override("separation", 6)
 	scroll.add_child(log_vbox)
+
+	var footer_btn = Button.new()
+	footer_btn.text = "Close Log"
+	footer_btn.custom_minimum_size = Vector2(0, 34)
+	footer_btn.add_theme_font_override("font", pixel_font)
+	footer_btn.add_theme_font_size_override("font_size", 13)
+	var f_style = StyleBoxFlat.new()
+	f_style.bg_color = Color(0.12, 0.18, 0.32, 0.96)
+	f_style.border_color = Color(0.36, 0.54, 0.88, 0.88)
+	f_style.set_border_width_all(1)
+	f_style.set_corner_radius_all(8)
+	footer_btn.add_theme_stylebox_override("normal", f_style)
+	footer_btn.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
+	footer_btn.pressed.connect(func(): _log_overlay.visible = false)
+	vbox.add_child(footer_btn)
 
 	_refresh_log_content()
 
@@ -1766,6 +1944,16 @@ func _play_module_5_generic_views(skip_ide: bool):
 			"A [b]ListView[/b] automatically queries all objects and passes them to a template."
 		],
 		"code": "from django.views.generic import ListView\n\nclass BookListView(ListView):\n    model = Book\n    template_name = 'book_list.html'",
+		"snippet_preview": {
+			"lang": "views.py",
+			"preview_title": "CBV Output",
+			"theme": "dark",
+			"bbcode": "[color=#7ee787]Queries Post.objects.all()\nPasses object_list -> blog/post_list.html[/color]"
+		},
+		"faq": [
+			{"q": "How do you wire a CBV in urls.py?", "a": "Call .as_view() on the class: path('', PostListView.as_view())."},
+			{"q": "Why use ListView instead of a function view?", "a": "ListView handles querying all objects and rendering the template in 3 lines."}
+		],
 		"header": "MODULE 5 — CRUD & GENERIC VIEWS",
 		"header_icon": "🗃️",
 		"slide_num": "15 / 17"
@@ -1779,6 +1967,13 @@ func _play_module_5_generic_views(skip_ide: bool):
 		await dialogue_box.dialogue_finished
 	
 	await get_tree().create_timer(0.3).timeout
+	await _run_slide_quick_check(
+		"Which generic class-based view displays a list of model records?",
+		["DetailView", "ListView", "CreateView"],
+		1,
+		"ListView automatically queries all records and passes them to the template."
+	)
+
 	await _transition_from_teaching_to_ide(skip_ide)
 
 	# ─── Challenge 1: ListView ───
@@ -1817,6 +2012,8 @@ func _play_module_5_generic_views(skip_ide: bool):
 			]
 		}
 		ui.load_challenge(ch_data)
+		if ui.has_method("is_intro_active") and ui.is_intro_active():
+			await ui.intro_dismissed
 		_show_challenge_canvas()
 		ui.lock_typing(true)
 		
@@ -1843,6 +2040,12 @@ func _play_module_5_generic_views(skip_ide: bool):
 			"The view intercepts the [b]<int:pk>[/b] from the URL, automatically fetches the database item, and injects it into the template as [color=#f0c674]object[/color]."
 		],
 		"code": "from django.views.generic import DetailView\n\nclass BookDetailView(DetailView):\n    model = Book\n    # Automatically looks for book_detail.html and passes 'object'",
+		"snippet_preview": {
+			"lang": "views.py",
+			"preview_title": "DetailView Lookup",
+			"theme": "dark",
+			"bbcode": "[color=#7ee787]Matches /post/<int:pk>/\nFetches Post.objects.get(pk=pk)[/color]"
+		},
 		"header": "MODULE 5 — CRUD & GENERIC VIEWS",
 		"header_icon": "🗃️",
 		"slide_num": "16 / 17"
@@ -1854,6 +2057,14 @@ func _play_module_5_generic_views(skip_ide: bool):
 		])
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
+	await _run_slide_fill_blank(
+		"class PostDetailView(DetailView):\n    [ ____ ] = Post",
+		"class PostDetailView(DetailView):\n    model = Post",
+		["model", "url", "app"],
+		0,
+		"Goal: Tell DetailView which database model to fetch"
+	)
+
 	await _transition_from_teaching_to_ide(skip_ide)
 
 	# ─── Challenge 2: DetailView ───
@@ -1885,6 +2096,8 @@ func _play_module_5_generic_views(skip_ide: bool):
 			]
 		}
 		ui.load_challenge(ch_data)
+		if ui.has_method("is_intro_active") and ui.is_intro_active():
+			await ui.intro_dismissed
 		_show_challenge_canvas()
 		ui.lock_typing(true)
 		
@@ -1951,6 +2164,8 @@ func _play_module_5_generic_views(skip_ide: bool):
 			]
 		}
 		ui.load_challenge(ch_data)
+		if ui.has_method("is_intro_active") and ui.is_intro_active():
+			await ui.intro_dismissed
 		_show_challenge_canvas()
 		ui.lock_typing(true)
 		

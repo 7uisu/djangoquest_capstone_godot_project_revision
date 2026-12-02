@@ -33,6 +33,7 @@ var _max_hearts: int = 5
 var _ide_canvas: CanvasLayer = null
 var _ide_instance: Control = null
 var _health_ui: Control = null
+var _reaction_toast: PanelContainer = null
 
 var _panelist_npcs: Dictionary = {}    # { 1: Node, 2: Node, 3: Node }
 
@@ -150,6 +151,7 @@ func _show_intro_dialogue(panelist_index: int) -> void:
 	if choice_state["selected"] == 1 or choice_state["selected"] == -1:
 		return
 
+	await _run_oral_defense_question(panelist_index)
 	_start_panelist(panelist_index)
 
 func _show_already_defeated_dialogue(panelist_index: int) -> void:
@@ -200,7 +202,7 @@ func _show_locked_dialogue(panelist_index: int) -> void:
 func _start_panelist(panelist_index: int) -> void:
 	# ─── DEBUG SKIP THESIS ───────────────────────────────────────────────
 	# @TODO: CHANGE THIS TO false WHEN DONE TESTING
-	var DEBUG_SKIP_THESIS = false
+	var DEBUG_SKIP_THESIS: bool = _character_data.is_dev_skip("thesis_panel", false) if _character_data else false
 	# ─── END OF DEBUG SKIP THESIS ────────────────────────────────────────
 	if DEBUG_SKIP_THESIS:
 		_active = true
@@ -289,10 +291,14 @@ func _configure_ide() -> void:
 	if close_btn:
 		close_btn.visible = false
 
-	# Hide items button
+	# Hide items button unless Developer Mode "Allow Items Everywhere" is ON
+	var cd := get_node_or_null("/root/CharacterData")
+	var allow_items := bool(cd and cd.has_method("is_dev_skip") and cd.is_dev_skip("dev_allow_items", false))
 	var items_btn = _ide_instance.get_node_or_null("IDEScreen/MainContent/MissionPanel/MissionScroll/MissionVBox/ItemsButton")
 	if items_btn:
-		items_btn.visible = false
+		items_btn.visible = allow_items
+	if "item_button" in _ide_instance and _ide_instance.item_button:
+		_ide_instance.item_button.disabled = not allow_items
 
 	# Create health UI
 	_create_health_ui()
@@ -389,8 +395,10 @@ func _on_challenge_completed(success: bool, _challenge_id: String) -> void:
 	if success:
 		_current_challenge_idx += 1
 		if _current_challenge_idx >= _challenges.size():
+			_show_panelist_reaction(true)
 			_on_panelist_completed()
 		else:
+			_show_panelist_reaction(true)
 			await get_tree().create_timer(1.0).timeout
 			_load_current_challenge()
 
@@ -400,6 +408,7 @@ func _on_challenge_failed() -> void:
 
 	_hearts -= 1
 	_update_heart_display()
+	_show_panelist_reaction(false)
 
 	if _hearts <= 0:
 		# Failed this panelist
@@ -457,28 +466,10 @@ func _on_panelist_completed() -> void:
 			_character_data.thesis_completed = true
 			_character_data.thesis_completed_at = Time.get_datetime_string_from_system()
 
-	# Show success in IDE
-	if _ide_instance and _ide_instance.has_method("show_custom_result"):
-		await get_tree().create_timer(1.0).timeout
-		if is_instance_valid(_ide_instance):
-			var result_title = ""
-			var result_body = ""
-			if _current_panelist == 3:
-				# Calculate combined thesis grade (average of all 3 panelists)
-				var combined = _get_combined_thesis_grade()
-				result_title = "🎓 THESIS DEFENDED!"
-				result_body = "Congratulations! You have successfully defended your thesis!"
-				result_body += "\n\nPanel Grades:"
-				result_body += "\n  Panelist Cruz: %s" % _grade_to_string(_character_data.thesis_panelist_1_grade)
-				result_body += "\n  Panelist Santos: %s" % _grade_to_string(_character_data.thesis_panelist_2_grade)
-				result_body += "\n  Panelist Reyes: %s" % _grade_to_string(grade)
-				result_body += "\n\n★ Combined Thesis Grade: %s ★" % _grade_to_string(combined)
-			else:
-				result_title = "✅ Panel %d Passed!" % _current_panelist
-				result_body = "You passed %s's evaluation.\nGrade: %s" % [config["name"], _grade_to_string(grade)]
-
-			_ide_instance.show_custom_result(result_title, result_body, "Continue")
-			await _ide_instance.challenge_completed
+	# Show Dark-Glass Defense Verdict Card
+	await get_tree().create_timer(0.8).timeout
+	if is_instance_valid(_ide_canvas):
+		await _show_verdict_card(config, grade)
 
 	_close_ide()
 
@@ -505,6 +496,7 @@ func _close_ide() -> void:
 		_ide_canvas = null
 		_ide_instance = null
 		_health_ui = null
+		_reaction_toast = null
 
 	var audio_manager = get_node_or_null("/root/AudioManager")
 	if audio_manager and audio_manager.has_method("play_scene_music"):
@@ -639,3 +631,246 @@ func _get_dialogue_box() -> Node:
 	var instance = DIALOGUE_BOX_SCENE.instantiate()
 	scene_root.add_child(instance)
 	return instance
+
+
+# ─── Oral Defense, Live Reaction & Verdict Card ──────────────────────────────
+
+func _run_oral_defense_question(panelist_index: int) -> void:
+	var dialogue_box = _get_dialogue_box()
+	if not dialogue_box:
+		return
+
+	var config = PANELIST_CONFIG[panelist_index]
+	var pname: String = config["name"]
+	var question_text := ""
+	var choices := []
+	var good_reply := ""
+	var bad_reply := ""
+
+	match panelist_index:
+		1:
+			question_text = "Before we touch code: why separate views.py and templates instead of mixing Python inside HTML?"
+			choices = [
+				"Separation of concerns — cleaner & safer",
+				"HTML runs faster without Python",
+				"Django forbids HTML files"
+			]
+			good_reply = "Exactly right. Keep presentation and logic separate. (+10 Credits)"
+			bad_reply = "Not quite — it's about separation of concerns. Let's see how your code holds up."
+		2:
+			question_text = "Quick database check: why use a ForeignKey instead of copying an author's name into every Post?"
+			choices = [
+				"Avoids duplicate data & keeps updates synced",
+				"ForeignKey encrypts the database",
+				"Django models only allow one CharField"
+			]
+			good_reply = "Good. Normalization prevents stale duplicates. (+10 Credits)"
+			bad_reply = "No — ForeignKeys avoid duplicate data and keep relations consistent. On to the test."
+		_:
+			question_text = "Production throws a 500 right after deploy — what is your first check?"
+			choices = [
+				"Server logs & pending migrations",
+				"Delete the database and restart",
+				"Disable all URL routes"
+			]
+			good_reply = "Sharp instinct. Always check logs and migrations first. (+10 Credits)"
+			bad_reply = "Dangerous guess! Always check server logs and pending migrations first. Begin."
+
+	var players = get_tree().get_nodes_in_group("player")
+	var player = players[0] if players.size() > 0 else null
+	if player:
+		player.can_move = false
+		player.can_interact = false
+
+	var selected := {"idx": -1}
+	var cb := func(idx: int): selected["idx"] = idx
+	dialogue_box.choice_selected.connect(cb, CONNECT_ONE_SHOT)
+	dialogue_box.start([{
+		"name": pname,
+		"text": question_text,
+		"choices": choices
+	}])
+	await dialogue_box.dialogue_finished
+	if dialogue_box.choice_selected.is_connected(cb):
+		dialogue_box.choice_selected.disconnect(cb)
+
+	if selected["idx"] == 0:
+		if _character_data and "credits" in _character_data:
+			_character_data.credits += 10
+		dialogue_box.start([{ "name": pname, "text": good_reply }])
+	else:
+		dialogue_box.start([{ "name": pname, "text": bad_reply }])
+	await dialogue_box.dialogue_finished
+
+	if player:
+		player.can_move = true
+		player.can_interact = true
+
+
+func _show_panelist_reaction(passed: bool) -> void:
+	if not _ide_canvas or not is_instance_valid(_ide_canvas):
+		return
+	if _reaction_toast and is_instance_valid(_reaction_toast):
+		_reaction_toast.queue_free()
+		_reaction_toast = null
+
+	var config = PANELIST_CONFIG.get(_current_panelist, {})
+	var pname: String = config.get("name", "Panelist")
+
+	var pass_lines := [
+		"%s: Clean solution. Keep that pace." % pname,
+		"%s: Solid. Moving to the next item." % pname,
+		"%s: Acceptable. Don't get complacent." % pname
+	]
+	var fail_lines := [
+		"%s: Careful — that cost you a heart." % pname,
+		"%s: Check your syntax and logic. -1 Heart." % pname,
+		"%s: A costly slip. Stay sharp." % pname
+	]
+	var msg: String = pass_lines[randi() % pass_lines.size()] if passed else fail_lines[randi() % fail_lines.size()]
+
+	var toast := PanelContainer.new()
+	toast.name = "PanelistReactionToast"
+	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	toast.anchor_left = 0.5
+	toast.anchor_right = 0.5
+	toast.anchor_top = 0.0
+	toast.anchor_bottom = 0.0
+	toast.offset_left = -220
+	toast.offset_right = 220
+	toast.offset_top = 48
+	toast.offset_bottom = 84
+
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.06, 0.14, 0.1, 0.94) if passed else Color(0.18, 0.07, 0.09, 0.94)
+	style.border_color = Color(0.35, 0.85, 0.55, 0.95) if passed else Color(0.92, 0.38, 0.42, 0.95)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
+	style.set_content_margin_all(8)
+	toast.add_theme_stylebox_override("panel", style)
+
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+	var lbl := Label.new()
+	lbl.text = ("✓  " if passed else "✕  ") + msg
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_override("font", pixel_font)
+	lbl.add_theme_font_size_override("font_size", 13)
+	lbl.add_theme_color_override("font_color", Color(0.75, 0.96, 0.82) if passed else Color(0.98, 0.72, 0.74))
+	toast.add_child(lbl)
+
+	_ide_canvas.add_child(toast)
+	_reaction_toast = toast
+	toast.modulate.a = 0.0
+	var tw := toast.create_tween()
+	tw.tween_property(toast, "modulate:a", 1.0, 0.15)
+	tw.tween_interval(1.1)
+	tw.tween_property(toast, "modulate:a", 0.0, 0.25)
+	tw.tween_callback(func():
+		if is_instance_valid(toast):
+			toast.queue_free()
+		if _reaction_toast == toast:
+			_reaction_toast = null
+	)
+
+
+func _show_verdict_card(config: Dictionary, grade: float) -> void:
+	if not _ide_canvas or not is_instance_valid(_ide_canvas):
+		return
+
+	var backdrop := ColorRect.new()
+	backdrop.color = Color(0, 0, 0, 0.65)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
+	_ide_canvas.add_child(backdrop)
+
+	var card := PanelContainer.new()
+	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	card.offset_left = -265
+	card.offset_right = 265
+	card.offset_top = -175
+	card.offset_bottom = 175
+
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.055, 0.08, 0.145, 0.98)
+	style.border_color = Color(0.94, 0.78, 0.36, 0.95) if _current_panelist == 3 else Color(0.36, 0.78, 0.56, 0.95)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(12)
+	style.set_content_margin_all(20)
+	card.add_theme_stylebox_override("panel", style)
+	_ide_canvas.add_child(card)
+
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 10)
+	card.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "🎓  THESIS DEFENDED!" if _current_panelist == 3 else ("✅  PANEL %d PASSED!" % _current_panelist)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_override("font", pixel_font)
+	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_color_override("font_color", Color(0.98, 0.86, 0.45) if _current_panelist == 3 else Color(0.58, 0.95, 0.72))
+	vbox.add_child(title)
+
+	var sub := Label.new()
+	sub.text = "%s  ·  %s" % [config.get("name", ""), config.get("title", "")]
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.add_theme_font_override("font", pixel_font)
+	sub.add_theme_font_size_override("font_size", 13)
+	sub.add_theme_color_override("font_color", Color(0.68, 0.78, 0.94))
+	vbox.add_child(sub)
+
+	var stats_panel := PanelContainer.new()
+	var stats_style := StyleBoxFlat.new()
+	stats_style.bg_color = Color(0.085, 0.12, 0.21, 0.95)
+	stats_style.border_color = Color(0.28, 0.42, 0.7, 0.75)
+	stats_style.set_border_width_all(1)
+	stats_style.set_corner_radius_all(8)
+	stats_style.set_content_margin_all(12)
+	stats_panel.add_theme_stylebox_override("panel", stats_style)
+	vbox.add_child(stats_panel)
+
+	var retakes := 0
+	if _character_data:
+		var r = _character_data.get("thesis_panelist_%d_retakes" % _current_panelist)
+		if r != null:
+			retakes = int(r)
+
+	var body_lines := "❤️ Hearts Remaining:  %d / %d\n🔁 Retakes:  %d\n📊 Panel Grade:  %s" % [_hearts, _max_hearts, retakes, _grade_to_string(grade)]
+	if _current_panelist == 3 and _character_data:
+		var combined := _get_combined_thesis_grade()
+		body_lines += "\n\nPanel Breakdown:\n  • Cruz: %s   • Santos: %s   • Reyes: %s\n★ Combined Thesis GWA: %s ★" % [
+			_grade_to_string(_character_data.thesis_panelist_1_grade),
+			_grade_to_string(_character_data.thesis_panelist_2_grade),
+			_grade_to_string(grade),
+			_grade_to_string(combined)
+		]
+
+	var body_lbl := Label.new()
+	body_lbl.text = body_lines
+	body_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body_lbl.add_theme_font_override("font", pixel_font)
+	body_lbl.add_theme_font_size_override("font_size", 14)
+	body_lbl.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
+	stats_panel.add_child(body_lbl)
+
+	var cont_btn := Button.new()
+	cont_btn.text = "Continue →"
+	cont_btn.custom_minimum_size = Vector2(150, 36)
+	cont_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	cont_btn.add_theme_font_override("font", pixel_font)
+	cont_btn.add_theme_font_size_override("font_size", 14)
+	var btn_style := StyleBoxFlat.new()
+	btn_style.bg_color = Color(0.14, 0.24, 0.42, 0.98)
+	btn_style.border_color = Color(0.45, 0.72, 1.0, 0.95)
+	btn_style.set_border_width_all(1)
+	btn_style.set_corner_radius_all(8)
+	btn_style.set_content_margin_all(8)
+	cont_btn.add_theme_stylebox_override("normal", btn_style)
+	vbox.add_child(cont_btn)
+	cont_btn.call_deferred("grab_focus")
+
+	await cont_btn.pressed
+	backdrop.queue_free()
+	card.queue_free()
