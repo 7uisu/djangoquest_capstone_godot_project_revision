@@ -2,6 +2,8 @@
 # Attach to the root Control of coding_challenge_ui.tscn
 extends Control
 
+const SHARED_CHECKED_CHALLENGE_DATA := preload("res://Scripts/Games/shared_checked_challenge_data.gd")
+
 signal challenge_completed(success: bool, challenge_id: String)
 signal challenge_failed
 signal hint_used
@@ -53,6 +55,16 @@ var skip_laptop_transition: bool = false
 
 var _attempts: int = 0  # tracks incorrect submissions
 var _ai_hint_used: bool = false       # one AI hint per challenge
+var _terminal_shell: PanelContainer = null
+var _terminal_history_rtl: RichTextLabel = null
+var _terminal_prompt_lbl: Label = null
+var _terminal_title_lbl: Label = null
+var _terminal_cmd_input: LineEdit = null
+var _terminal_cmd_history: Array[String] = []
+var _terminal_cmd_hist_idx: int = -1
+var _terminal_prompt_str: String = "(venv) dev@djq-corp:~/djq_portal$"
+var _terminal_venv_active: bool = false
+var _reset_code_btn: Button = null
 var _ai_hint_text: String = ""        # cached AI hint so player can review it
 var _free_hints_revealed: int = 0     # how many free hints are visible in OverflowStack
 var MAX_FREE_HINTS: int = 3         # maximum free hints per challenge
@@ -126,7 +138,10 @@ var _is_browser_visible: bool = false
 @onready var results_overlay: PanelContainer = $ResultsOverlay
 @onready var results_title: Label = $ResultsOverlay/ResultsVBox/ResultsTitle
 @onready var results_text: Label = $ResultsOverlay/ResultsVBox/ResultsText
+@onready var source_label: Label = $ResultsOverlay/ResultsVBox/SourceLabel
+@onready var source_button: Button = $ResultsOverlay/ResultsVBox/SourceButton
 @onready var continue_button: Button = $ResultsOverlay/ResultsVBox/ContinueButton
+var _current_source_url: String = ""
 
 # Audio
 @onready var correct_sfx: AudioStreamPlayer = $CorrectSFX
@@ -264,6 +279,11 @@ func _ready():
 	alt_tab_button.pressed.connect(_switch_to_browser)
 	browser_back_btn.pressed.connect(_switch_to_ide)
 	overflow_stack_button.pressed.connect(_on_overflow_stack_btn_pressed)
+	if source_button:
+		source_button.pressed.connect(func():
+			if not _current_source_url.is_empty():
+				OS.shell_open(_current_source_url)
+		)
 
 	_setup_why_ui()
 	_setup_tree_ui()
@@ -336,14 +356,38 @@ func get_hints_used() -> int:
 	return _free_hints_revealed + (1 if _ai_hint_used else 0)
 
 func load_challenge(challenge: Dictionary) -> void:
-	current_challenge = challenge
-	_play_challenge_music(challenge)
+	# Reviewed Developer Mode challenges use the same canonical payload in
+	# Story Mode, Learning Mode, and the test lab.
+	var challenge_data: Dictionary = SHARED_CHECKED_CHALLENGE_DATA.merge_into(challenge)
+	var challenge_id := str(challenge_data.get("id", ""))
+	if challenge_id == "view_venv":
+		_terminal_venv_active = false
+	if challenge_id == "view_activate_venv":
+		challenge_data.erase("venv_active")
+	elif challenge_id in [
+		"view_pip_django",
+		"view_startproject",
+		"view_cd_mysite",
+		"view_migrate",
+		"view_runserver",
+		"view_startapp",
+	] or (_terminal_venv_active and challenge_data.get("topic", "") in ["python", "django"]):
+		challenge_data["venv_active"] = true
+	current_challenge = challenge_data
+	_play_challenge_music(current_challenge)
 	is_completed = false
 	selected_option = -1
 	_attempts = 0
 	_ai_hint_used = false
 	_ai_hint_text = ""
 	_free_hints_revealed = 0
+	MAX_FREE_HINTS = 3
+	var _cd = get_node_or_null("/root/CharacterData")
+	if _cd and bool(_cd.get("endgame_shift_active")):
+		if _cd.has_method("get_shift_bonus_hints"):
+			MAX_FREE_HINTS = 3 + _cd.get_shift_bonus_hints()
+		if _cd.has_method("has_desk_upgrade") and _cd.has_desk_upgrade("ergo_mouse") and free_type_edit:
+			free_type_edit.call_deferred("grab_focus")
 	_challenge_active = true
 	_active_file_name = ""
 	_file_buffers.clear()
@@ -357,6 +401,7 @@ func load_challenge(challenge: Dictionary) -> void:
 	_setup_terminal()
 	_setup_timer()
 	_setup_bottom_bar()
+	_apply_prof_item_dev_toggle()
 
 	results_overlay.visible = false
 	feedback_label.visible = false
@@ -767,8 +812,25 @@ func _setup_code_panel():
 	var ctype = current_challenge.get("type", "debug")
 	var files = current_challenge.get("files", {})
 
-	# ── CodeEdit mode: free_type and terminal challenges ──
-	if is_free_type or is_terminal:
+	if _terminal_shell and is_instance_valid(_terminal_shell):
+		_terminal_shell.visible = false
+
+	# ── Dedicated Real Terminal Shell for terminal challenges ──
+	if is_terminal:
+		code_scroll.visible = false
+		free_type_edit.visible = false
+		code_edit.visible = false
+		options_label.visible = false
+		options_container.visible = false
+		for child in options_container.get_children():
+			child.queue_free()
+		if terminal_prefix_label:
+			terminal_prefix_label.visible = false
+		_setup_terminal_shell(topic, code_lines, files)
+		return
+
+	# ── CodeEdit mode: free_type challenges ──
+	if is_free_type:
 		# Hide the old RichTextLabel display and TextEdit
 		code_scroll.visible = false
 		free_type_edit.visible = false
@@ -815,13 +877,14 @@ func _setup_code_panel():
 		code_edit.add_theme_font_size_override("font_size", 14)
 
 		if is_terminal:
-			# Terminal green-on-black style
-			code_edit.add_theme_color_override("font_color", Color("00ff41"))
+			code_edit.gutters_draw_line_numbers = false
+			code_edit.add_theme_color_override("font_color", Color("e6edf3"))
+			code_edit.add_theme_color_override("caret_color", Color("58a6ff"))
 			var term_style = StyleBoxFlat.new()
-			term_style.bg_color = Color("0d0d0d")
-			term_style.border_color = Color("333333")
+			term_style.bg_color = Color("0b101b")
+			term_style.border_color = Color("2e4a78")
 			term_style.set_border_width_all(1)
-			term_style.set_corner_radius_all(4)
+			term_style.set_corner_radius_all(8)
 
 			var current_user = "Player"
 			if ApiManager.has_method("get_username") and ApiManager.get_username() != "":
@@ -850,7 +913,7 @@ func _setup_code_panel():
 					dynamic_prefix = path_base + ">"
 				
 			if dynamic_prefix != "" and terminal_prefix_label:
-				terminal_prefix_label.text = dynamic_prefix
+				terminal_prefix_label.text = "⌨️  TERMINAL  ·  " + dynamic_prefix
 				terminal_prefix_label.visible = true
 				term_style.border_width_top = 0
 				term_style.corner_radius_top_left = 0
@@ -858,12 +921,17 @@ func _setup_code_panel():
 			elif terminal_prefix_label:
 				terminal_prefix_label.visible = false
 
-			term_style.set_content_margin_all(8)
+			term_style.set_content_margin_all(12)
 			code_edit.add_theme_stylebox_override("normal", term_style)
 			code_edit.add_theme_stylebox_override("focus", term_style)
+			if run_button:
+				run_button.text = "▶ Execute"
 		else:
+			code_edit.gutters_draw_line_numbers = true
 			if terminal_prefix_label:
 				terminal_prefix_label.visible = false
+			if run_button:
+				run_button.text = "▶ Run Code"
 			# IDE dark theme
 			code_edit.add_theme_color_override("font_color", Color("abb2bf"))
 			var ide_style = StyleBoxFlat.new()
@@ -1041,7 +1109,11 @@ func _get_output_type() -> String:
 	return output_type
 
 func _setup_terminal():
-	# Always-visible terminal strip at the bottom of the code panel
+	# Hide bottom TerminalStrip when dedicated interactive _terminal_shell is active
+	var term_strip := get_node_or_null("IDEScreen/MainContent/CodePanel/CodeVBox/TerminalStrip") as Control
+	if term_strip:
+		term_strip.visible = not is_terminal
+	# Always-visible terminal strip at the bottom of the code panel (for non-terminal code challenges)
 	terminal_output.bbcode_enabled = true
 	var ctype = current_challenge.get("type", "debug")
 	if ctype == "predict_output":
@@ -1236,6 +1308,80 @@ func _setup_timer():
 
 func _setup_bottom_bar():
 	progress_label.text = current_challenge.get("topic", "").to_upper() + " — " + current_challenge.get("title", "")
+	_ensure_reset_code_button()
+	if _reset_code_btn and is_instance_valid(_reset_code_btn):
+		_reset_code_btn.visible = is_free_type or is_terminal
+		_reset_code_btn.disabled = false
+
+func _ensure_reset_code_button() -> void:
+	if _reset_code_btn and is_instance_valid(_reset_code_btn):
+		return
+	var bar := run_button.get_parent() if run_button else null
+	if not bar:
+		return
+	_reset_code_btn = Button.new()
+	_reset_code_btn.name = "ResetCodeButton"
+	_reset_code_btn.text = "↺ Reset"
+	_reset_code_btn.tooltip_text = "Reset code to the starting template"
+	_reset_code_btn.custom_minimum_size = Vector2(92, run_button.custom_minimum_size.y if run_button.custom_minimum_size.y > 0 else 32)
+	var btn_font = run_button.get_theme_font("font")
+	if btn_font:
+		_reset_code_btn.add_theme_font_override("font", btn_font)
+	_reset_code_btn.add_theme_font_size_override("font_size", run_button.get_theme_font_size("font_size"))
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.14, 0.16, 0.22, 0.95)
+	st.border_color = Color(0.38, 0.44, 0.56, 0.9)
+	st.set_border_width_all(1)
+	st.set_corner_radius_all(6)
+	st.set_content_margin_all(6)
+	var hv := st.duplicate()
+	hv.bg_color = Color(0.22, 0.25, 0.34, 1.0)
+	_reset_code_btn.add_theme_stylebox_override("normal", st)
+	_reset_code_btn.add_theme_stylebox_override("hover", hv)
+	_reset_code_btn.add_theme_color_override("font_color", Color(0.88, 0.92, 0.98))
+	_reset_code_btn.pressed.connect(_on_reset_code_pressed)
+	bar.add_child(_reset_code_btn)
+	bar.move_child(_reset_code_btn, run_button.get_index() + 1)
+
+func _on_reset_code_pressed() -> void:
+	if is_completed:
+		return
+	_play_click()
+	var topic: String = current_challenge.get("topic", "python")
+	var code_lines: Array = current_challenge.get("code_lines", [])
+	var files: Dictionary = current_challenge.get("files", {})
+
+	if is_terminal:
+		_setup_terminal_shell(topic, code_lines, files)
+	elif not files.is_empty():
+		for file_name in files.keys():
+			_file_buffers[file_name] = str(files[file_name])
+		code_edit.text = str(_file_buffers.get(_active_file_name, ""))
+		code_edit.clear_undo_history()
+		code_edit.set_caret_line(code_edit.get_line_count() - 1)
+		code_edit.set_caret_column(code_edit.get_line(code_edit.get_line_count() - 1).length())
+		run_button.disabled = code_edit.text.strip_edges() == ""
+	else:
+		var starter := str(current_challenge.get("starter_code", ""))
+		var full_code := ""
+		if code_lines.size() > 0:
+			full_code = "\n".join(code_lines)
+			if starter != "":
+				full_code += "\n" + starter
+		else:
+			full_code = starter
+		code_edit.text = full_code
+		code_edit.clear_undo_history()
+		code_edit.set_caret_line(code_edit.get_line_count() - 1)
+		code_edit.set_caret_column(code_edit.get_line(code_edit.get_line_count() - 1).length())
+		run_button.disabled = code_edit.text.strip_edges() == ""
+
+	linter_label.visible = false
+	feedback_label.text = "↺ Code reset to starting template."
+	feedback_label.add_theme_color_override("font_color", Color("8b949e"))
+	feedback_label.visible = true
+	_refresh_custom_browser_preview()
+	_evaluate_active_step()
 
 var _timer_pulse_tween: Tween = null
 
@@ -1464,7 +1610,10 @@ func _on_run_pressed():
 	_play_click()
 
 	# Handle free-type or terminal mode
-	if is_free_type or is_terminal:
+	if is_terminal:
+		_submit_terminal_command()
+		return
+	if is_free_type:
 		_run_free_type()
 		return
 
@@ -1494,6 +1643,11 @@ func _on_run_pressed():
 		var correct_output = current_challenge.get("correct_output", "Success!")
 		var challenge_id = current_challenge.get("id", "")
 		terminal_output.text = "[color=#98c379]" + correct_output + "[/color]"
+		if is_terminal and _terminal_history_rtl and is_instance_valid(_terminal_history_rtl):
+			_terminal_history_rtl.append_text("[color=#98c379]" + correct_output + "[/color]\n")
+			if _terminal_cmd_input and is_instance_valid(_terminal_cmd_input):
+				_terminal_cmd_input.editable = false
+				_terminal_cmd_input.text = ""
 		if _get_output_type() == "browser":
 			browser_preview.text = _get_browser_preview_content(challenge_id, correct_output)
 
@@ -1623,6 +1777,14 @@ func _get_player_submission() -> Dictionary:
 
 	var full_text = ""
 	var player_typed_only = ""
+
+	if is_terminal and _terminal_cmd_input and is_instance_valid(_terminal_cmd_input):
+		full_text = _terminal_cmd_input.text
+		player_typed_only = full_text.strip_edges()
+		return {
+			"full_text": full_text,
+			"player_typed_only": player_typed_only,
+		}
 
 	if code_edit.visible:
 		if _active_file_name != "":
@@ -1999,6 +2161,12 @@ func _on_continue_pressed():
 func _show_results(success: bool):
 	# Always show results on the IDE, never the browser
 	_switch_to_ide_instant()
+	if success and str(current_challenge.get("id", "")) == "view_activate_venv":
+		_terminal_venv_active = true
+		current_challenge["venv_active"] = true
+		_terminal_prompt_str = "(venv) dev@djq-corp:~/djq_portal$"
+		if _terminal_prompt_lbl:
+			_terminal_prompt_lbl.text = _terminal_prompt_str
 
 	if is_student_sequence:
 		# For timed student NPC challenges, skip the popup entirely.
@@ -2016,7 +2184,10 @@ func _show_results(success: bool):
 			_render_project_tree(current_challenge["project_tree_on_success"], _active_file_name)
 		results_title.text = "✅ Challenge Solved!"
 		results_title.add_theme_color_override("font_color", Color("98c379"))
-		results_text.text = "Great job! You got it right."
+		if str(current_challenge.get("id", "")) == "view_activate_venv":
+			results_text.text = "Virtual environment activated!\n\n%s\nPackage installs now use the venv." % _terminal_prompt_str
+		else:
+			results_text.text = "Great job! You got it right."
 
 		# Show continue button with context-aware label
 		continue_button.visible = true
@@ -2035,6 +2206,7 @@ func _show_results(success: bool):
 		continue_button.text = "OK"
 
 	results_text.add_theme_color_override("font_color", Color("abb2bf"))
+	_apply_result_source()
 
 	# Animate in
 	results_overlay.modulate.a = 0.0
@@ -2051,10 +2223,34 @@ func show_custom_result(custom_title: String, custom_body: String, button_text: 
 	continue_button.visible = true
 	continue_button.text = button_text
 	close_button.visible = false
+	if source_label:
+		source_label.visible = false
+	if source_button:
+		source_button.visible = false
+	_current_source_url = ""
 	
 	results_overlay.modulate.a = 0.0
 	var tween = create_tween()
 	tween.tween_property(results_overlay, "modulate:a", 1.0, 0.3)
+
+func _apply_result_source() -> void:
+	var src_text := str(current_challenge.get("source", "")).strip_edges()
+	var src_url := str(current_challenge.get("source_url", "")).strip_edges()
+	if src_url.is_empty() and not src_text.is_empty():
+		var rx := RegEx.new()
+		if rx.compile("https?://[^\\s\\|\\)\\]]+") == OK:
+			var m := rx.search(src_text)
+			if m:
+				src_url = m.get_string()
+	_current_source_url = src_url
+	if source_label:
+		if not src_text.is_empty():
+			source_label.text = src_text if src_text.begins_with("Source:") else ("Source: " + src_text)
+			source_label.visible = true
+		else:
+			source_label.visible = false
+	if source_button:
+		source_button.visible = not src_url.is_empty()
 
 # ─── Free-Type Validation ────────────────────────────────────────────────────
 
@@ -2073,8 +2269,50 @@ func _run_free_type():
 
 	# Brief delay for visual feedback
 	await get_tree().create_timer(0.5).timeout
+	if str(current_challenge.get("validation_mode", "")) == "server_ast":
+		print("[CodeCheck] %s: trying AST validation." % str(current_challenge.get("id", "unknown")))
+		var code_to_check := str(submission.get("full_text", submission.get("player_typed_only", "")))
+		ApiManager.check_code(
+			code_to_check,
+			str(current_challenge.get("topic", "python")),
+			str(current_challenge.get("id", "")),
+			expected_answers,
+			str(current_challenge.get("correct_output", "")),
+			"",
+			false
+		)
+		var result: Dictionary = await ApiManager.code_checked
+		if result.get("offline", false):
+			# Keep these challenges playable offline: if AST checking cannot be
+			# reached, use the challenge's existing local expected-answer matcher.
+			print("[CodeCheck] AST unavailable for %s; falling back to local expected-answer matching." % str(current_challenge.get("id", "unknown")))
+			_run_free_type_local(submission, expected_answers)
+			return
+		if result.get("success", false):
+			# AST validation evaluates the submitted code, but these editor
+			# challenges also teach by extending a provided starter file. Keep
+			# that authored context required on the server path too. If it was
+			# removed, let the local validator show the regular actionable error.
+			var ast_lang := str(current_challenge.get("topic", "python"))
+			if ast_lang not in ["html", "css", "django"]:
+				ast_lang = "python"
+			var starter_context_preserved := _starter_imports_are_preserved(submission)
+			starter_context_preserved = starter_context_preserved and _file_scaffolds_are_preserved(submission, expected_answers)
+			starter_context_preserved = starter_context_preserved and _single_file_scaffold_is_preserved(submission, expected_answers, ast_lang)
+			if not starter_context_preserved:
+				print("[CodeCheck] AST passed, but required starter context is missing for %s; checking locally." % str(current_challenge.get("id", "unknown")))
+				_run_free_type_local(submission, expected_answers)
+				return
+			print("[CodeCheck] AST validation passed for %s." % str(current_challenge.get("id", "unknown")))
+			await _handle_server_result(result)
+		else:
+			# AST grading is the primary check. The local matcher is a fallback
+			# for the authored canonical answers when AST grading rejects them.
+			print("[CodeCheck] AST validation rejected %s; falling back to local expected-answer matching." % str(current_challenge.get("id", "unknown")))
+			_run_free_type_local(submission, expected_answers)
+		return
 
-	# ── Local-only validation (no server/Judge0 needed) ──
+	# Existing challenges remain available offline through the local matcher.
 	_run_free_type_local(submission, expected_answers)
 
 
@@ -2120,12 +2358,16 @@ func _handle_server_result(result: Dictionary):
 		feedback_label.text = "❌ Not quite — check OverflowStack for hints!"
 		feedback_label.add_theme_color_override("font_color", Color("e06c75"))
 		feedback_label.visible = true
+		free_type_edit.editable = true
+		code_edit.editable = true
+		run_button.disabled = false
 		if wrong_sfx.stream:
 			wrong_sfx.play()
 
 
 func _run_free_type_local(submission: Dictionary, expected_answers):
 	"""Offline fallback: local multi-pass validation (no server needed)."""
+	print("[CodeCheck] Using local expected-answer matching for %s." % str(current_challenge.get("id", "unknown")))
 	var is_correct = false
 	var topic = current_challenge.get("topic", "python")
 	
@@ -2159,7 +2401,7 @@ func _run_free_type_local(submission: Dictionary, expected_answers):
 			var tab_pass = false
 			for answer in file_answers:
 				var cleaned_ans = _strip_code_comments(str(answer), file_lang).strip_edges()
-				if _submission_matches_answer(file_content, "", cleaned_ans, file_lang):
+				if _file_contains_answer_block(file_content, cleaned_ans, file_lang):
 					tab_pass = true
 					break
 			if not tab_pass:
@@ -2179,6 +2421,8 @@ func _run_free_type_local(submission: Dictionary, expected_answers):
 		# Guard: if the entire submission is just comments, always fail
 		if full_text == "" and player_typed_only == "":
 			is_correct = false
+		elif str(current_challenge.get("id", "")) == "view_register_app":
+			is_correct = _view_register_app_list_is_valid(full_text)
 		else:
 			for answer in expected_answers:
 				var cleaned_ans = _strip_code_comments(str(answer), lang).strip_edges()
@@ -2215,16 +2459,37 @@ func _run_free_type_local(submission: Dictionary, expected_answers):
 		# For multi-tab, we just merge all tabs for a quick check
 		var concat_stripped_code = ""
 		if submission.has("all_files"):
-			for f in submission["all_files"].values():
-				concat_stripped_code += " " + _strip_code_comments(str(f), "python")
+			for file_name in submission["all_files"].keys():
+				var file_language := "python"
+				if str(file_name).ends_with(".html"):
+					file_language = "html"
+				elif str(file_name).ends_with(".css"):
+					file_language = "css"
+				concat_stripped_code += " " + _strip_code_comments(str(submission["all_files"][file_name]), file_language)
 		else:
-			concat_stripped_code = _strip_code_comments(submission.get("full_text", ""), "python")
+			var challenge_language := str(current_challenge.get("topic", "python"))
+			if challenge_language not in ["html", "css"]:
+				challenge_language = "python"
+			concat_stripped_code = _strip_code_comments(submission.get("full_text", ""), challenge_language)
 			
 		for inst in all_instructions:
 			if inst.length() > 5 and concat_stripped_code.find(inst) != -1:
 				is_correct = false
 				custom_error = "SyntaxError: Please do not uncomment the instruction lines."
 				break
+
+	# Starter imports are part of the challenge context. Do not let an expected
+	# answer fragment pass after the player deletes a dependency such as
+	# `import requests` from the provided scaffold.
+	if is_correct and not _starter_imports_are_preserved(submission):
+		is_correct = false
+		custom_error = "Required starter import is missing. Keep the provided imports and complete the requested code."
+	if is_correct and not _file_scaffolds_are_preserved(submission, expected_answers):
+		is_correct = false
+		custom_error = "Keep the provided file structure and complete the requested sections."
+	if is_correct and str(current_challenge.get("id", "")) != "view_register_app" and not _single_file_scaffold_is_preserved(submission, expected_answers, lang):
+		is_correct = false
+		custom_error = "Keep the provided code structure and complete the requested sections."
 
 	if is_correct:
 		# ── Indentation Check ──
@@ -2244,6 +2509,11 @@ func _run_free_type_local(submission: Dictionary, expected_answers):
 		var correct_output = current_challenge.get("correct_output", "Success!")
 		var challenge_id = current_challenge.get("id", "")
 		terminal_output.text = "[color=#98c379]" + correct_output + "[/color]"
+		if is_terminal and _terminal_history_rtl and is_instance_valid(_terminal_history_rtl):
+			_terminal_history_rtl.append_text("[color=#98c379]" + correct_output + "[/color]\n")
+			if _terminal_cmd_input and is_instance_valid(_terminal_cmd_input):
+				_terminal_cmd_input.editable = false
+				_terminal_cmd_input.text = ""
 		if _get_output_type() == "browser":
 			browser_preview.text = _get_browser_preview_content(challenge_id, correct_output)
 
@@ -2261,6 +2531,12 @@ func _run_free_type_local(submission: Dictionary, expected_answers):
 		emit_signal("challenge_failed")
 		var error_output = custom_error if custom_error != "" else current_challenge.get("error_output", "Error!")
 		terminal_output.text = "[color=#e06c75]" + error_output + "[/color]"
+		if is_terminal and _terminal_history_rtl and is_instance_valid(_terminal_history_rtl):
+			_terminal_history_rtl.append_text("[color=#e06c75]" + error_output + "[/color]\n")
+			if _terminal_cmd_input and is_instance_valid(_terminal_cmd_input):
+				_terminal_cmd_input.editable = true
+				_terminal_cmd_input.text = ""
+				_terminal_cmd_input.call_deferred("grab_focus")
 		feedback_label.text = "❌ Not quite — check OverflowStack for hints!"
 
 		# Also update browser preview for browser-type challenges
@@ -2293,6 +2569,9 @@ func _check_indentation_warning(submission: Dictionary, expected_answers) -> Str
 			if not file_name.ends_with(".py"):
 				continue
 			var file_content = str(all_files.get(file_name, ""))
+			var structure_error := _check_expected_python_indentation(file_content, expected_answers[file_name])
+			if not structure_error.is_empty():
+				return structure_error
 			for answer in expected_answers[file_name]:
 				var ans = str(answer)
 				for ans_line in ans.split("\n"):
@@ -2306,6 +2585,9 @@ func _check_indentation_warning(submission: Dictionary, expected_answers) -> Str
 		var player_text = submission.get("player_typed_only", "")
 		var full_text = submission.get("full_text", "")
 		var text_to_check = player_text if player_text != "" else full_text
+		var structure_error := _check_expected_python_indentation(full_text, expected_answers)
+		if not structure_error.is_empty():
+			return structure_error
 		for answer in expected_answers:
 			var ans = str(answer)
 			for ans_line in ans.split("\n"):
@@ -2316,6 +2598,112 @@ func _check_indentation_warning(submission: Dictionary, expected_answers) -> Str
 							if not line.begins_with("    ") and not line.begins_with("\t"):
 								return "Correct logic, but Python relies on indentation. This line would need to be indented inside its block."
 
+		var top_level_indent_error := _find_unexpected_top_level_indent(full_text, expected_answers)
+		if not top_level_indent_error.is_empty():
+			return top_level_indent_error
+
+	return ""
+
+
+func _check_expected_python_indentation(source: String, expected_answers) -> String:
+	if not expected_answers is Array:
+		return ""
+	var actual_lines := _strip_code_comments(source, "python").split("\n")
+	for raw_answer in expected_answers:
+		var expected_lines := _strip_code_comments(str(raw_answer), "python").split("\n")
+		var meaningful_expected: Array[String] = []
+		for raw_line in expected_lines:
+			if not str(raw_line).strip_edges().is_empty():
+				meaningful_expected.append(str(raw_line))
+		if meaningful_expected.size() < 2:
+			continue
+
+		# Match the answer's meaningful lines in order, keeping their original
+		# leading whitespace so relative block depth can be checked.
+		var matched_actual: Array[String] = []
+		var next_actual_index := 0
+		var complete_match := true
+		for expected_line in meaningful_expected:
+			var expected_text := _normalize_whitespace(expected_line.strip_edges())
+			var found := false
+			while next_actual_index < actual_lines.size():
+				var actual_line := str(actual_lines[next_actual_index])
+				next_actual_index += 1
+				if _normalize_whitespace(actual_line.strip_edges()) == expected_text:
+					matched_actual.append(actual_line)
+					found = true
+					break
+			if not found:
+				complete_match = false
+				break
+		if not complete_match or matched_actual.size() != meaningful_expected.size():
+			continue
+
+		for index in range(1, meaningful_expected.size()):
+			var expected_delta := _python_indent_columns(meaningful_expected[index]) - _python_indent_columns(meaningful_expected[index - 1])
+			var actual_delta := _python_indent_columns(matched_actual[index]) - _python_indent_columns(matched_actual[index - 1])
+			if (expected_delta > 0 and actual_delta <= 0) or (expected_delta < 0 and actual_delta >= 0) or (expected_delta == 0 and actual_delta != 0):
+				return "The indentation levels do not match the code blocks. A method body must be indented farther than its def line, and nested statements must keep that structure."
+	return ""
+
+
+func _python_indent_columns(line: String) -> int:
+	var columns := 0
+	for character in line:
+		if character == " ":
+			columns += 1
+		elif character == "\t":
+			columns += 8 - (columns % 8)
+		else:
+			break
+	return columns
+
+
+func _find_unexpected_top_level_indent(full_text: String, expected_answers) -> String:
+	if current_challenge.get("topic", "python") not in ["python", "django"] or not expected_answers is Array:
+		return ""
+	# A list item in settings.py is allowed to be indented even though it is not
+	# inside a Python block. The scaffolded INSTALLED_APPS list is the context
+	# for this answer, so do not mistake its formatting for top-level block code.
+	var challenge_id := str(current_challenge.get("id", ""))
+	if challenge_id == "view_register_app":
+		return ""
+	var starter := ""
+	for raw_line in current_challenge.get("code_lines", []):
+		starter += str(raw_line) + "\n"
+	if starter.is_empty():
+		starter = str(current_challenge.get("starter_code", ""))
+	var clean_starter := _strip_code_comments(starter, "python")
+	var last_starter_line := ""
+	var bracket_depth := 0
+	for raw_starter_line in clean_starter.split("\n"):
+		var line := str(raw_starter_line).strip_edges()
+		if line.is_empty():
+			continue
+		last_starter_line = line
+		bracket_depth += line.count("(") + line.count("[") + line.count("{")
+		bracket_depth -= line.count(")") + line.count("]") + line.count("}")
+	# A trailing block header needs an indented answer; an open bracket allows
+	# flexible continuation indentation. Their indentation is checked separately.
+	if bracket_depth > 0 or last_starter_line.ends_with(":"):
+		return ""
+
+	var submitted_lines := _strip_code_comments(full_text, "python").split("\n")
+	for raw_answer in expected_answers:
+		var answer_lines := _strip_code_comments(str(raw_answer), "python").split("\n")
+		var first_answer_line := ""
+		for answer_line in answer_lines:
+			if not str(answer_line).strip_edges().is_empty():
+				first_answer_line = str(answer_line)
+				break
+		if first_answer_line.is_empty() or first_answer_line.begins_with(" ") or first_answer_line.begins_with("\t"):
+			continue
+		var normalized_answer_line := _normalize_whitespace(first_answer_line.strip_edges())
+		for submitted_line in submitted_lines:
+			var actual_line := str(submitted_line)
+			if _normalize_whitespace(actual_line.strip_edges()) == normalized_answer_line:
+				if actual_line.begins_with(" ") or actual_line.begins_with("\t"):
+					return "This Python statement belongs at the top level. Remove the leading tabs or spaces."
 	return ""
 
 func _normalize_whitespace(text: String) -> String:
@@ -2332,6 +2720,97 @@ func _normalize_whitespace(text: String) -> String:
 			prev_was_space = false
 	return result.strip_edges()
 
+func _starter_imports_are_preserved(submission: Dictionary) -> bool:
+	var starter_files: Dictionary = current_challenge.get("files", {})
+	var submitted_files: Dictionary = submission.get("all_files", {})
+	var required_imports: Array[Dictionary] = []
+
+	if not starter_files.is_empty():
+		for file_name in starter_files.keys():
+			for raw_line in str(starter_files[file_name]).split("\n"):
+				var line := raw_line.strip_edges()
+				if line.begins_with("import ") or line.begins_with("from "):
+					required_imports.append({"file": str(file_name), "line": line})
+	else:
+		var starter_lines: Array = current_challenge.get("code_lines", [])
+		var starter_text := ""
+		for starter_line in starter_lines:
+			starter_text += str(starter_line) + "\n"
+		if starter_text.is_empty():
+			starter_text = str(current_challenge.get("starter_code", ""))
+		for raw_line in starter_text.split("\n"):
+			var line := raw_line.strip_edges()
+			if line.begins_with("import ") or line.begins_with("from "):
+				required_imports.append({"file": "", "line": line})
+
+	for required in required_imports:
+		var file_name: String = required["file"]
+		var source := str(submitted_files.get(file_name, "")) if file_name != "" else str(submission.get("full_text", ""))
+		var found := false
+		for submitted_line in source.split("\n"):
+			if _normalize_whitespace(str(submitted_line)) == _normalize_whitespace(str(required["line"])):
+				found = true
+				break
+		if not found:
+			return false
+	return true
+
+func _file_scaffolds_are_preserved(submission: Dictionary, expected_answers) -> bool:
+	var starter_files: Dictionary = current_challenge.get("files", {})
+	if starter_files.is_empty():
+		return true
+	var submitted_files: Dictionary = submission.get("all_files", {})
+
+	for file_name in starter_files.keys():
+		var language := "python"
+		if str(file_name).ends_with(".html"):
+			language = "html"
+		elif str(file_name).ends_with(".css"):
+			language = "css"
+		var starter_text := _strip_code_comments(str(starter_files[file_name]), language)
+		var submitted_text := _strip_code_comments(str(submitted_files.get(file_name, "")), language)
+		var submitted_lines: Array[String] = []
+		for raw_submitted_line in submitted_text.split("\n"):
+			var submitted_line := _normalize_answer_semantics(str(raw_submitted_line).strip_edges(), language)
+			if not submitted_line.is_empty():
+				submitted_lines.append(submitted_line)
+
+		var answer_fragments: Array[String] = []
+		var file_answers = expected_answers.get(file_name, []) if expected_answers is Dictionary else []
+		for raw_answer in file_answers:
+			var answer_text := _strip_code_comments(str(raw_answer), language).strip_edges()
+			var compact_answer := _normalize_answer_semantics(answer_text, language)
+			if not compact_answer.is_empty():
+				answer_fragments.append(compact_answer)
+
+		for raw_starter_line in starter_text.split("\n"):
+			var starter_line := _normalize_answer_semantics(str(raw_starter_line).strip_edges(), language)
+			if starter_line.is_empty():
+				continue
+			# These scaffold lines are deliberately unfinished insertion points:
+			# a route call ends at its argument comma, and the template loop has
+			# an empty iterable slot. The expected-answer check validates completion.
+			if starter_line.ends_with(","):
+				continue
+			if language == "html" and starter_line.begins_with("{%for ") and starter_line.contains(" in%}"):
+				continue
+			# These are intentionally incomplete insertion points in starter files.
+			if starter_line.ends_with("=") or starter_line.ends_with("(") or starter_line.ends_with("pass") or starter_line == "return":
+				continue
+
+			var preserved := starter_line in submitted_lines
+			if not preserved:
+				for submitted_line in submitted_lines:
+					for answer_fragment in answer_fragments:
+						if answer_fragment in submitted_line and submitted_line.replace(answer_fragment, "") == starter_line:
+							preserved = true
+							break
+					if preserved:
+						break
+			if not preserved:
+				return false
+	return true
+
 func _submission_matches_answer(full_text: String, player_typed_only: String, answer: String, language: String) -> bool:
 	var answer_clean = answer.strip_edges()
 	if answer_clean == "":
@@ -2346,24 +2825,124 @@ func _submission_matches_answer(full_text: String, player_typed_only: String, an
 	for candidate in candidates:
 		if candidate == answer_clean:
 			return true
-		if answer_clean in candidate:
-			return true
 
 		var norm_candidate = _normalize_whitespace(candidate)
 		var norm_answer = _normalize_whitespace(answer_clean)
 		if norm_candidate == norm_answer:
-			return true
-		if norm_answer != "" and norm_answer in norm_candidate:
 			return true
 
 		var compact_candidate = _normalize_answer_semantics(candidate, language)
 		var compact_answer = _normalize_answer_semantics(answer_clean, language)
 		if compact_candidate == compact_answer:
 			return true
-		if compact_answer != "" and compact_answer in compact_candidate:
-			return true
+
+	# Scaffolded editors expect an answer fragment inside the provided program.
+	# Accept the complete expected fragment there only; a later scaffold check
+	# confirms the rest of the starter code is still present.
+	if _single_file_has_required_scaffold(language):
+		var compact_full := _normalize_answer_semantics(full_text, language)
+		var compact_answer := _normalize_answer_semantics(answer_clean, language)
+		return not compact_answer.is_empty() and compact_answer in compact_full
 
 	return false
+
+func _view_register_app_list_is_valid(source: String) -> bool:
+	var clean_source := _strip_code_comments(source, "python")
+	var assignment_start := clean_source.find("INSTALLED_APPS")
+	if assignment_start < 0:
+		return false
+	var list_start := clean_source.find("[", assignment_start)
+	if list_start < 0:
+		return false
+	var list_end := clean_source.find("]", list_start + 1)
+	if list_end < 0:
+		return false
+	var required_entries := [
+		"django.contrib.admin",
+		"django.contrib.auth",
+		"django.contrib.contenttypes",
+		"blog.apps.BlogConfig"
+	]
+	var found_entries: Array[String] = []
+	for raw_entry in clean_source.substr(list_start + 1, list_end - list_start - 1).split(","):
+		var entry := str(raw_entry).strip_edges()
+		if entry.begins_with("'") and entry.ends_with("'"):
+			entry = entry.substr(1, entry.length() - 2)
+		elif entry.begins_with("\"") and entry.ends_with("\""):
+			entry = entry.substr(1, entry.length() - 2)
+		if not entry.is_empty():
+			found_entries.append(entry)
+	for required_entry in required_entries:
+		if not required_entry in found_entries:
+			return false
+	return true
+
+
+func _single_file_has_required_scaffold(language: String) -> bool:
+	var starter_source := ""
+	var starter_lines: Array = current_challenge.get("code_lines", [])
+	for starter_line in starter_lines:
+		starter_source += str(starter_line) + "\n"
+	if starter_source.is_empty():
+		starter_source = str(current_challenge.get("starter_code", ""))
+
+	var uncommented := _strip_code_comments(starter_source, language)
+	for raw_line in uncommented.split("\n"):
+		var normalized := _normalize_answer_semantics(str(raw_line).strip_edges(), language)
+		if normalized.is_empty() or normalized.ends_with("=") or normalized.ends_with("(") or normalized.ends_with("pass") or normalized == "return":
+			continue
+		return true
+	return false
+
+func _single_file_scaffold_is_preserved(submission: Dictionary, expected_answers, language: String) -> bool:
+	if not current_challenge.get("files", {}).is_empty():
+		return true
+	var starter_source := ""
+	var starter_lines: Array = current_challenge.get("code_lines", [])
+	for starter_line in starter_lines:
+		starter_source += str(starter_line) + "\n"
+	if starter_source.is_empty():
+		starter_source = str(current_challenge.get("starter_code", ""))
+	var uncommented_starter := _strip_code_comments(starter_source, language)
+	var uncommented_submission := _strip_code_comments(str(submission.get("full_text", "")), language)
+	var submitted_lines: Array[String] = []
+	for raw_line in uncommented_submission.split("\n"):
+		var submitted_line := _normalize_answer_semantics(str(raw_line).strip_edges(), language)
+		if not submitted_line.is_empty():
+			submitted_lines.append(submitted_line)
+
+	var answer_fragments: Array[String] = []
+	if expected_answers is Array:
+		for raw_answer in expected_answers:
+			var answer := _strip_code_comments(str(raw_answer), language).strip_edges()
+			var compact_answer := _normalize_answer_semantics(answer, language)
+			if not compact_answer.is_empty():
+				answer_fragments.append(compact_answer)
+
+	for raw_starter_line in uncommented_starter.split("\n"):
+		var starter_line := _normalize_answer_semantics(str(raw_starter_line).strip_edges(), language)
+		if starter_line.is_empty() or starter_line.ends_with("=") or starter_line.ends_with("(") or starter_line.ends_with("pass") or starter_line == "return":
+			continue
+		var preserved := starter_line in submitted_lines
+		if not preserved:
+			for submitted_line in submitted_lines:
+				for answer_fragment in answer_fragments:
+					if answer_fragment in submitted_line and submitted_line.replace(answer_fragment, "") == starter_line:
+						preserved = true
+						break
+				if preserved:
+					break
+		if not preserved:
+			return false
+	return true
+
+func _file_contains_answer_block(file_content: String, answer: String, language: String) -> bool:
+	# Multi-file lessons ask players to fill a specific location inside a supplied
+	# file, so compare the authored answer as an embedded code fragment there.
+	# Required imports from each starter file are separately enforced above.
+	var compact_content := _normalize_answer_semantics(file_content, language)
+	var compact_answer := _normalize_answer_semantics(answer, language)
+	return not compact_answer.is_empty() and compact_answer in compact_content
 
 func _normalize_answer_semantics(text: String, language: String) -> String:
 	var normalized = _normalize_whitespace(text)
@@ -2376,13 +2955,25 @@ func _normalize_answer_semantics(text: String, language: String) -> String:
 			return normalized
 
 func _compact_html_for_answer(text: String) -> String:
-	var result = ""
+	var normalized_text := text
+	# Django template tags treat whitespace just inside their delimiters as
+	# formatting. Normalize it for answer matching.
+	var variable_tag := RegEx.new()
+	if variable_tag.compile("\\{\\{\\s*(.*?)\\s*\\}\\}") == OK:
+		normalized_text = variable_tag.sub(normalized_text, "{{$1}}", true)
+	var block_tag := RegEx.new()
+	if block_tag.compile("\\{%\\s*(.*?)\\s*%\\}") == OK:
+		normalized_text = block_tag.sub(normalized_text, "{%$1%}", true)
+	# Comma spacing is presentational in this HTML exercise; tolerate either
+	# style so it does not block a valid context-variable insertion.
+	normalized_text = normalized_text.replace(", ", ",")
+	var result := ""
 	var i = 0
-	while i < text.length():
-		var c = text.substr(i, 1)
+	while i < normalized_text.length():
+		var c = normalized_text.substr(i, 1)
 		if c == " ":
 			var prev_char = result.substr(result.length() - 1, 1) if result.length() > 0 else ""
-			var next_char = text.substr(i + 1, 1) if i + 1 < text.length() else ""
+			var next_char = normalized_text.substr(i + 1, 1) if i + 1 < normalized_text.length() else ""
 			if prev_char == ">" and next_char == "<":
 				i += 1
 				continue
@@ -2415,7 +3006,7 @@ func _style_free_type_edit():
 
 func _input(event):
 	# When the player is typing in the free-type editor, let ALL keys through
-	if (is_free_type or is_terminal) and (free_type_edit.has_focus() or code_edit.has_focus()):
+	if (is_free_type or is_terminal) and (free_type_edit.has_focus() or code_edit.has_focus() or (_terminal_cmd_input and is_instance_valid(_terminal_cmd_input) and _terminal_cmd_input.has_focus())):
 		# Play keypad SFX on real key presses only (not held-key echoes)
 		if event is InputEventKey and event.pressed and not event.is_echo():
 			if keypad_sfx and keypad_sfx.stream:
@@ -2887,7 +3478,10 @@ func _buff_os_premium():
 	if typeof(expected) == TYPE_ARRAY:
 		half = answer_text.substr(0, int(answer_text.length() * 0.5))
 
-	if code_edit.visible:
+	if is_terminal and _terminal_cmd_input and is_instance_valid(_terminal_cmd_input):
+		_terminal_cmd_input.text = half
+		_terminal_cmd_input.caret_column = half.length()
+	elif code_edit.visible:
 		code_edit.text = half
 	else:
 		free_type_edit.text = half
@@ -2916,7 +3510,11 @@ func _buff_encrypted_drive():
 			answer_text = "# AI Evaluator passed via Encrypted Drive.\n# Your concepts matched the required architecture."
 		
 	if answer_text != "":
-		if code_edit.visible:
+		if is_terminal and _terminal_history_rtl and is_instance_valid(_terminal_history_rtl):
+			_terminal_history_rtl.append_text("[color=#3fb950]%s[/color] [color=#e6edf3]%s[/color]\n[color=#98c379]%s[/color]\n" % [_terminal_prompt_str, answer_text, correct_output])
+			if _terminal_cmd_input and is_instance_valid(_terminal_cmd_input):
+				_terminal_cmd_input.editable = false
+		elif code_edit.visible:
 			code_edit.text = answer_text
 			code_edit.editable = false
 		elif free_type_edit.visible:
@@ -2942,12 +3540,265 @@ func lock_typing(_locked: bool):
 	if is_free_type or is_terminal:
 		free_type_edit.editable = not _locked
 		code_edit.editable = not _locked
+		if _terminal_cmd_input and is_instance_valid(_terminal_cmd_input):
+			_terminal_cmd_input.editable = not _locked
+		if _reset_code_btn and is_instance_valid(_reset_code_btn):
+			_reset_code_btn.disabled = _locked or is_completed
 		if _locked:
 			run_button.disabled = true
 		else:
 			# only enable run if there's text
-			var current_text = code_edit.text if code_edit.visible else free_type_edit.text
+			var current_text = ""
+			if is_terminal and _terminal_cmd_input and is_instance_valid(_terminal_cmd_input):
+				current_text = _terminal_cmd_input.text
+			elif code_edit.visible:
+				current_text = code_edit.text
+			else:
+				current_text = free_type_edit.text
 			run_button.disabled = current_text.strip_edges() == ""
+
+func _ensure_terminal_shell() -> void:
+	if _terminal_shell and is_instance_valid(_terminal_shell):
+		return
+	var parent_vbox := code_edit.get_parent()
+	if not parent_vbox:
+		return
+
+	var code_font := preload("res://Textures/Fonts/JetBrainsMono/JetBrainsMono-Regular.ttf")
+
+	_terminal_shell = PanelContainer.new()
+	_terminal_shell.name = "TerminalShell"
+	_terminal_shell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_terminal_shell.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var shell_style := StyleBoxFlat.new()
+	shell_style.bg_color = Color("0a0e17")
+	shell_style.border_color = Color("2e3b52")
+	shell_style.set_border_width_all(2)
+	shell_style.set_corner_radius_all(8)
+	shell_style.set_content_margin_all(0)
+	_terminal_shell.add_theme_stylebox_override("panel", shell_style)
+
+	var vbox := VBoxContainer.new()
+	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vbox.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	vbox.add_theme_constant_override("separation", 0)
+	_terminal_shell.add_child(vbox)
+
+	# Title bar
+	var header := PanelContainer.new()
+	var h_style := StyleBoxFlat.new()
+	h_style.bg_color = Color("121824")
+	h_style.border_color = Color("232e42")
+	h_style.border_width_bottom = 1
+	h_style.corner_radius_top_left = 6
+	h_style.corner_radius_top_right = 6
+	h_style.set_content_margin_all(8)
+	header.add_theme_stylebox_override("panel", h_style)
+	vbox.add_child(header)
+
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 8)
+	header.add_child(hbox)
+
+	for dot_col in [Color("ff5f56"), Color("ffbd2e"), Color("27c93f")]:
+		var dot := ColorRect.new()
+		dot.custom_minimum_size = Vector2(10, 10)
+		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		dot.color = dot_col
+		hbox.add_child(dot)
+
+	_terminal_title_lbl = Label.new()
+	_terminal_title_lbl.text = "bash — ~/djq_portal"
+	_terminal_title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_terminal_title_lbl.add_theme_font_override("font", code_font)
+	_terminal_title_lbl.add_theme_font_size_override("font_size", 12)
+	_terminal_title_lbl.add_theme_color_override("font_color", Color("8b949e"))
+	hbox.add_child(_terminal_title_lbl)
+
+	var clear_btn := Button.new()
+	clear_btn.text = "clear"
+	clear_btn.custom_minimum_size = Vector2(56, 22)
+	clear_btn.add_theme_font_override("font", code_font)
+	clear_btn.add_theme_font_size_override("font_size", 11)
+	clear_btn.pressed.connect(func():
+		if _terminal_history_rtl:
+			_terminal_history_rtl.clear()
+	)
+	hbox.add_child(clear_btn)
+
+	# Scrollback history
+	var body_margin := MarginContainer.new()
+	body_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body_margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body_margin.add_theme_constant_override("margin_left", 12)
+	body_margin.add_theme_constant_override("margin_right", 12)
+	body_margin.add_theme_constant_override("margin_top", 10)
+	body_margin.add_theme_constant_override("margin_bottom", 8)
+	vbox.add_child(body_margin)
+
+	var inner_vb := VBoxContainer.new()
+	inner_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inner_vb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	inner_vb.add_theme_constant_override("separation", 6)
+	body_margin.add_child(inner_vb)
+
+	_terminal_history_rtl = RichTextLabel.new()
+	_terminal_history_rtl.bbcode_enabled = true
+	_terminal_history_rtl.scroll_following = true
+	_terminal_history_rtl.selection_enabled = true
+	_terminal_history_rtl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_terminal_history_rtl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_terminal_history_rtl.add_theme_font_override("normal_font", code_font)
+	_terminal_history_rtl.add_theme_font_size_override("normal_font_size", 13)
+	inner_vb.add_child(_terminal_history_rtl)
+
+	# Live prompt row
+	var prompt_row := HBoxContainer.new()
+	prompt_row.add_theme_constant_override("separation", 8)
+	inner_vb.add_child(prompt_row)
+
+	_terminal_prompt_lbl = Label.new()
+	_terminal_prompt_lbl.text = _terminal_prompt_str
+	_terminal_prompt_lbl.add_theme_font_override("font", code_font)
+	_terminal_prompt_lbl.add_theme_font_size_override("font_size", 13)
+	_terminal_prompt_lbl.add_theme_color_override("font_color", Color("3fb950"))
+	prompt_row.add_child(_terminal_prompt_lbl)
+
+	_terminal_cmd_input = LineEdit.new()
+	_terminal_cmd_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_terminal_cmd_input.flat = true
+	_terminal_cmd_input.caret_blink = true
+	_terminal_cmd_input.placeholder_text = "Type command & press Enter (or 'help')"
+	_terminal_cmd_input.add_theme_font_override("font", code_font)
+	_terminal_cmd_input.add_theme_font_size_override("font_size", 13)
+	_terminal_cmd_input.add_theme_color_override("font_color", Color("e6edf3"))
+	_terminal_cmd_input.add_theme_color_override("caret_color", Color("58a6ff"))
+	_terminal_cmd_input.text_changed.connect(func(new_txt: String):
+		if is_terminal and not is_completed:
+			run_button.disabled = new_txt.strip_edges() == ""
+	)
+	_terminal_cmd_input.text_submitted.connect(func(_txt: String):
+		if is_terminal and not is_completed:
+			_submit_terminal_command()
+	)
+	_terminal_cmd_input.gui_input.connect(_on_terminal_input_gui)
+	prompt_row.add_child(_terminal_cmd_input)
+
+	parent_vbox.add_child(_terminal_shell)
+	parent_vbox.move_child(_terminal_shell, code_edit.get_index())
+
+func _setup_terminal_shell(topic: String, code_lines: Array, files: Dictionary) -> void:
+	_ensure_terminal_shell()
+	if not _terminal_shell:
+		return
+	var current_user := "dev"
+	if ApiManager.has_method("get_username") and ApiManager.get_username() != "":
+		current_user = ApiManager.get_username()
+	var has_venv: bool = bool(current_challenge.get("venv_active", false))
+	if has_venv:
+		_terminal_prompt_str = "(venv) dev@djq-corp:~/djq_portal$"
+	elif current_challenge.has("terminal_prefix"):
+		_terminal_prompt_str = str(current_challenge["terminal_prefix"]).replace("{user}", current_user)
+	else:
+		_terminal_prompt_str = "%s@djq-corp:~/djq_portal$" % current_user
+	if _terminal_title_lbl:
+		_terminal_title_lbl.text = str(current_challenge.get("terminal_title", "bash — (venv) ~/djq_portal" if has_venv else "bash — ~/djq_portal"))
+	if _terminal_prompt_lbl:
+		_terminal_prompt_lbl.text = _terminal_prompt_str
+
+	_terminal_cmd_history.clear()
+	_terminal_cmd_hist_idx = -1
+	_terminal_history_rtl.clear()
+
+	# Show initial terminal context / error lines
+	var intro_lines: Array = []
+	if not files.is_empty():
+		for k in files.keys():
+			var content := str(files[k]).strip_edges()
+			if not content.is_empty():
+				intro_lines.append_array(content.split("\n"))
+	elif not code_lines.is_empty():
+		intro_lines = code_lines
+	for raw in intro_lines:
+		var line := str(raw)
+		if line.strip_edges().begins_with("#"):
+			_terminal_history_rtl.append_text("[color=#d29922]%s[/color]\n" % line)
+		elif not line.strip_edges().is_empty():
+			_terminal_history_rtl.append_text("[color=#c9d1d9]%s[/color]\n" % line)
+	_terminal_history_rtl.append_text("[color=#58a6ff]Shell ready. Type a command and press Enter (built-ins: help, ls, pwd, whoami, clear).[/color]\n")
+
+	_terminal_cmd_input.text = ""
+	_terminal_cmd_input.editable = true
+	_terminal_shell.visible = true
+	if run_button:
+		run_button.text = "▶ Execute"
+		run_button.disabled = true
+	_terminal_cmd_input.call_deferred("grab_focus")
+
+func _on_terminal_input_gui(event: InputEvent) -> void:
+	if not (event is InputEventKey and event.pressed):
+		return
+	if _terminal_cmd_history.is_empty():
+		return
+	if event.keycode == KEY_UP:
+		if _terminal_cmd_hist_idx < 0:
+			_terminal_cmd_hist_idx = _terminal_cmd_history.size() - 1
+		else:
+			_terminal_cmd_hist_idx = maxi(0, _terminal_cmd_hist_idx - 1)
+		_terminal_cmd_input.text = _terminal_cmd_history[_terminal_cmd_hist_idx]
+		_terminal_cmd_input.caret_column = _terminal_cmd_input.text.length()
+		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_DOWN:
+		if _terminal_cmd_hist_idx >= 0:
+			_terminal_cmd_hist_idx += 1
+			if _terminal_cmd_hist_idx >= _terminal_cmd_history.size():
+				_terminal_cmd_hist_idx = -1
+				_terminal_cmd_input.text = ""
+			else:
+				_terminal_cmd_input.text = _terminal_cmd_history[_terminal_cmd_hist_idx]
+				_terminal_cmd_input.caret_column = _terminal_cmd_input.text.length()
+			get_viewport().set_input_as_handled()
+
+func _submit_terminal_command() -> void:
+	if not _terminal_cmd_input or is_completed:
+		return
+	var cmd := _terminal_cmd_input.text.strip_edges()
+	if cmd.is_empty():
+		return
+	_terminal_cmd_history.append(cmd)
+	_terminal_cmd_hist_idx = -1
+	_terminal_history_rtl.append_text("[color=#3fb950]%s[/color] [color=#e6edf3]%s[/color]\n" % [_terminal_prompt_str, cmd])
+
+	var low := cmd.to_lower()
+	if low == "clear" or low == "cls":
+		_terminal_history_rtl.clear()
+		_terminal_cmd_input.text = ""
+		run_button.disabled = true
+		return
+	elif low == "help":
+		_terminal_history_rtl.append_text("[color=#8b949e]Built-in commands: help, ls, pwd, whoami, clear\nSolve the task by running the required Django / CLI command.[/color]\n")
+		_terminal_cmd_input.text = ""
+		run_button.disabled = true
+		return
+	elif low == "pwd":
+		_terminal_history_rtl.append_text("[color=#c9d1d9]/home/dev/djq_portal[/color]\n")
+		_terminal_cmd_input.text = ""
+		run_button.disabled = true
+		return
+	elif low == "whoami":
+		_terminal_history_rtl.append_text("[color=#c9d1d9]junior_dev[/color]\n")
+		_terminal_cmd_input.text = ""
+		run_button.disabled = true
+		return
+	elif low == "ls" or low == "dir":
+		var tree_dict: Dictionary = current_challenge.get("project_tree", {})
+		var entries: Array = tree_dict.keys() if not tree_dict.is_empty() else ["manage.py", "portal/", "requirements.txt", ".env"]
+		_terminal_history_rtl.append_text("[color=#79c0ff]%s[/color]\n" % "  ".join(entries))
+		_terminal_cmd_input.text = ""
+		run_button.disabled = true
+		return
+
+	_run_free_type()
 
 # ─── Screen Switching (IDE ↔ Browser) ────────────────────────────────────────
 
@@ -3225,6 +4076,20 @@ func _render_project_tree(tree_dict: Dictionary, highlight_file: String):
 	if not project_tree_view or not project_tree_panel:
 		return
 	project_tree_view.clear()
+	var display_tree := tree_dict.duplicate(true)
+	var has_manage_py := tree_dict.has("manage.py")
+	var has_project_package := tree_dict.get("mysite", null) is Dictionary
+	if has_manage_py and has_project_package:
+		# Show the outer project folder explicitly. Its manage.py and the inner
+		# mysite settings package are siblings inside this project directory.
+		var project_contents: Dictionary = {}
+		for key in tree_dict.keys():
+			if key != "venv":
+				project_contents[key] = tree_dict[key]
+		display_tree = {}
+		if tree_dict.has("venv"):
+			display_tree["venv"] = tree_dict["venv"]
+		display_tree["mysite"] = project_contents
 	
 	var root = project_tree_view.create_item()
 	var current_user = "Player"
@@ -3241,14 +4106,14 @@ func _render_project_tree(tree_dict: Dictionary, highlight_file: String):
 		root_str += "\\Websites"
 	
 	var active_dir = current_challenge.get("active_dir", "")
-	if active_dir == "mysite" or (active_dir != "websites" and current_challenge.has("project_tree") and current_challenge["project_tree"].has("mysite")):
+	if not has_manage_py and (active_dir == "mysite" or (active_dir != "websites" and current_challenge.has("project_tree") and current_challenge["project_tree"].has("mysite"))):
 		root_str += "\\mysite"
 	root_str += ">"
 	
 	root.set_text(0, root_str)
 	root.set_custom_color(0, Color("5c6370"))
 	
-	_build_tree_recursive(tree_dict, root, highlight_file.get_file())
+	_build_tree_recursive(display_tree, root, highlight_file.get_file())
 	root.collapsed = false
 
 func _build_tree_recursive(current_dict: Dictionary, parent_item: TreeItem, highlight_file: String):
@@ -3285,22 +4150,40 @@ func _setup_terminal_prefix_ui():
 	terminal_prefix_label = Label.new()
 	terminal_prefix_label.name = "TerminalPrefixLabel"
 	terminal_prefix_label.visible = false
-	terminal_prefix_label.add_theme_font_size_override("font_size", 13)
-	terminal_prefix_label.add_theme_color_override("font_color", Color("abb2bf"))
+	terminal_prefix_label.add_theme_font_size_override("font_size", 12)
+	terminal_prefix_label.add_theme_color_override("font_color", Color("7ee787"))
 	var code_font = preload("res://Textures/Fonts/JetBrainsMono/JetBrainsMono-Regular.ttf")
 	terminal_prefix_label.add_theme_font_override("font", code_font)
 	
 	var term_style = StyleBoxFlat.new()
-	term_style.bg_color = Color("0d0d0d")
-	term_style.border_color = Color("333333")
+	term_style.bg_color = Color("121a2b")
+	term_style.border_color = Color("2e4a78")
 	term_style.set_border_width_all(1)
-	term_style.border_width_bottom = 0
-	term_style.corner_radius_top_left = 4
-	term_style.corner_radius_top_right = 4
-	term_style.content_margin_left = 8
-	term_style.content_margin_top = 8
-	term_style.content_margin_bottom = 2
+	term_style.border_width_bottom = 1
+	term_style.corner_radius_top_left = 8
+	term_style.corner_radius_top_right = 8
+	term_style.content_margin_left = 12
+	term_style.content_margin_right = 12
+	term_style.content_margin_top = 6
+	term_style.content_margin_bottom = 6
 	terminal_prefix_label.add_theme_stylebox_override("normal", term_style)
-
 	code_vbox.add_child(terminal_prefix_label)
 	code_vbox.move_child(terminal_prefix_label, code_edit.get_index())
+
+func _apply_prof_item_dev_toggle() -> void:
+	if not item_button:
+		return
+	var cid := str(current_challenge.get("id", ""))
+	var is_prof := false
+	for p in ["markup_", "syntax_", "view_", "query_", "token_", "auth_", "rest_"]:
+		if cid.begins_with(p):
+			is_prof = true
+			break
+	if not is_prof:
+		return
+	var cd := get_node_or_null("/root/CharacterData")
+	var allow := true
+	if cd and cd.has_method("is_dev_skip"):
+		allow = bool(cd.is_dev_skip("dev_allow_items_prof", true))
+	item_button.visible = allow
+	item_button.disabled = not allow

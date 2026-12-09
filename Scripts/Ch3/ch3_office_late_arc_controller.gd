@@ -295,7 +295,7 @@ func _restore_stage_quest() -> void:
 			_set_workstation_active(backend_workstation, true)
 			_set_stage(901, "ch9_backend_workstation", "Work with Kenna on Ticket #151 at the Backend Workstation ([F] Use Workstation).", "BackendWorkstation", "2nd Floor")
 		91:
-			_set_stage(91, "ch9_frontend_integration", "Tickets #151 and #152 are complete. Meet Abel on Floor 2 to review the frontend API contract for Ticket #153.", "NPCAbelAbendano", "2nd Floor")
+			_set_stage(91, "ch9_frontend_integration", "Tickets #151 and #152 are complete. Meet Abel on Floor 2 to review the API serializer validation for Ticket #153.", "NPCAbelAbendano", "2nd Floor")
 		911:
 			_set_workstation_active(frontend_workstation, true)
 			_set_stage(911, "ch9_frontend_workstation", "Complete Ticket #153 at the Frontend Workstation beside Abel ([F] Use Workstation).", "FrontendWorkstation", "2nd Floor")
@@ -626,7 +626,7 @@ func _complete_backend_training_workstation() -> void:
 		{"name": "Player", "text": "YES! It's returning 200 OK! All 24 classroom records serialized!"},
 		{"name": "Nathalie Milo", "text": "Keep celebrating, kids, but don't break the desk."}
 	])
-	_set_stage(91, "ch9_frontend_integration", "Tickets #151 and #152 are complete. Meet Abel on Floor 2 to review the frontend API contract for Ticket #153.", "NPCAbelAbendano", "2nd Floor")
+	_set_stage(91, "ch9_frontend_integration", "Tickets #151 and #152 are complete. Meet Abel on Floor 2 to review the API serializer validation for Ticket #153.", "NPCAbelAbendano", "2nd Floor")
 	sequence_running = false
 	_restore_walk_hud()
 
@@ -634,13 +634,11 @@ func _complete_backend_training_workstation() -> void:
 func _chapter_9_frontend(npc: Node2D) -> void:
 	sequence_running = true
 	await _play_bubble(npc, [
-		{"name": "Abel Abendaño", "text": "The backend has a real API contract now."},
-		{"name": "Abel Abendaño", "text": "Let's connect the portal to those response fields."},
-		{"name": "Abel Abendaño", "text": "Don't make up data in the interface."},
-		{"name": "Abel Abendaño", "text": "We'll display student progress and validate the form."},
-		{"name": "Abel Abendaño", "text": "We'll make loading, error, and narrow-screen states clear."},
-		{"name": "Celestina Balon", "text": "I'll verify the behavior against the ticket."},
-		{"name": "Celestina Balon", "text": "I'll make sure the frontend displays the API response correctly."}
+		{"name": "Abel Abendaño", "text": "The backend endpoint is live, but our portal is still receiving out-of-range progress percentages like -5 or 120."},
+		{"name": "Abel Abendaño", "text": "Before the frontend renders anything, the serializer itself needs to reject invalid values."},
+		{"name": "Abel Abendaño", "text": "Let's add field-level validation in ProgressResponseSerializer so progress_percentage stays between 0 and 100."},
+		{"name": "Celestina Balon", "text": "I'll verify the behavior against Ticket #153."},
+		{"name": "Celestina Balon", "text": "Valid percentages should pass cleanly, and anything outside 0 to 100 should raise a ValidationError."}
 	])
 	_set_workstation_active(frontend_workstation, true)
 	_set_stage(911, "ch9_frontend_workstation", "Complete Ticket #153 at the Frontend Workstation beside Abel ([F] Use Workstation).", "FrontendWorkstation", "2nd Floor")
@@ -656,7 +654,7 @@ func _on_frontend_workstation_used(workstation_id: String) -> void:
 	_hide_walk_hud()
 	if player:
 		player.can_move = false
-	await _play_dialogue([{"name": "Abel Abendaño", "text": "Before editing, compare the response contract with the UI's assumptions. Check what the browser actually receives at runtime; the mentor hint can point you toward validation without writing it for you."}])
+	await _play_dialogue([{"name": "Abel Abendaño", "text": "Before editing, check the serializer contract in serializers.py. Incoming progress_percentage values must be validated between 0 and 100 before returning or saving."}])
 	var ticket_succeeded := true
 	if frontend_ticket_batch.is_empty():
 		await _show_placeholder("Chapter 9 — Frontend Integration", "Gameplay Placeholder\nConnect UI components to the sandbox API. Display student progress, add classroom enrollment, connect a form to an endpoint, map response fields, handle loading and validation errors, and check the mobile layout.")
@@ -670,7 +668,7 @@ func _on_frontend_workstation_used(workstation_id: String) -> void:
 	var abel := get_parent().find_child("NPCAbelAbendano", true, false) as Node2D
 	await _play_bubble(abel, [
 		{"name": "Abel Abendaño", "text": "Good work."},
-		{"name": "Abel Abendaño", "text": "You used the agreed API contract and communicated the missing pieces instead of guessing."}
+		{"name": "Abel Abendaño", "text": "Validating progress_percentage right inside ProgressResponseSerializer keeps bad data out of the portal."}
 	])
 	_set_stage(10, "ch10_ojt_evaluation", "Go to the Lead's Office for your OJT evaluation.", "NPCIvanaDanielaGabani")
 	sequence_running = false
@@ -1288,173 +1286,6 @@ func _set_npc_facing(npc: Node2D, direction: String) -> void:
 	var sprite := npc.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 	if sprite and sprite.sprite_frames and sprite.sprite_frames.has_animation("idle_" + direction):
 		sprite.play("idle_" + direction)
-
-
-func _run_ch12_secrets_audit_minigame() -> void:
-	var layer := CanvasLayer.new()
-	layer.layer = 70
-	layer.name = "SecretsAuditOverlay"
-	get_tree().current_scene.add_child(layer)
-
-	var backdrop := ColorRect.new()
-	backdrop.color = Color(0.015, 0.02, 0.04, 0.72)
-	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	backdrop.mouse_filter = Control.MOUSE_FILTER_STOP
-	layer.add_child(backdrop)
-
-	var panel := PanelContainer.new()
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.offset_left = -350
-	panel.offset_right = 350
-	panel.offset_top = -235
-	panel.offset_bottom = 235
-
-	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.055, 0.08, 0.145, 0.98)
-	panel_style.border_color = Color(0.92, 0.42, 0.45, 0.92)
-	panel_style.set_border_width_all(2)
-	panel_style.set_corner_radius_all(12)
-	panel_style.set_content_margin_all(18)
-	panel.add_theme_stylebox_override("panel", panel_style)
-	layer.add_child(panel)
-
-	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
-
-	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 10)
-	panel.add_child(vbox)
-
-	var badge := Label.new()
-	badge.text = "🔐  SECURITY AUDIT  ·  CH 12c  ·  REMOVE EXPOSED SECRET"
-	badge.add_theme_font_override("font", pixel_font)
-	badge.add_theme_font_size_override("font_size", 12)
-	badge.add_theme_color_override("font_color", Color(0.96, 0.56, 0.58))
-	vbox.add_child(badge)
-
-	var title := Label.new()
-	title.text = "Hardcoded AWS key detected in settings.py!"
-	title.add_theme_font_override("font", pixel_font)
-	title.add_theme_font_size_override("font_size", 18)
-	title.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
-	vbox.add_child(title)
-
-	var code_box := PanelContainer.new()
-	var code_style := StyleBoxFlat.new()
-	code_style.bg_color = Color(0.03, 0.045, 0.09, 0.98)
-	code_style.border_color = Color(0.28, 0.42, 0.68, 0.85)
-	code_style.set_border_width_all(1)
-	code_style.set_corner_radius_all(8)
-	code_style.set_content_margin_all(12)
-	code_box.add_theme_stylebox_override("panel", code_style)
-	vbox.add_child(code_box)
-
-	var code_rtl := RichTextLabel.new()
-	code_rtl.bbcode_enabled = true
-	code_rtl.fit_content = true
-	code_rtl.scroll_active = false
-	code_rtl.add_theme_font_override("normal_font", pixel_font)
-	code_rtl.add_theme_font_size_override("normal_font_size", 13)
-	code_rtl.text = "[color=#7dacf0]# settings.py (EXPOSED!)[/color]\n[color=#ff7b72]AWS_SECRET_KEY = \"AKIA-EXPOSED-9942-SECRET\"[/color]\n\n[color=#7dacf0]# .env (gitignored)[/color]\n[color=#8b949e]# empty[/color]"
-	code_box.add_child(code_rtl)
-
-	var prompt_lbl := Label.new()
-	prompt_lbl.text = "Select the secure fix to rotate & isolate the secret:"
-	prompt_lbl.add_theme_font_override("font", pixel_font)
-	prompt_lbl.add_theme_font_size_override("font_size", 13)
-	prompt_lbl.add_theme_color_override("font_color", Color(0.84, 0.9, 1.0))
-	vbox.add_child(prompt_lbl)
-
-	var options_box := VBoxContainer.new()
-	options_box.add_theme_constant_override("separation", 8)
-	vbox.add_child(options_box)
-
-	var feedback_lbl := Label.new()
-	feedback_lbl.visible = false
-	feedback_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	feedback_lbl.add_theme_font_override("font", pixel_font)
-	feedback_lbl.add_theme_font_size_override("font_size", 13)
-	vbox.add_child(feedback_lbl)
-
-	var continue_btn := Button.new()
-	continue_btn.text = "Verify & Continue →"
-	continue_btn.visible = false
-	continue_btn.custom_minimum_size = Vector2(180, 36)
-	continue_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
-	continue_btn.add_theme_font_override("font", pixel_font)
-	continue_btn.add_theme_font_size_override("font_size", 13)
-	vbox.add_child(continue_btn)
-
-	var options := [
-		"Move rotated key to .env and read via os.environ.get(\"AWS_SECRET_KEY\")",
-		"Comment out the line in settings.py and leave it in git history",
-		"Rename the variable to PUBLIC_KEY = \"AKIA-EXPOSED-9942-SECRET\""
-	]
-	var state := {"first_try": true, "done": false}
-
-	for i in range(options.size()):
-		var btn := Button.new()
-		btn.text = "%s)  %s" % [char(65 + i), options[i]]
-		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		btn.custom_minimum_size = Vector2(0, 36)
-		btn.add_theme_font_override("font", pixel_font)
-		btn.add_theme_font_size_override("font_size", 12)
-		btn.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
-
-		var normal := StyleBoxFlat.new()
-		normal.bg_color = Color(0.11, 0.16, 0.27, 0.96)
-		normal.border_color = Color(0.32, 0.48, 0.8, 0.85)
-		normal.set_border_width_all(1)
-		normal.set_corner_radius_all(6)
-		normal.set_content_margin_all(8)
-		var hover := normal.duplicate()
-		hover.bg_color = Color(0.17, 0.25, 0.42, 1.0)
-		btn.add_theme_stylebox_override("normal", normal)
-		btn.add_theme_stylebox_override("hover", hover)
-
-		btn.pressed.connect(func():
-			if state["done"]:
-				return
-			var res_style := StyleBoxFlat.new()
-			res_style.set_border_width_all(2)
-			res_style.set_corner_radius_all(6)
-			res_style.set_content_margin_all(8)
-			if i == 0:
-				state["done"] = true
-				res_style.bg_color = Color(0.1, 0.3, 0.18, 0.98)
-				res_style.border_color = Color(0.35, 0.88, 0.52, 1.0)
-				btn.add_theme_stylebox_override("normal", res_style)
-				btn.add_theme_stylebox_override("hover", res_style)
-				for c in options_box.get_children():
-					if c is Button and c != btn:
-						c.disabled = true
-				panel_style.border_color = Color(0.35, 0.88, 0.52, 0.95)
-				badge.text = "🔐  SECURITY AUDIT  ·  CH 12c  ·  CLEAN"
-				badge.add_theme_color_override("font_color", Color(0.52, 0.92, 0.64))
-				code_rtl.text = "[color=#7dacf0]# settings.py (SECURE)[/color]\n[color=#7ee787]AWS_SECRET_KEY = os.environ.get(\"AWS_SECRET_KEY\")[/color]\n\n[color=#7dacf0]# .env (gitignored ✓)[/color]\n[color=#7ee787]AWS_SECRET_KEY=rot_new_secure_token_***[/color]"
-				var reward := ""
-				if state["first_try"] and character_data and "credits" in character_data:
-					character_data.credits += 15
-					reward = " (+15 Credits)"
-				feedback_lbl.text = "✓ Secret rotated, moved to .env, and gitignored%s!" % reward
-				feedback_lbl.add_theme_color_override("font_color", Color(0.52, 0.92, 0.64))
-				feedback_lbl.visible = true
-				continue_btn.visible = true
-				continue_btn.call_deferred("grab_focus")
-			else:
-				state["first_try"] = false
-				res_style.bg_color = Color(0.32, 0.12, 0.15, 0.96)
-				res_style.border_color = Color(0.92, 0.38, 0.42, 1.0)
-				btn.add_theme_stylebox_override("normal", res_style)
-				btn.disabled = true
-				feedback_lbl.text = "✕ That still exposes the credential — use .env + os.environ.get()!"
-				feedback_lbl.add_theme_color_override("font_color", Color(0.96, 0.52, 0.54))
-				feedback_lbl.visible = true
-		)
-		options_box.add_child(btn)
-
-	await continue_btn.pressed
-	layer.queue_free()
 
 
 func _chapter_12_code_review(npc: Node2D) -> void:
@@ -2098,8 +1929,9 @@ func _run_ch12_secrets_audit_minigame() -> void:
 				badge.add_theme_color_override("font_color", Color(0.52, 0.92, 0.64))
 				code_rtl.text = "[color=#7dacf0]# settings.py (SECURE)[/color]\n[color=#7ee787]AWS_SECRET_KEY = os.environ.get(\"AWS_SECRET_KEY\")[/color]\n\n[color=#7dacf0]# .env (gitignored ✓)[/color]\n[color=#7ee787]AWS_SECRET_KEY=rot_new_secure_token_***[/color]"
 				var reward := ""
-				if state["first_try"] and character_data and "credits" in character_data:
-					character_data.credits += 15
+				var cd := get_node_or_null("/root/CharacterData")
+				if state["first_try"] and cd and "credits" in cd:
+					cd.credits += 15
 					reward = " (+15 Credits)"
 				feedback_lbl.text = "✓ Secret rotated, moved to .env, and gitignored%s!" % reward
 				feedback_lbl.add_theme_color_override("font_color", Color(0.52, 0.92, 0.64))

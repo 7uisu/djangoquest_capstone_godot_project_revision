@@ -183,6 +183,18 @@ border_width_right = 2
 border_width_bottom = 3
 border_color = Color(0.92, 0.72, 0.22, 0.95)
 corner_radius_top_left = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_app_map"]
+bg_color = Color(0.08, 0.24, 0.34, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.28, 0.78, 0.94, 0.95)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
 corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
@@ -531,6 +543,37 @@ theme_override_colors/font_color = Color(0.5, 0.56, 0.68, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 9
 text = "Earned badges"
+horizontal_alignment = 1
+
+[node name="App_map" type="VBoxContainer" parent="ScreenPanel/MainVBox/ContentArea/ContentStack/DesktopView/Center/AppGrid"]
+custom_minimum_size = Vector2(142, 126)
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="IconBtn" type="Button" parent="ScreenPanel/MainVBox/ContentArea/ContentStack/DesktopView/Center/AppGrid/App_map"]
+custom_minimum_size = Vector2(74, 74)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+theme_override_styles/normal = SubResource("StyleBoxFlat_app_map")
+text = "🗺️"
+
+[node name="Title" type="Label" parent="ScreenPanel/MainVBox/ContentArea/ContentStack/DesktopView/Center/AppGrid/App_map"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.88, 0.96, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "Building Map"
+horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="ScreenPanel/MainVBox/ContentArea/ContentStack/DesktopView/Center/AppGrid/App_map"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.56, 0.68, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 9
+text = "Floor layouts & rooms"
 horizontal_alignment = 1
 
 [node name="AppView" type="Control" parent="ScreenPanel/MainVBox/ContentArea/ContentStack"]

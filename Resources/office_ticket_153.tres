@@ -5,29 +5,31 @@
 [resource]
 script = ExtResource("1_ticket")
 issue_number = 153
-title = "Progress cards trust an unvalidated API response"
+title = "Serializer accepts out-of-range progress_percentage"
 reporter_name = "Abel Abendaño"
 reporter_role = "Frontend Developer"
 priority = "High"
 initial_status = "Open"
-labels = PackedStringArray("bug", "frontend", "api", "typescript", "contract")
-description = "Week 7 frontend follow-up to Tickets #151 and #152. The Student Learning Portal progress card assumes the server always sends valid data. Validate the agreed response contract before mapping fields: teacher_name must be a string and progress_percentage must be a number. Do not invent fallback data or silently render a malformed response."
-reproduction_steps = PackedStringArray("Load the progress card with a valid API response.", "Try a response where teacher_name is missing or not a string.", "Try a response where progress_percentage is missing or not numeric.", "Observe that the current client accepts malformed payloads without reporting a contract error.")
-acceptance_criteria = PackedStringArray("Accept teacher_name only when it is a string.", "Accept progress_percentage only when it is a number.", "Throw a clear Invalid progress response error if either field violates the contract.", "Keep the agreed response field names; do not substitute mock data.")
-attachment_heading = "API response contract · progress card"
-attachment_caption = "Expected fields: teacher_name: string and progress_percentage: number. Missing or malformed values must be rejected before rendering."
-challenge_title = "Validate the progress API response"
-challenge_topic = "typescript"
+labels = PackedStringArray("bug", "backend", "api", "drf", "validation")
+description = "Follow-up to Tickets #151 and #152. The Student Learning Portal progress serializer accepts invalid incoming progress_percentage values (such as -10 or 150). Add DRF field-level validation in ProgressResponseSerializer so only integers between 0 and 100 are accepted."
+reproduction_steps = PackedStringArray("Send an API payload with progress_percentage = 50 and observe it succeeds.", "Send a payload with progress_percentage = -5 or 120.", "Observe that ProgressResponseSerializer accepts the out-of-range percentage without raising a ValidationError.")
+acceptance_criteria = PackedStringArray("Implement validate_progress_percentage(self, value) on ProgressResponseSerializer.", "Raise serializers.ValidationError when value is outside 0 to 100.", "Return value when it is valid (0 <= value <= 100).")
+attachment_heading = "DRF serializer validation · ProgressResponseSerializer"
+attachment_caption = "Field contract: progress_percentage must be an integer between 0 and 100 inclusive; invalid payloads must raise serializers.ValidationError."
+challenge_title = "Validate progress_percentage in DRF Serializer"
+challenge_topic = "python"
 challenge_type = "free_type"
 challenge_output_type = "terminal"
-file_name = "progress_contract.ts"
-starter_code = "type ProgressResponse = {\n  teacher_name: string;\n  progress_percentage: number;\n};\n\nfunction parseProgressResponse(data: Record<string, unknown>): ProgressResponse {\n  return {\n    teacher_name: data.teacher_name as string,\n    progress_percentage: data.progress_percentage as number\n  };\n}"
-project_tree = {"student_portal": {"src": {"api": {"progress.ts": ""}, "components": {"ProgressCard.tsx": "", "progress_contract.ts": ""}, "types": {"reports.ts": ""}}}}
-expected_code = "if (typeof data.teacher_name !== \"string\" || typeof data.progress_percentage !== \"number\") {\n    throw new Error(\"Invalid progress response\");\n  }"
-hint = "A TypeScript cast changes only the compiler's assumption; it does not validate runtime JSON. Check both field types before returning the typed response."
+file_name = "serializers.py"
+starter_code = "from rest_framework import serializers\n\nclass ProgressResponseSerializer(serializers.Serializer):\n    teacher_name = serializers.CharField(max_length=100)\n    progress_percentage = serializers.IntegerField()\n\n    def validate_progress_percentage(self, value):\n        # TODO: Ensure progress_percentage is between 0 and 100\n        pass"
+project_tree = {"student_portal": {"manage.py": "", "portal": {"models.py": "", "serializers.py": "", "views.py": "", "urls.py": ""}}}
+expected_code = "    def validate_progress_percentage(self, value):\n        if not (0 <= value <= 100):\n            raise serializers.ValidationError(\"Percentage must be between 0 and 100.\")\n        return value"
+hint = "In Django REST Framework, validate_<field_name>(self, value) validates a single serializer field. Raise serializers.ValidationError if the value is out of range, and return value otherwise."
 mentor_name = "Abel"
-mentor_hint = "The payload arrives as runtime data, regardless of its TypeScript annotation. Consider what you can verify about each required value before trusting it as the response type."
-correct_output = "API contract valid — 24 progress records accepted and ready to render."
-error_output = "ContractError: Progress response is missing a required field or has an invalid field type."
-mission_steps = PackedStringArray("Read the agreed response fields: teacher_name and progress_percentage.", "Validate both values at runtime before returning ProgressResponse.", "Run the contract checks and reject malformed payloads with a clear error.")
-interactive_steps = Array[Dictionary]([{"id":"contract","title":"Inspect the response contract","description":"Review the required teacher_name and progress_percentage fields in the open contract file.","trigger":"file_opened","validator_value":"progress_contract.ts","hint":"The API requires a string teacher name and a numeric progress value."},{"id":"validate","title":"Validate runtime data","description":"Check both field types before returning the typed response.","trigger":"code_contains","validator_value":"typeof\\s+data\\.(teacher_name|progress_percentage)\\s*!==\\s*[\"'](string|number)[\"']","validator_file":"progress_contract.ts","hint":"A type cast does not validate runtime JSON. Use typeof checks for both fields."},{"id":"verify","title":"Run the contract checks","description":"Run the challenge and confirm malformed payloads are rejected with a clear error.","trigger":"run_executed","validator_value":"success","hint":"The passing result confirms the response contract is checked at runtime."}])
+mentor_hint = "Use DRF's field-level validation hook validate_progress_percentage(self, value). Check 0 <= value <= 100, raise serializers.ValidationError when invalid, and return value when valid."
+correct_output = "Serializer validation passed — valid percentages (0-100) accepted and out-of-range payloads rejected with 400 Bad Request."
+error_output = "ValidationError missing: Ensure validate_progress_percentage checks 0 <= value <= 100, raises serializers.ValidationError, and returns value."
+mission_steps = PackedStringArray("Inspect ProgressResponseSerializer in serializers.py.", "Implement validate_progress_percentage(self, value) to reject values outside 0..100 with serializers.ValidationError.", "Return value for valid percentages and run the validation checks.")
+interactive_steps = Array[Dictionary]([{"id":"inspect","title":"Inspect the serializer","description":"Review teacher_name and progress_percentage in serializers.py.","trigger":"file_opened","validator_value":"serializers.py","hint":"Open serializers.py to inspect ProgressResponseSerializer."},{"id":"raise_err","title":"Reject out-of-range values","description":"Check that 0 <= value <= 100 and raise serializers.ValidationError when invalid.","trigger":"code_contains","validator_value":"raise\\s+serializers\\.ValidationError","validator_file":"serializers.py","hint":"Raise serializers.ValidationError(\"Percentage must be between 0 and 100.\") if not (0 <= value <= 100)."},{"id":"return_val","title":"Return valid value","description":"Return value at the end of validate_progress_percentage.","trigger":"code_contains","validator_value":"return\\s+value","validator_file":"serializers.py","hint":"DRF field validators must return the validated value."},{"id":"verify","title":"Run the validation checks","description":"Run the challenge and confirm out-of-range payloads are rejected.","trigger":"run_executed","validator_value":"success","hint":"The passing check confirms valid percentages pass and invalid ones raise ValidationError."}])
+
+source = "Django 6.1 Docs (Ch. 3.21, pp. 758-772) | https://www.django-rest-framework.org/api-guide/serializers/#field-level-validation"

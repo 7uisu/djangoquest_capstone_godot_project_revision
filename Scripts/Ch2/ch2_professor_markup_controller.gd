@@ -391,7 +391,7 @@ func _play_module_1_web_basics(skip_ide: bool):
 			{"q": "Why doesn't the browser just read files from my PC?", "a": "Websites live on remote servers so anyone can access them from any device over the internet."},
 			{"q": "What is inside a server's response?", "a": "Usually an HTML page, CSS/JS assets, or JSON data along with a status code like 200 OK."}
 		],
-		"reference": "Source: Mozilla Developer Network - Web Docs"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.3.1, pp. 266-268) | MDN: https://developer.mozilla.org/en-US/docs/Learn/Getting_started_with_the_web/How_the_Web_works"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -428,7 +428,7 @@ func _play_module_1_web_basics(skip_ide: bool):
 			{"q": "When should I use GET vs POST?", "a": "Use GET to fetch/read a page, and POST when sending user data like login forms or comments."},
 			{"q": "What does HTTP/1.1 mean at the end?", "a": "It specifies the HTTP protocol version the browser and server use to format the request."}
 		],
-		"reference": "Source: Web Development with HTML/CSS/JS (Lemay et al., 2021)"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.3.1, pp. 266-285) | MDN: https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -563,7 +563,7 @@ func _play_module_2_html(skip_ide: bool):
 		],
 		"header": "MODULE 2 — HTML DOCUMENTS",
 		"slide_num": "3 / 10",
-		"reference": "Source: Responsive Web Design with HTML5 & CSS (Frain, 2022)"
+		"reference": "Source: Django 6.1 Docs (Ch. 2.5.3, pp. 47-48) | MDN: https://developer.mozilla.org/en-US/docs/Glossary/Semantics | W3Schools: https://www.w3schools.com/html/html5_semantic_elements.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -601,7 +601,7 @@ func _play_module_2_html(skip_ide: bool):
 			{"q": "Why not just use <div> for everything?", "a": "Screen readers, search engines, and browsers rely on semantic tags like <h1> and <p> to understand page structure."},
 			{"q": "Can a page have multiple <h1> tags?", "a": "Technically yes, but best practice is one main <h1> per page for the primary title."}
 		],
-		"reference": "Source: Responsive Web Design with HTML5 & CSS (Frain, 2022)"
+		"reference": "Source: Django 6.1 Docs (Ch. 2.5.3, pp. 47-48) | MDN: https://developer.mozilla.org/en-US/docs/Glossary/Semantics | W3Schools: https://www.w3schools.com/html/html5_semantic_elements.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -699,7 +699,7 @@ func _play_module_3_css(skip_ide: bool):
 		],
 		"header": "MODULE 3 — CSS BASICS",
 		"slide_num": "5 / 10",
-		"reference": "Source: Responsive Web Design with HTML5 & CSS (Frain, 2022)"
+		"reference": "Source: Django 6.1 Docs (Ch. 2.5.3, pp. 47-48) | MDN: https://developer.mozilla.org/en-US/docs/Glossary/Semantics | W3Schools: https://www.w3schools.com/html/html5_semantic_elements.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -735,7 +735,7 @@ func _play_module_3_css(skip_ide: bool):
 			{"q": "Which one pushes neighboring elements away?", "a": "Margin! Margin is outside the border, so it creates space between separate boxes."},
 			{"q": "Does background color show inside padding?", "a": "Yes! Background color fills content + padding, while margin stays transparent."}
 		],
-		"reference": "Source: Responsive Web Design with HTML5 & CSS (Frain, 2022)"
+		"reference": "Source: Django 6.1 Docs (Ch. 2.5.3, pp. 47-48) | MDN: https://developer.mozilla.org/en-US/docs/Glossary/Semantics | W3Schools: https://www.w3schools.com/html/html5_semantic_elements.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -830,7 +830,7 @@ func _play_module_4_flexbox(skip_ide: bool):
 		],
 		"header": "MODULE 4 — FLEXBOX",
 		"slide_num": "7 / 10",
-		"reference": "Source: MDN Web Docs - HTML & CSS"
+		"reference": "Source: Django 6.1 Docs (Ch. 2.8.1 & 5.6.10, pp. 64-65, 958) | MDN: https://developer.mozilla.org/en-US/docs/Web/CSS | W3Schools: https://www.w3schools.com/css/"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -866,7 +866,7 @@ func _play_module_4_flexbox(skip_ide: bool):
 			{"q": "How do I center vertically too?", "a": "Add align-items: center; alongside justify-content: center; on the flex container."},
 			{"q": "Do I put display: flex on the parent or child?", "a": "Always on the parent container — its direct children automatically become flex items."}
 		],
-		"reference": "Source: MDN Web Docs - HTML & CSS"
+		"reference": "Source: Django 6.1 Docs (Ch. 2.8.1 & 5.6.10, pp. 64-65, 958) | MDN: https://developer.mozilla.org/en-US/docs/Web/CSS | W3Schools: https://www.w3schools.com/css/"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -961,7 +961,7 @@ func _play_module_5_responsiveness(skip_ide: bool):
 		],
 		"header": "MODULE 5 — RESPONSIVENESS",
 		"slide_num": "9 / 10",
-		"reference": "Source: MDN Web Docs - HTML & CSS"
+		"reference": "Source: Django 6.1 Docs (Ch. 2.8.1 & 5.6.10, pp. 64-65, 958) | MDN: https://developer.mozilla.org/en-US/docs/Web/CSS | W3Schools: https://www.w3schools.com/css/"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -995,7 +995,7 @@ func _play_module_5_responsiveness(skip_ide: bool):
 			{"q": "What is a breakpoint?", "a": "A screen width threshold like 600px or 768px where your CSS switches layout rules for mobile vs desktop."},
 			{"q": "Does @media affect desktop screens?", "a": "With max-width: 600px, those rules only apply when the viewport is 600px wide or narrower."}
 		],
-		"reference": "Source: MDN Web Docs - HTML & CSS"
+		"reference": "Source: Django 6.1 Docs (Ch. 2.8.1 & 5.6.10, pp. 64-65, 958) | MDN: https://developer.mozilla.org/en-US/docs/Web/CSS | W3Schools: https://www.w3schools.com/css/"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -1198,6 +1198,14 @@ func _autosave_progress():
 		player.can_move = true
 		player.block_ui_input = false
 		player.set_physics_process(true)
+const CHALLENGE_SOURCES := {
+	"markup_web_basics": "MDN Web Docs (Overview of HTTP) | https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview",
+	"markup_html": "W3Schools HTML Tutorial | https://www.w3schools.com/html/",
+	"markup_css": "W3Schools CSS Box Model | https://www.w3schools.com/css/css_boxmodel.asp",
+	"markup_flexbox": "W3Schools CSS Flexbox | https://www.w3schools.com/css/css3_flexbox.asp",
+	"markup_responsive": "W3Schools CSS Media Queries | https://www.w3schools.com/css/css3_mediaqueries.asp"
+}
+
 func _make_challenge(id: String, title: String, topic: String, file_name: String,
 	code_lines: Array, mission_steps: Array, placeholder: String,
 	expected_answers: Array, correct_output: String, error_output: String,
@@ -1207,6 +1215,7 @@ func _make_challenge(id: String, title: String, topic: String, file_name: String
 
 	return {
 		"id": id,
+		"source": CHALLENGE_SOURCES.get(id, ""),
 		"title": title,
 		"topic": topic,
 		"type": "free_type",
@@ -1344,6 +1353,8 @@ func _run_slide_quick_check(question: String, options: Array, correct_index: int
 
 
 func _show_teaching_slide(slide_data: Dictionary) -> void:
+	if _challenge_canvas and is_instance_valid(_challenge_canvas):
+		_challenge_canvas.visible = false
 	_ensure_teaching_canvas()
 	var img_rect = _teaching_canvas.get_node_or_null("TextureRect")
 	if img_rect:

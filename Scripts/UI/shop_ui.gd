@@ -389,6 +389,10 @@ func _on_buy_pressed(item_id: String):
 	)
 
 	print("[Shop] Purchased %s for %d credits" % [item_def["name"], price])
+	if bool(cd.get("junior_dev_mode_active")):
+		var sm = get_node_or_null("/root/SaveManager")
+		if sm and sm.has_method("save_junior_dev_state"):
+			sm.save_junior_dev_state()
 
 	# Visual feedback — flash the card
 	_refresh()

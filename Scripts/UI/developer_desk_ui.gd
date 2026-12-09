@@ -4,68 +4,80 @@ signal close_requested
 signal tickets_requested
 signal upgrade_purchased(item_id: String, cost: int)
 
+const TUTORIAL_OVERLAY_SCRIPT := preload("res://Scripts/UI/tutorial_overlay.gd")
+
 @export var current_day: int = 1
 @export var currency_amount: int = 2500
 @export var show_all_upgrades_in_preview: bool = false
 
 const ITEM_CONFIG := {
 	"personal_laptop": {
-		"name": "Beefy Dev Laptop",
+		"name": "Beefy Dev Laptop (Big Upgrade)",
 		"cost": 1500,
+		"buff_desc": "+35% Shift Credits, +15% Shift Speed, & +1 Free Hint",
 		"node": "DeskScene/Personal_Laptop",
 		"replaces": "DeskScene/Company_Tower"
 	},
 	"primary_monitor": {
 		"name": "27\" IPS Main Monitor",
 		"cost": 900,
+		"buff_desc": "Vision: Shows target floor & directional arrow to active task",
 		"node": "DeskScene/Personal_PrimaryMonitor",
 		"replaces": "DeskScene/Company_Monitor"
 	},
 	"secondary_monitor": {
 		"name": "Extension Monitor (Vertical)",
 		"cost": 1100,
+		"buff_desc": "Dual-screen setup: +20% Shift Credits & +1 Free Hint",
 		"node": "DeskScene/Personal_SecondaryMonitor",
 		"replaces": ""
 	},
 	"mech_keyboard": {
 		"name": "Mechanical Keyboard",
 		"cost": 450,
+		"buff_desc": "+1 Free OverflowStack Hint & +10% Shift Walk Speed",
 		"node": "DeskScene/Personal_MechanicalKeyboard",
 		"replaces": "DeskScene/Company_Keyboard"
 	},
 	"ergo_mouse": {
 		"name": "Wireless Ergo Mouse",
 		"cost": 300,
+		"buff_desc": "Auto-focuses IDE input & +10% Shift Credits",
 		"node": "DeskScene/Personal_Mouse",
 		"replaces": "DeskScene/Company_Mouse"
 	},
 	"desk_lamp": {
 		"name": "Architect Desk Lamp",
 		"cost": 300,
+		"buff_desc": "Warm task lighting: +10% Shift Credit payout",
 		"node": "DeskScene/Personal_DeskLamp",
 		"replaces": ""
 	},
 	"desk_plant": {
 		"name": "Monstera Desk Plant",
 		"cost": 200,
+		"buff_desc": "Calm focus bonus: +10% Shift Credit payout",
 		"node": "DeskScene/Personal_DeskPlant",
 		"replaces": ""
 	},
 	"rubber_duck": {
 		"name": "Debug Rubber Duck",
 		"cost": 150,
+		"buff_desc": "+1 Free OverflowStack Hint per coding challenge",
 		"node": "DeskScene/Personal_RubberDuck",
 		"replaces": ""
 	},
 	"headphones": {
 		"name": "Studio Headphones",
 		"cost": 550,
+		"buff_desc": "Focus sprint zone: +15% Shift Walk Speed",
 		"node": "DeskScene/Personal_Headphones",
 		"replaces": ""
 	},
 	"nameplate": {
 		"name": "Junior Dev Nameplate",
 		"cost": 250,
+		"buff_desc": "Official DJQ badge: +15% Shift Credits & HUD Rank title",
 		"node": "DeskScene/Personal_RankNameplate",
 		"replaces": ""
 	},
@@ -80,7 +92,6 @@ var _duck_bounce_tween: Tween = null
 @onready var close_button: Button = $HUD/TopBar/Margin/HBox/CloseButton
 @onready var tickets_button: Button = $HUD/ActionDock/HBox/TicketsButton
 @onready var shop_button: Button = $HUD/ActionDock/HBox/ShopButton
-@onready var preview_toggle_button: Button = $HUD/ActionDock/HBox/PreviewToggleButton
 @onready var shop_drawer: PanelContainer = $HUD/ShopDrawer
 @onready var shop_list: VBoxContainer = $HUD/ShopDrawer/Margin/VBox/Scroll/ItemList
 @onready var shop_close_button: Button = $HUD/ShopDrawer/Margin/VBox/Header/ShopCloseButton
@@ -106,13 +117,13 @@ func _ready() -> void:
 	if close_button:
 		close_button.pressed.connect(_on_close_pressed)
 	if tickets_button:
+		tickets_button.text = "▶ Start Shift"
 		tickets_button.pressed.connect(func(): tickets_requested.emit())
 	if shop_button:
+		shop_button.text = "Desk Upgrades"
 		shop_button.pressed.connect(_toggle_shop_drawer)
 	if shop_close_button:
 		shop_close_button.pressed.connect(func(): shop_drawer.visible = false)
-	if preview_toggle_button:
-		preview_toggle_button.pressed.connect(_on_preview_toggle_pressed)
 	if duck_node:
 		duck_node.gui_input.connect(_on_duck_gui_input)
 
@@ -120,6 +131,45 @@ func _ready() -> void:
 		shop_drawer.visible = false
 
 	_refresh_ui()
+	_maybe_show_desk_spotlight()
+
+
+func _maybe_show_desk_spotlight() -> void:
+	var cd := get_node_or_null("/root/CharacterData")
+	if not cd or bool(cd.get("junior_dev_desk_tutorial_seen")):
+		return
+	cd.junior_dev_desk_tutorial_seen = true
+	var sm := get_node_or_null("/root/SaveManager")
+	if sm and sm.has_method("save_junior_dev_state"):
+		sm.save_junior_dev_state()
+
+	var tutorial := CanvasLayer.new()
+	tutorial.name = "DeskContextualSpotlight"
+	tutorial.set_script(TUTORIAL_OVERLAY_SCRIPT)
+	tutorial.layer = 150
+	tutorial.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(tutorial)
+	await get_tree().process_frame
+	tutorial.start_tutorial([
+		{
+			"text": "Welcome to your Backend Developer Desk! This is your home base on the 2nd Floor Backend Room.",
+			"highlight_node": day_label,
+			"tooltip_side": "bottom"
+		},
+		{
+			"text": "Desk Upgrades: Spend Credits earned from shifts to upgrade your PC & gear for permanent Shift buffs.",
+			"highlight_node": shop_button,
+			"tooltip_side": "top"
+		},
+		{
+			"text": "Start Shift: Clock in and pick Easy, Medium, or Hard to solve Django field incidents & GetHub tickets!",
+			"highlight_node": tickets_button,
+			"tooltip_side": "top"
+		}
+	])
+	await tutorial.tutorial_finished
+	if is_instance_valid(tutorial):
+		tutorial.queue_free()
 
 
 func _process(delta: float) -> void:
@@ -200,14 +250,7 @@ func _refresh_ui() -> void:
 	if day_label:
 		day_label.text = "DAY %d  •  JUNIOR DEVELOPER DESK" % current_day
 	if currency_label:
-		currency_label.text = "₱ %d" % currency_amount
-	if preview_toggle_button:
-		var any_hidden := false
-		for item_id in ITEM_CONFIG.keys():
-			if not owned_upgrades.get(item_id, false):
-				any_hidden = true
-				break
-		preview_toggle_button.text = "Preview Personal Setup" if any_hidden else "Reset to Company Gear"
+		currency_label.text = "%d Credits" % currency_amount
 
 	for item_id in ITEM_CONFIG.keys():
 		var cfg: Dictionary = ITEM_CONFIG[item_id]
@@ -240,22 +283,32 @@ func _rebuild_shop_list() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 
+		var info_col := VBoxContainer.new()
+		info_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		info_col.add_theme_constant_override("separation", 2)
+
 		var name_lbl := Label.new()
 		name_lbl.text = cfg["name"]
-		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		name_lbl.add_theme_font_size_override("font_size", 13)
-		row.add_child(name_lbl)
+		info_col.add_child(name_lbl)
+
+		var buff_lbl := Label.new()
+		buff_lbl.text = str(cfg.get("buff_desc", ""))
+		buff_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		buff_lbl.add_theme_font_size_override("font_size", 11)
+		buff_lbl.add_theme_color_override("font_color", Color(0.55, 0.85, 0.96))
+		info_col.add_child(buff_lbl)
+
+		row.add_child(info_col)
 
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(96, 28)
+		btn.custom_minimum_size = Vector2(96, 32)
+		btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		if is_owned:
-			btn.text = "Equipped"
-			btn.pressed.connect(func():
-				owned_upgrades[item_id] = false
-				_refresh_ui()
-			)
+			btn.text = "Owned ✓"
+			btn.disabled = true
 		else:
-			btn.text = "₱ %d" % cost
+			btn.text = "%d Cr" % cost
 			btn.disabled = currency_amount < cost
 			btn.pressed.connect(func():
 				if currency_amount >= cost:
@@ -273,17 +326,6 @@ func _toggle_shop_drawer() -> void:
 		shop_drawer.visible = not shop_drawer.visible
 		if shop_drawer.visible:
 			_rebuild_shop_list()
-
-
-func _on_preview_toggle_pressed() -> void:
-	var any_hidden := false
-	for item_id in ITEM_CONFIG.keys():
-		if not owned_upgrades.get(item_id, false):
-			any_hidden = true
-			break
-	for item_id in ITEM_CONFIG.keys():
-		owned_upgrades[item_id] = any_hidden
-	_refresh_ui()
 
 
 func _on_close_pressed() -> void:

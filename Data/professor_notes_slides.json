@@ -348,9 +348,10 @@
 				"Creating an app isn't enough — you must [b]register[/b] it",
 				"[b]settings.py[/b] contains your project's configuration",
 				"[b]INSTALLED_APPS[/b] is the list of active apps",
-				"If your app isn't here, [b]Django ignores it[/b]"
+				"Use the app's AppConfig dotted path to select its configuration class",
+				"Use the class declared in blog/apps.py; its exact name and capitalization matter"
 			],
-			"code": "# settings.py\nINSTALLED_APPS = [\n    'django.contrib.admin',\n    'django.contrib.auth',\n    'blog',  # <-- Your new app!\n]",
+			"code": "# settings.py\nINSTALLED_APPS = [\n    'django.contrib.admin',\n    'django.contrib.auth',\n    # Add the dotted path to the class declared in blog/apps.py.\n]",
 			"header": "MODULE 1 — PROJECT SETUP",
 			"header_icon": "🐍",
 			"slide_num": "7 / 17"

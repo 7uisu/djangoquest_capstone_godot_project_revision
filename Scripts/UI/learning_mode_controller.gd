@@ -24,7 +24,8 @@ var dialogue_box = null
 var current_professor_select = null
 
 func _ready():
-	_grant_learning_mode_skip_items()
+	if not (character_data and not str(character_data.get("learning_return_scene")).is_empty()):
+		_grant_learning_mode_skip_items()
 	# Show intro explanation when learning mode starts
 	_show_learning_intro()
 
@@ -131,6 +132,17 @@ func _on_start_lesson_choice(choice_index: int, professor_name: String):
 		enable_professor_selector()
 
 func _on_back_pressed():
+	var return_scene := ""
+	if character_data and not str(character_data.get("learning_return_scene")).is_empty():
+		return_scene = str(character_data.learning_return_scene)
+		character_data.learning_return_scene = ""
+	if not return_scene.is_empty():
+		var st := get_node_or_null("/root/SceneTransition")
+		if st and st.has_method("transition_to_scene"):
+			st.transition_to_scene(return_scene, Vector2.ZERO, "none", 0.4, 0.4)
+		else:
+			get_tree().change_scene_to_file(return_scene)
+		return
 	# Return to main menu
 	get_tree().change_scene_to_file("res://Scenes/UI/main_menu.tscn")
 

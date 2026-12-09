@@ -42,6 +42,8 @@ class_name GetHubTicket
 	}
 }
 @export var expected_code: String = "flex-wrap: wrap;"
+@export var extra_expected_answers: PackedStringArray = []
+@export var source: String = ""
 @export_multiline var hint: String = "The container is already a flex row. Which flex property allows its children to move onto another line when there is not enough room?"
 @export_multiline var correct_output: String = "PASS  Mobile cards stay within the viewport.\nPASS  Desktop row layout is preserved.\nHTTP 200 OK — ready for QA review."
 @export_multiline var error_output: String = "FAIL  Mobile cards still overflow. Check the flex container's wrapping behavior."
@@ -68,6 +70,10 @@ class_name GetHubTicket
 
 func build_challenge() -> Dictionary:
 	var ticket_id := "office_gethub_%d" % issue_number
+	var answers: Array = [expected_code]
+	for extra in extra_expected_answers:
+		if not extra.is_empty() and not answers.has(extra):
+			answers.append(extra)
 	var challenge := {
 		"id": ticket_id,
 		"topic": challenge_topic,
@@ -79,9 +85,10 @@ func build_challenge() -> Dictionary:
 		"active_file": file_name,
 		"files": {file_name: starter_code},
 		"project_tree": project_tree,
-		"expected_answers": [expected_code],
+		"expected_answers": answers,
 		"mission_steps": mission_steps,
 		"interactive_steps": interactive_steps,
+		"source": source,
 		"hint": hint,
 		"mentor_name": mentor_name,
 		"mentor_hint": mentor_hint,

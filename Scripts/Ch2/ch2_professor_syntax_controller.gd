@@ -347,7 +347,7 @@ func _play_module_1_python_basics(skip_ide: bool):
 		],
 		"header": "MODULE 1 — PYTHON BASICS",
 		"slide_num": "1 / 6",
-		"reference": "Source: Python Crash Course (Matthes, 2023)"
+		"reference": "Source: Python Module 1 (Lessons 1-6, pp. 11-39) | Python Docs: https://docs.python.org/3/tutorial/ | W3Schools: https://www.w3schools.com/python/"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -387,7 +387,7 @@ func _play_module_1_python_basics(skip_ide: bool):
 		],
 		"header": "MODULE 1 — PYTHON BASICS",
 		"slide_num": "2 / 6",
-		"reference": "Source: Python Crash Course (Matthes, 2023)"
+		"reference": "Source: Python Module 1 (Lessons 1-6, pp. 11-39) | Python Docs: https://docs.python.org/3/tutorial/ | W3Schools: https://www.w3schools.com/python/"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -433,6 +433,7 @@ func _play_module_1_python_basics(skip_ide: bool):
 			"Indent the next line and use the print function."
 		]
 	)
+	ch_data["validation_mode"] = "server_ast"
 	
 	ch_data["project_tree"] = {"loops.py": "file", "student.py": "file", "api_call.py": "file"}
 	ui.load_challenge(ch_data)
@@ -485,7 +486,7 @@ func _play_module_1_python_basics(skip_ide: bool):
 		],
 		"header": "MODULE 1 — PYTHON BASICS",
 		"slide_num": "2 / 6",
-		"reference": "Source: Python Crash Course (Matthes, 2023)"
+		"reference": "Source: Python Module 1 (Lessons 1-6, pp. 11-39) | Python Docs: https://docs.python.org/3/tutorial/ | W3Schools: https://www.w3schools.com/python/"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -532,7 +533,7 @@ func _play_module_2_oop(skip_ide: bool):
 		],
 		"header": "MODULE 2 — OOP",
 		"slide_num": "3 / 6",
-		"reference": "Source: Python Crash Course (Matthes, 2023)"
+		"reference": "Source: Python Module 1 (Lessons 1-6, pp. 11-39) | Python Docs: https://docs.python.org/3/tutorial/ | W3Schools: https://www.w3schools.com/python/"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -573,7 +574,7 @@ func _play_module_2_oop(skip_ide: bool):
 		],
 		"header": "MODULE 2 — OOP",
 		"slide_num": "4 / 6",
-		"reference": "Source: Python Crash Course (Matthes, 2023)"
+		"reference": "Source: Python Module 1 (Lessons 1-6, pp. 11-39) | Python Docs: https://docs.python.org/3/tutorial/ | W3Schools: https://www.w3schools.com/python/"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -670,7 +671,7 @@ func _play_module_3_http_requests(skip_ide: bool):
 		],
 		"header": "MODULE 3 — HTTP & REQUESTS",
 		"slide_num": "5 / 6",
-		"reference": "Source: Official Python Documentation"
+		"reference": "Source: Python Module 1 (Lesson 7, pp. 40-42) | Django 6.1 Docs (Ch. 3.3.3, pp. 284-285) | https://docs.python.org/3/"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -707,7 +708,7 @@ func _play_module_3_http_requests(skip_ide: bool):
 		],
 		"header": "MODULE 3 — HTTP & REQUESTS",
 		"slide_num": "6 / 6",
-		"reference": "Source: requests.readthedocs.io"
+		"reference": "Source: Python Module 1 (Lesson 7, pp. 40-42) | https://requests.readthedocs.io/en/latest/ | W3Schools: https://www.w3schools.com/python/module_requests.asp"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -787,6 +788,12 @@ func _play_module_3_http_requests(skip_ide: bool):
 #  HELPERS
 # ══════════════════════════════════════════════════════════════════════
 
+const CHALLENGE_SOURCES := {
+	"syntax_loops": "Python Module 1 (Lesson 2, pp. 19-21) | https://docs.python.org/3/tutorial/controlflow.html#for-statements",
+	"syntax_oop": "Python Module 1 (Lesson 6, pp. 35-38) | https://docs.python.org/3/tutorial/classes.html",
+	"syntax_requests": "Python Module 1 (Lesson 7, pp. 40-42) | https://requests.readthedocs.io/en/latest/"
+}
+
 func _make_challenge(id: String, title: String, topic: String, file_name: String,
 	code_lines: Array, mission_steps: Array, placeholder: String,
 	expected_answers: Array, correct_output: String, error_output: String,
@@ -796,6 +803,7 @@ func _make_challenge(id: String, title: String, topic: String, file_name: String
 
 	return {
 		"id": id,
+		"source": CHALLENGE_SOURCES.get(id, ""),
 		"title": title,
 		"topic": topic,
 		"type": "free_type",
@@ -931,6 +939,8 @@ func _run_slide_quick_check(question: String, options: Array, correct_index: int
 
 
 func _show_teaching_slide(slide_data: Dictionary) -> void:
+	if _challenge_canvas and is_instance_valid(_challenge_canvas):
+		_challenge_canvas.visible = false
 	_ensure_teaching_canvas()
 	var img_rect = _teaching_canvas.get_node_or_null("TextureRect")
 	if img_rect:

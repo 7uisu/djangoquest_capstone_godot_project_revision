@@ -1420,13 +1420,6 @@ theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 13
 text = "Desk Upgrades"
 
-[node name="PreviewToggleButton" type="Button" parent="HUD/ActionDock/HBox"]
-custom_minimum_size = Vector2(170, 32)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 13
-text = "Preview Personal Setup"
-
 [node name="ShopDrawer" type="PanelContainer" parent="HUD"]
 visible = false
 layout_mode = 1

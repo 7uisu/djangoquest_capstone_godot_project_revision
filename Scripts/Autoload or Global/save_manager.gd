@@ -4,6 +4,7 @@ extends Node
 
 const GUEST_SAVE_FILE: String = "user://guest_save.json"
 const LEGACY_ACCOUNT_SAVE_FILE: String = "user://account_save.json"
+const JUNIOR_DEV_GUEST_FILE: String = "user://junior_dev_save.json"
 
 signal save_completed(success: bool, message: String)
 signal load_completed(success: bool)
@@ -22,6 +23,10 @@ func save_game(block_player: bool = false, blocking_message: String = "Saving pr
 	var cd = get_node_or_null("/root/CharacterData")
 	if not cd:
 		emit_signal("save_completed", false, "CharacterData not found.")
+		return
+	if "junior_dev_mode_active" in cd and cd.junior_dev_mode_active:
+		save_junior_dev_state()
+		emit_signal("save_completed", true, "Junior Dev progress saved.")
 		return
 
 	var save_data: Dictionary = cd.to_save_dict()
@@ -190,6 +195,16 @@ func promote_guest_to_account() -> void:
 
 		print("SaveManager: Promoted guest save to account '%s'." % ApiManager.get_username())
 
+	# Also migrate guest Junior Dev progress if account does not have one yet
+	if FileAccess.file_exists(JUNIOR_DEV_GUEST_FILE):
+		var acct_jd_path := _get_junior_dev_save_path()
+		if acct_jd_path != JUNIOR_DEV_GUEST_FILE and not FileAccess.file_exists(acct_jd_path):
+			var jd_guest := _read_json(JUNIOR_DEV_GUEST_FILE)
+			if not jd_guest.is_empty():
+				_write_json(acct_jd_path, jd_guest)
+				load_junior_dev_meta()
+				print("SaveManager: Promoted guest Junior Dev progress to '%s'." % acct_jd_path)
+
 
 func has_guest_save() -> bool:
 	return FileAccess.file_exists(GUEST_SAVE_FILE)
@@ -226,6 +241,7 @@ func _ready():
 		ApiManager.save_downloaded.connect(_on_save_downloaded)
 	if not ApiManager.save_uploaded.is_connected(_on_save_uploaded):
 		ApiManager.save_uploaded.connect(_on_save_uploaded)
+	load_junior_dev_meta()
 
 func _on_save_downloaded(success: bool, data: Dictionary):
 	_cloud_check_in_progress = false
@@ -388,3 +404,154 @@ func _read_json(path: String) -> Dictionary:
 	if result == null or not result is Dictionary:
 		return {}
 	return result
+
+
+# ─── Isolated Junior Web Dev Gamemode Save ───────────────────────────────────
+
+func _get_junior_dev_save_path() -> String:
+	if ApiManager.is_logged_in():
+		var uname: String = ApiManager.get_username().strip_edges().to_lower()
+		var safe := ""
+		for ch in uname:
+			if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") or ch == "_" or ch == "-":
+				safe += ch
+			else:
+				safe += "_"
+		if not safe.is_empty():
+			return "user://junior_dev_save_%s.json" % safe
+	return JUNIOR_DEV_GUEST_FILE
+
+func load_junior_dev_meta() -> void:
+	var cd := get_node_or_null("/root/CharacterData")
+	if not cd:
+		return
+	var data := _read_json(_get_junior_dev_save_path())
+	if data.is_empty():
+		cd.junior_dev_mode_unlocked = false
+		cd.junior_dev_unlock_popup_seen = false
+		return
+	cd.junior_dev_mode_unlocked = bool(data.get("junior_dev_mode_unlocked", false))
+	cd.junior_dev_unlock_popup_seen = bool(data.get("junior_dev_unlock_popup_seen", false))
+	cd.junior_dev_desk_tutorial_seen = bool(data.get("junior_dev_desk_tutorial_seen", false))
+
+func unlock_junior_dev_mode() -> void:
+	var cd := get_node_or_null("/root/CharacterData")
+	if not cd:
+		return
+	var existing := _read_json(_get_junior_dev_save_path())
+	var already_unlocked := bool(existing.get("junior_dev_mode_unlocked", false))
+	if already_unlocked:
+		# 2nd+ Story Mode playthrough: preserve existing Junior Dev progress
+		cd.junior_dev_mode_unlocked = true
+		cd.junior_dev_unlock_popup_seen = bool(existing.get("junior_dev_unlock_popup_seen", true))
+		cd.credits = int(existing.get("credits", 0))
+		cd.endgame_shift_day = int(existing.get("endgame_shift_day", 1))
+		cd.endgame_shifts_completed = int(existing.get("endgame_shifts_completed", 0))
+		cd.endgame_desk_upgrades = existing.get("endgame_desk_upgrades", {}).duplicate(true)
+		_write_json(_get_junior_dev_save_path(), existing)
+		return
+
+	cd.junior_dev_mode_unlocked = true
+	cd.junior_dev_unlock_popup_seen = false
+	cd.junior_dev_desk_tutorial_seen = false
+	cd.credits = 0
+	cd.endgame_shift_day = 1
+	cd.endgame_shifts_completed = 0
+	cd.endgame_desk_upgrades = {}
+	cd.endgame_modules_cleared = []
+	cd.endgame_promotion_rank = ""
+	cd.endgame_last_checkin_day = 0
+	cd.endgame_last_pr_day = 0
+	cd.endgame_last_warmup_day = 0
+	cd.endgame_espresso_active = false
+	var inv := get_node_or_null("/root/InventoryManager")
+	if inv and inv.has_method("clear"):
+		inv.clear()
+	save_junior_dev_state()
+
+func save_junior_dev_state() -> void:
+	var cd := get_node_or_null("/root/CharacterData")
+	if not cd:
+		return
+	var inv_items: Array = []
+	var inv := get_node_or_null("/root/InventoryManager")
+	if inv and inv.has_method("get_items"):
+		for item in inv.get_items():
+			var ipath := ""
+			if item.get("icon") and item["icon"] is Texture2D:
+				ipath = item["icon"].resource_path
+			inv_items.append({
+				"id": item["id"],
+				"name": item["name"],
+				"description": item.get("description", ""),
+				"quantity": item.get("quantity", 1),
+				"icon_path": ipath
+			})
+	var payload := {
+		"junior_dev_mode_unlocked": cd.junior_dev_mode_unlocked,
+		"junior_dev_unlock_popup_seen": cd.junior_dev_unlock_popup_seen,
+		"junior_dev_desk_tutorial_seen": cd.junior_dev_desk_tutorial_seen,
+		"credits": cd.credits,
+		"endgame_shift_day": cd.endgame_shift_day,
+		"endgame_shifts_completed": cd.endgame_shifts_completed,
+		"endgame_desk_upgrades": cd.endgame_desk_upgrades.duplicate(true),
+		"endgame_modules_cleared": cd.endgame_modules_cleared.duplicate(),
+		"endgame_promotion_rank": cd.endgame_promotion_rank,
+		"endgame_last_checkin_day": cd.endgame_last_checkin_day,
+		"endgame_last_pr_day": cd.endgame_last_pr_day,
+		"endgame_last_warmup_day": cd.endgame_last_warmup_day,
+		"endgame_espresso_active": cd.endgame_espresso_active,
+		"inventory": inv_items
+	}
+	_write_json(_get_junior_dev_save_path(), payload)
+
+func load_junior_dev_session() -> bool:
+	var cd := get_node_or_null("/root/CharacterData")
+	if not cd:
+		return false
+	var data := _read_json(_get_junior_dev_save_path())
+	cd.junior_dev_mode_active = true
+	cd.endgame_shift_active = false
+	cd.endgame_shift_tickets_done = 0
+	cd.endgame_shift_emergency_floor = 0
+	cd.endgame_shift_tasks = []
+	cd.endgame_shift_task_index = 0
+	cd.endgame_return_pos = Vector2.ZERO
+	cd.endgame_has_return_pos = false
+	cd.learning_return_scene = ""
+	cd.ch3_has_green_badge = true
+	cd.ch3_has_blue_badge = true
+	if not data.is_empty():
+		cd.junior_dev_mode_unlocked = bool(data.get("junior_dev_mode_unlocked", true))
+		cd.junior_dev_unlock_popup_seen = bool(data.get("junior_dev_unlock_popup_seen", true))
+		cd.junior_dev_desk_tutorial_seen = bool(data.get("junior_dev_desk_tutorial_seen", false))
+		cd.credits = int(data.get("credits", 0))
+		cd.endgame_shift_day = int(data.get("endgame_shift_day", 1))
+		cd.endgame_shifts_completed = int(data.get("endgame_shifts_completed", 0))
+		cd.endgame_desk_upgrades = data.get("endgame_desk_upgrades", {}).duplicate(true)
+		cd.endgame_modules_cleared = data.get("endgame_modules_cleared", []).duplicate()
+		cd.endgame_promotion_rank = str(data.get("endgame_promotion_rank", ""))
+		cd.endgame_last_checkin_day = int(data.get("endgame_last_checkin_day", 0))
+		cd.endgame_last_pr_day = int(data.get("endgame_last_pr_day", 0))
+		cd.endgame_last_warmup_day = int(data.get("endgame_last_warmup_day", 0))
+		cd.endgame_espresso_active = bool(data.get("endgame_espresso_active", false))
+	var inv := get_node_or_null("/root/InventoryManager")
+	if inv and inv.has_method("clear"):
+		inv.clear()
+		for item in data.get("inventory", []):
+			var item_id := str(item.get("id", ""))
+			var icon: Texture2D = null
+			if item_id != "" and CodingItems.ITEMS.has(item_id):
+				icon = CodingItems.get_icon(item_id)
+			elif str(item.get("icon_path", "")) != "":
+				var tex = load(str(item["icon_path"]))
+				if tex is Texture2D:
+					icon = tex
+			inv.add_item(
+				item_id,
+				str(item.get("name", "")),
+				str(item.get("description", "")),
+				icon,
+				int(item.get("quantity", 1))
+			)
+	return true

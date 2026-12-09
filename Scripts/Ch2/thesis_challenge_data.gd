@@ -5,12 +5,62 @@
 extends RefCounted
 class_name ThesisChallengeData
 
+const PANELIST_SOURCES := {
+	1: [
+		{"title": "Python virtual environments", "url": "https://www.w3schools.com/django/django_create_environment.php"},
+		{"title": "Django installation guide", "url": "https://docs.djangoproject.com/en/6.1/intro/install/"},
+		{"title": "W3Schools: Install Django", "url": "https://www.w3schools.com/django/django_install_django.php"},
+		{"title": "django-admin startproject", "url": "https://docs.djangoproject.com/en/6.1/ref/django-admin/#startproject"},
+		{"title": "W3Schools: Create a project", "url": "https://www.w3schools.com/django/django_create_project.php"},
+		{"title": "django-admin startapp", "url": "https://docs.djangoproject.com/en/6.1/ref/django-admin/#startapp"},
+		{"title": "W3Schools: Create an app", "url": "https://www.w3schools.com/django/django_create_app.php"},
+		{"title": "django-admin runserver", "url": "https://docs.djangoproject.com/en/6.1/ref/django-admin/#runserver"}
+	],
+	2: [
+		{"title": "Django model fields", "url": "https://docs.djangoproject.com/en/6.1/ref/models/fields/"},
+		{"title": "W3Schools: Django models", "url": "https://www.w3schools.com/django/django_models.php"},
+		{"title": "Django making queries", "url": "https://docs.djangoproject.com/en/6.1/topics/db/queries/"},
+		{"title": "W3Schools: QuerySets", "url": "https://www.w3schools.com/django/django_queryset.php"},
+		{"title": "Django migrations", "url": "https://docs.djangoproject.com/en/6.1/topics/migrations/"},
+		{"title": "Django field lookups", "url": "https://docs.djangoproject.com/en/6.1/ref/models/querysets/#field-lookups"},
+		{"title": "W3Schools: QuerySet filter", "url": "https://www.w3schools.com/django/django_queryset_filter.php"},
+		{"title": "Django model Meta options", "url": "https://docs.djangoproject.com/en/6.1/ref/models/options/"},
+		{"title": "W3Schools: QuerySet order_by", "url": "https://www.w3schools.com/django/django_queryset_orderby.php"},
+		{"title": "Django ModelForms", "url": "https://docs.djangoproject.com/en/6.1/topics/forms/modelforms/"},
+		{"title": "W3Schools: Django forms", "url": "https://www.w3schools.com/django/django_forms.php"},
+		{"title": "Django QuerySet delete", "url": "https://docs.djangoproject.com/en/6.1/ref/models/querysets/#delete"},
+		{"title": "W3Schools: Update and delete", "url": "https://www.w3schools.com/django/django_update_model.php"},
+		{"title": "Django related objects", "url": "https://docs.djangoproject.com/en/6.1/ref/models/relations/"},
+		{"title": "Django admin site", "url": "https://docs.djangoproject.com/en/6.1/ref/contrib/admin/"},
+		{"title": "W3Schools: Django admin", "url": "https://www.w3schools.com/django/django_admin.php"}
+	],
+	3: [
+		{"title": "Django template language", "url": "https://docs.djangoproject.com/en/6.1/topics/templates/"},
+		{"title": "W3Schools: Django templates", "url": "https://www.w3schools.com/django/django_templates.php"},
+		{"title": "Django migrations", "url": "https://docs.djangoproject.com/en/6.1/topics/migrations/"},
+		{"title": "W3Schools: Django models", "url": "https://www.w3schools.com/django/django_models.php"},
+		{"title": "Django INSTALLED_APPS setting", "url": "https://docs.djangoproject.com/en/6.1/ref/settings/#installed-apps"},
+		{"title": "W3Schools: Create a Django app", "url": "https://www.w3schools.com/django/django_create_app.php"},
+		{"title": "Django URL dispatcher", "url": "https://docs.djangoproject.com/en/6.1/topics/http/urls/"},
+		{"title": "Django models", "url": "https://docs.djangoproject.com/en/6.1/topics/db/models/"},
+		{"title": "Django making queries", "url": "https://docs.djangoproject.com/en/6.1/topics/db/queries/"},
+		{"title": "Django shortcuts: render()", "url": "https://docs.djangoproject.com/en/6.1/topics/http/shortcuts/"},
+		{"title": "W3Schools: Django views", "url": "https://www.w3schools.com/django/django_views.php"},
+		{"title": "Django login_required decorator", "url": "https://docs.djangoproject.com/en/6.1/topics/auth/default/#the-login-required-decorator"},
+		{"title": "Django REST Framework function-based views", "url": "https://www.django-rest-framework.org/api-guide/views/#function-based-views"},
+		{"title": "W3Schools: Django REST Framework", "url": "https://www.w3schools.com/django/django_rest.php"},
+		{"title": "Django REST Framework TokenAuthentication", "url": "https://www.django-rest-framework.org/api-guide/authentication/#tokenauthentication"}
+	]
+}
+
 static func get_challenges(panelist_index: int) -> Array:
+	var list: Array = []
 	match panelist_index:
-		1: return _panelist_1_challenges()
-		2: return _panelist_2_challenges()
-		3: return _panelist_3_challenges()
+		1: list = _panelist_1_challenges()
+		2: list = _panelist_2_challenges()
+		3: list = _panelist_3_challenges()
 		_: return []
+	return list
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # PANELIST 1 — Cruz (The Setup Specialist): 5 Free-Type (Django Project Setup)
@@ -386,19 +436,17 @@ static func _panelist_3_challenges() -> Array:
 				"    'django.contrib.auth',",
 				"    'django.contrib.contenttypes',",
 				"    'django.contrib.sessions',",
-				"    # BUG: the app 'blog' is missing from INSTALLED_APPS",
+				"    # BUG: the app's explicit AppConfig path is missing",
 				"]",
 			],
 			"mission_steps": [
-				"Add 'blog' to the INSTALLED_APPS list.",
-				"Type only the missing line: 'blog',",
+				"Add the blog app's explicit AppConfig dotted path to INSTALLED_APPS.",
+				"Find the AppConfig class in blog/apps.py; its name and capitalization matter.",
 			],
 			"placeholder": "Type the missing line...",
 			"expected_answers": [
-				"'blog',",
-				"\"blog\",",
-				"'blog'",
-				"\"blog\"",
+				"    'blog.apps.BlogConfig',",
+				"    \"blog.apps.BlogConfig\",",
 			],
 			"correct_output": "✅ App registered in INSTALLED_APPS!",
 			"error_output": "❌ Incorrect. Check the format for registering apps.",

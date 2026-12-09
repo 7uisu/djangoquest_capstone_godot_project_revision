@@ -36,6 +36,7 @@ func _ready():
 		tutorial_manager.page_collected.connect(_on_page_collected)
 	update_pages_label()
 	update_player_name_label()
+	play_idle_animation(current_dir)
 	# Instance inventory UI (available on every map)
 	if inventory_ui_scene:
 		inventory_ui = inventory_ui_scene.instantiate()
@@ -69,6 +70,9 @@ func _physics_process(delta):
 	var speed = MOVEMENT_SPEED
 	if Input.is_action_pressed("sprint"):
 		speed *= SPRINT_MULTIPLIER
+	var cd = get_node_or_null("/root/CharacterData")
+	if cd and bool(cd.get("endgame_shift_active")) and cd.has_method("get_shift_speed_multiplier"):
+		speed *= cd.get_shift_speed_multiplier()
 
 	# --- Velocity with acceleration / deceleration ---
 	var target_velocity = direction.normalized() * speed if direction != Vector2.ZERO else Vector2.ZERO

@@ -3,10 +3,13 @@ extends Control
 
 var ChallengePickerUI = preload("res://Scenes/Games/challenge_picker_ui.tscn")
 var EnrollPopupScene = preload("res://Scenes/UI/enroll_popup.tscn")
+var ChallengeTestBrowserScene = preload("res://Scenes/UI/challenge_test_browser.tscn")
 var _loading_overlay = null
 var _settings_overlay: Control = null
 var _dev_overlay: Control = null
 var _dev_button: Button = null
+var _dev_unlock_sequence_index: int = 0
+var _dev_unlock_last_key_time_msec: int = 0
 
 @onready var continue_button: Button = $MenuScroll/MenuCenter/VBoxContainer/PrimaryButtons/ContinueButton
 @onready var story_button: Button = $MenuScroll/MenuCenter/VBoxContainer/PrimaryButtons/StoryButton
@@ -58,6 +61,7 @@ func _ready():
 
 	_create_dev_mode_button()
 	_build_settings_popup()
+	_setup_junior_dev_mode_ui()
 
 	# ── Set up Continue button ────────────────────────────────────────
 	var sm = get_node_or_null("/root/SaveManager")
@@ -125,11 +129,17 @@ func _hide_loading() -> void:
 	_loading_overlay = null
 
 func _on_continue_pressed():
+	var cd = get_node_or_null("/root/CharacterData")
+	if cd:
+		cd.junior_dev_mode_active = false
 	var sm = get_node_or_null("/root/SaveManager")
 	if sm:
 		sm.load_game()
 
 func _on_story_pressed():
+	var cd = get_node_or_null("/root/CharacterData")
+	if cd:
+		cd.junior_dev_mode_active = false
 	var sm = get_node_or_null("/root/SaveManager")
 	if sm and sm.has_save():
 		CustomConfirm.prompt(
@@ -166,6 +176,123 @@ func _on_settings_pressed() -> void:
 
 func _on_testing_pressed():
 	get_tree().change_scene_to_file("res://Scenes/Ch3/Shop and NPC Testing/main_office_3_floor_map_testing_shop_and_npc_challenges.tscn")
+
+var _junior_dev_button: Button = null
+
+func _setup_junior_dev_mode_ui() -> void:
+	var sm = get_node_or_null("/root/SaveManager")
+	if sm and sm.has_method("load_junior_dev_meta"):
+		sm.load_junior_dev_meta()
+	var cd = get_node_or_null("/root/CharacterData")
+	if not cd:
+		return
+
+	var vbox := get_node_or_null("MenuScroll/MenuCenter/VBoxContainer")
+	var mode_box := get_node_or_null("MenuScroll/MenuCenter/VBoxContainer/ModeButtons")
+	if vbox and not _junior_dev_button:
+		_junior_dev_button = Button.new()
+		_junior_dev_button.name = "JuniorDevModeButton"
+		_junior_dev_button.text = "Junior Web Dev Gamemode"
+		_junior_dev_button.custom_minimum_size = Vector2(320, 40)
+		_junior_dev_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		if challenge_button:
+			var f = challenge_button.get_theme_font("font")
+			if f:
+				_junior_dev_button.add_theme_font_override("font", f)
+			_junior_dev_button.add_theme_font_size_override("font_size", challenge_button.get_theme_font_size("font_size"))
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color(0.11, 0.28, 0.22, 0.96)
+		st.border_color = Color(0.32, 0.85, 0.56, 0.95)
+		st.set_border_width_all(2)
+		st.set_corner_radius_all(8)
+		_junior_dev_button.add_theme_stylebox_override("normal", st)
+		var hv := st.duplicate()
+		hv.bg_color = Color(0.16, 0.38, 0.30, 1.0)
+		_junior_dev_button.add_theme_stylebox_override("hover", hv)
+		_junior_dev_button.add_theme_color_override("font_color", Color(0.90, 1.0, 0.94))
+		_junior_dev_button.pressed.connect(_on_junior_dev_pressed)
+		vbox.add_child(_junior_dev_button)
+		if mode_box:
+			vbox.move_child(_junior_dev_button, mode_box.get_index() + 1)
+
+	var unlocked := bool(cd.get("junior_dev_mode_unlocked"))
+	var popup_seen := bool(cd.get("junior_dev_unlock_popup_seen"))
+	if _junior_dev_button:
+		_junior_dev_button.visible = unlocked and popup_seen
+	if unlocked and not popup_seen:
+		call_deferred("_show_junior_dev_unlock_popup")
+
+func _show_junior_dev_unlock_popup() -> void:
+	var overlay := CanvasLayer.new()
+	overlay.layer = 120
+	add_child(overlay)
+
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.72)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(dim)
+
+	var panel := PanelContainer.new()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	panel.offset_left = -250
+	panel.offset_right = 250
+	panel.offset_top = -125
+	panel.offset_bottom = 125
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.06, 0.09, 0.16, 0.98)
+	st.border_color = Color(0.32, 0.85, 0.56, 0.98)
+	st.set_border_width_all(2)
+	st.set_corner_radius_all(12)
+	st.set_content_margin_all(22)
+	panel.add_theme_stylebox_override("panel", st)
+	overlay.add_child(panel)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 14)
+	panel.add_child(vb)
+
+	var title := Label.new()
+	title.text = "🎉 STORY MODE COMPLETE!"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 20)
+	title.add_theme_color_override("font_color", Color(0.45, 0.95, 0.68))
+	vb.add_child(title)
+
+	var body := Label.new()
+	body.text = "Congratulations for finishing Story Mode!\nYou unlocked the Junior Web Dev Gamemode.\n\nYour credits have been reset for your new career at DJQ Corp."
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_theme_font_size_override("font_size", 14)
+	body.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
+	vb.add_child(body)
+
+	var ok_btn := Button.new()
+	ok_btn.text = "Awesome!"
+	ok_btn.custom_minimum_size = Vector2(150, 38)
+	ok_btn.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ok_btn.pressed.connect(func():
+		var cd = get_node_or_null("/root/CharacterData")
+		if cd:
+			cd.junior_dev_unlock_popup_seen = true
+		var sm = get_node_or_null("/root/SaveManager")
+		if sm and sm.has_method("save_junior_dev_state"):
+			sm.save_junior_dev_state()
+		if _junior_dev_button:
+			_junior_dev_button.visible = true
+		overlay.queue_free()
+	)
+	vb.add_child(ok_btn)
+
+func _on_junior_dev_pressed() -> void:
+	var sm = get_node_or_null("/root/SaveManager")
+	if sm and sm.has_method("load_junior_dev_session"):
+		sm.load_junior_dev_session()
+	var target := "res://Scenes/End Game Office/office_floor_ground.tscn"
+	var st := get_node_or_null("/root/SceneTransition")
+	if st and st.has_method("transition_to_scene"):
+		st.transition_to_scene(target, Vector2.ZERO, "none", 0.5, 0.5)
+	else:
+		get_tree().change_scene_to_file(target)
 
 func _on_enroll_pressed():
 	var popup = EnrollPopupScene.instantiate()
@@ -373,29 +500,52 @@ func _get_audio_manager() -> Node:
 
 func _input(event: InputEvent) -> void:
 	if not visible or get_tree().current_scene != self:
+		_dev_unlock_sequence_index = 0
 		return
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.ctrl_pressed and event.shift_pressed and not event.alt_pressed and event.keycode in [KEY_D, KEY_J, KEY_Q]:
-			if Input.is_key_pressed(KEY_D) and Input.is_key_pressed(KEY_J) and Input.is_key_pressed(KEY_Q):
-				var cd := get_node_or_null("/root/CharacterData")
-				if cd:
-					cd.dev_mode_unlocked = not cd.dev_mode_unlocked
-					if _dev_button:
-						_dev_button.visible = cd.dev_mode_unlocked
-				elif _dev_button:
-					_dev_button.visible = not _dev_button.visible
-				get_viewport().set_input_as_handled()
+	if not (event is InputEventKey):
+		return
+	var key_event := event as InputEventKey
+	if not key_event.pressed or key_event.echo:
+		return
+	if not key_event.ctrl_pressed or not key_event.shift_pressed or key_event.alt_pressed:
+		_dev_unlock_sequence_index = 0
+		return
+
+	var now_msec := Time.get_ticks_msec()
+	if now_msec - _dev_unlock_last_key_time_msec > 3000:
+		_dev_unlock_sequence_index = 0
+	_dev_unlock_last_key_time_msec = now_msec
+
+	var expected_keys := [KEY_D, KEY_J, KEY_Q]
+	if key_event.keycode != expected_keys[_dev_unlock_sequence_index]:
+		_dev_unlock_sequence_index = 1 if key_event.keycode == KEY_D else 0
+		return
+
+	_dev_unlock_sequence_index += 1
+	if _dev_unlock_sequence_index < expected_keys.size():
+		return
+	_dev_unlock_sequence_index = 0
+
+	var cd := get_node_or_null("/root/CharacterData")
+	if cd:
+		cd.dev_mode_unlocked = not cd.dev_mode_unlocked
+		if _dev_button:
+			_dev_button.visible = cd.dev_mode_unlocked
+	elif _dev_button:
+		_dev_button.visible = not _dev_button.visible
+	get_viewport().set_input_as_handled()
 
 
 func _create_dev_mode_button() -> void:
-	var footer := get_node_or_null("MenuScroll/MenuCenter/VBoxContainer/FooterButtons")
-	if not footer:
+	var vbox := get_node_or_null("MenuScroll/MenuCenter/VBoxContainer")
+	if not vbox:
 		return
 	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
 	_dev_button = Button.new()
 	_dev_button.name = "DevModeButton"
 	_dev_button.text = "🛠 Developer Mode"
-	_dev_button.custom_minimum_size = Vector2(165, 36)
+	_dev_button.custom_minimum_size = Vector2(320, 36)
+	_dev_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_dev_button.add_theme_font_override("font", pixel_font)
 	_dev_button.add_theme_font_size_override("font_size", 13)
 	_dev_button.add_theme_color_override("font_color", Color(0.98, 0.85, 0.45))
@@ -414,7 +564,7 @@ func _create_dev_mode_button() -> void:
 	var cd := get_node_or_null("/root/CharacterData")
 	_dev_button.visible = bool(cd and cd.dev_mode_unlocked)
 	_dev_button.pressed.connect(_open_dev_mode_overlay)
-	footer.add_child(_dev_button)
+	vbox.add_child(_dev_button)
 
 
 func _open_dev_mode_overlay() -> void:
@@ -492,11 +642,19 @@ func _open_dev_mode_overlay() -> void:
 	header.add_child(close_btn)
 
 	var sub := Label.new()
-	sub.text = "Toggle any skip ON / OFF (Hotkey: Ctrl + Shift + D + J + Q)"
+	sub.text = "ON skips the labeled content on your next visit. Hold Ctrl + Shift, then tap D, J, Q to unlock."
 	sub.add_theme_font_override("font", pixel_font)
 	sub.add_theme_font_size_override("font_size", 12)
 	sub.add_theme_color_override("font_color", Color(0.65, 0.74, 0.88))
 	vbox.add_child(sub)
+
+	var test_code_btn := Button.new()
+	test_code_btn.name = "TestAllCodeButton"
+	test_code_btn.text = "Test All Story & Endgame Code"
+	test_code_btn.custom_minimum_size = Vector2(0, 36)
+	style_action.call(test_code_btn, Color(0.10, 0.22, 0.30, 0.98), Color(0.30, 0.72, 0.90, 0.92), Color(0.82, 0.94, 1.0))
+	test_code_btn.pressed.connect(_open_challenge_test_browser)
+	vbox.add_child(test_code_btn)
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -510,32 +668,21 @@ func _open_dev_mode_overlay() -> void:
 	var items := [
 		{ "key": "shs_quiz", "label": "Ch 1 • SHS Professor Quiz" },
 		{ "key": "spaghetti_ide", "label": "Ch 1 • Spaghetti Guy IDE" },
-		{ "key": "prof_markup", "label": "Ch 2 • Prof. Markup IDE" },
-		{ "key": "prof_syntax", "label": "Ch 2 • Prof. Syntax IDE" },
-		{ "key": "prof_view", "label": "Ch 2 • Prof. View IDE" },
-		{ "key": "prof_query", "label": "Ch 2 • Prof. Query IDE" },
-		{ "key": "prof_auth", "label": "Ch 2 • Prof. Auth IDE" },
-		{ "key": "prof_token", "label": "Ch 2 • Prof. Token IDE" },
-		{ "key": "prof_rest", "label": "Ch 2 • Prof. REST IDE" },
+		{ "key": "prof_markup", "label": "Ch 2 • Skip Prof. Markup Course" },
+		{ "key": "prof_syntax", "label": "Ch 2 • Skip Prof. Syntax Course" },
+		{ "key": "prof_view", "label": "Ch 2 • Skip Prof. View Course" },
+		{ "key": "prof_query", "label": "Ch 2 • Skip Prof. Query Course" },
+		{ "key": "prof_auth", "label": "Ch 2 • Skip Prof. Auth Course" },
+		{ "key": "prof_token", "label": "Ch 2 • Skip Prof. Token Course" },
+		{ "key": "prof_rest", "label": "Ch 2 • Skip Prof. REST Course" },
 		{ "key": "student_quiz", "label": "Ch 2 • 5-Student Sequences" },
 		{ "key": "thesis_panel", "label": "Ch 2 • Thesis Defense Panelists" },
 		{ "key": "college_all", "label": "Ch 2 • Skip All College Map Flags" },
-		{ "key": "dev_allow_items", "label": "Items • Allow in Prof / Panelist / Office" },
+		{ "key": "dev_allow_items_prof", "label": "Items • Allow in Professors" },
+		{ "key": "dev_allow_items_panelist", "label": "Items • Allow in Thesis Panelists" },
 	]
 
 	var toggle_buttons: Array = []
-	var style_toggle := func(btn: Button, is_on: bool):
-		btn.text = "ON" if is_on else "OFF"
-		var st := StyleBoxFlat.new()
-		st.bg_color = Color(0.12, 0.34, 0.2, 0.98) if is_on else Color(0.22, 0.12, 0.14, 0.96)
-		st.border_color = Color(0.35, 0.88, 0.52, 1.0) if is_on else Color(0.75, 0.34, 0.38, 0.9)
-		st.set_border_width_all(1)
-		st.set_corner_radius_all(6)
-		st.set_content_margin_all(4)
-		btn.add_theme_stylebox_override("normal", st)
-		btn.add_theme_stylebox_override("hover", st)
-		btn.add_theme_color_override("font_color", Color(0.75, 0.98, 0.82) if is_on else Color(0.98, 0.72, 0.74))
-
 	for item in items:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
@@ -552,12 +699,8 @@ func _open_dev_mode_overlay() -> void:
 		t_btn.custom_minimum_size = Vector2(68, 28)
 		t_btn.add_theme_font_override("font", pixel_font)
 		t_btn.add_theme_font_size_override("font_size", 12)
-		style_toggle.call(t_btn, cd.is_dev_skip(k))
-		t_btn.pressed.connect(func():
-			var next_val: bool = not cd.is_dev_skip(k)
-			cd.dev_skips[k] = next_val
-			style_toggle.call(t_btn, next_val)
-		)
+		_style_dev_toggle(t_btn, cd.is_dev_skip(k))
+		t_btn.pressed.connect(_on_dev_skip_toggle_pressed.bind(k, t_btn))
 		row.add_child(t_btn)
 		list_box.add_child(row)
 		toggle_buttons.append({"key": k, "btn": t_btn})
@@ -597,7 +740,7 @@ func _open_dev_mode_overlay() -> void:
 	all_off.pressed.connect(func():
 		for tb in toggle_buttons:
 			cd.dev_skips[tb["key"]] = false
-			style_toggle.call(tb["btn"], false)
+			_style_dev_toggle(tb["btn"], false)
 	)
 	footer.add_child(all_off)
 
@@ -608,6 +751,33 @@ func _open_dev_mode_overlay() -> void:
 	all_on.pressed.connect(func():
 		for tb in toggle_buttons:
 			cd.dev_skips[tb["key"]] = true
-			style_toggle.call(tb["btn"], true)
+			_style_dev_toggle(tb["btn"], true)
 	)
 	footer.add_child(all_on)
+
+
+func _open_challenge_test_browser() -> void:
+	var browser := ChallengeTestBrowserScene.instantiate()
+	add_child(browser)
+
+
+func _on_dev_skip_toggle_pressed(skip_key: String, toggle_button: Button) -> void:
+	var cd := get_node_or_null("/root/CharacterData")
+	if not cd:
+		return
+	var enabled: bool = not cd.is_dev_skip(skip_key)
+	cd.dev_skips[skip_key] = enabled
+	_style_dev_toggle(toggle_button, enabled)
+
+
+func _style_dev_toggle(toggle_button: Button, enabled: bool) -> void:
+	toggle_button.text = "ON" if enabled else "OFF"
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.12, 0.34, 0.2, 0.98) if enabled else Color(0.22, 0.12, 0.14, 0.96)
+	style.border_color = Color(0.35, 0.88, 0.52, 1.0) if enabled else Color(0.75, 0.34, 0.38, 0.9)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	style.set_content_margin_all(4)
+	toggle_button.add_theme_stylebox_override("normal", style)
+	toggle_button.add_theme_stylebox_override("hover", style)
+	toggle_button.add_theme_color_override("font_color", Color(0.75, 0.98, 0.82) if enabled else Color(0.98, 0.72, 0.74))

@@ -289,8 +289,8 @@ func _play_teaching_sequence():
 	# ─── Part 1: Introduction ──────────────────────────────────────────
 	_show_teaching_image_fullscreen(SLIDES + "TeacherFacingStudentStanding.png")
 	_set_slide_faq([
-		{ "q": "Why start with Python's history?", "a": "Knowing why Python was built helps you understand why its syntax is so clean and beginner-friendly." },
-		{ "q": "Will this be on the quiz?", "a": "Yes! Pay attention to the highlighted yellow terms — creators, dates, and key concepts." }
+		{ "q": "Why start with Python's history?", "a": "Knowing why Python was built helps you understand why its syntax is so clean and beginner-friendly.", "source": "Python Module 1 (Lesson 1, pp. 6-9) | https://docs.python.org/3/tutorial/appetite.html" },
+		{ "q": "Will this be on the quiz?", "a": "Yes! Pay attention to the highlighted yellow terms — creators, dates, and key concepts.", "source": "Python Module 1 (Lesson 1, pp. 6-9) | https://docs.python.org/3/tutorial/appetite.html" }
 	])
 	
 	if dialogue_box:
@@ -304,8 +304,8 @@ func _play_teaching_sequence():
 	# ─── Part 2: Creator & Origins (Quiz Q1, Q3, Q6) ─────────────────────
 	_change_teaching_image(SLIDES + "TeacherFacingStudentPointingAtBoard.png")
 	_set_slide_faq([
-		{ "q": "Who created Python again?", "a": "Guido van Rossum, a Dutch programmer, started creating Python in December 1989." },
-		{ "q": "What was the ABC language?", "a": "ABC was a teaching language Guido worked on earlier; it inspired Python's indentation and clean syntax." }
+		{ "q": "Who created Python again?", "a": "Guido van Rossum, a Dutch programmer, started creating Python in December 1989.", "source": "Python Module 1 (Lesson 1, pp. 6-7) | https://docs.python.org/3/faq/general.html" },
+		{ "q": "What was the ABC language?", "a": "ABC was a teaching language Guido worked on earlier; it inspired Python's indentation and clean syntax.", "source": "Python Module 1 (Lesson 1, pp. 6-7) | https://docs.python.org/3/faq/general.html" }
 	])
 	
 	if dialogue_box:
@@ -370,8 +370,8 @@ func _play_teaching_sequence():
 	# ─── Part 3: The Name (Quiz Q2) ───────────────────────────────────
 	_change_teaching_image(SLIDES + "TeacherFacingWWhiteboardLookingAtStudents1.png")
 	_set_slide_faq([
-		{ "q": "Why Monty Python?", "a": "Guido wanted a short, unique, and slightly mysterious name — and he loved the comedy troupe Monty Python." },
-		{ "q": "Why is the logo two snakes then?", "a": "Because 'python' is a snake in real life, the community adopted snake mascots later, even though the name came from comedy." }
+		{ "q": "Why Monty Python?", "a": "Guido wanted a short, unique, and slightly mysterious name — and he loved the comedy troupe Monty Python.", "source": "Python Crash Course (Matthes, 2023, Ch. 1, p. 3) | https://docs.python.org/3/faq/general.html" },
+		{ "q": "Why is the logo two snakes then?", "a": "Because 'python' is a snake in real life, the community adopted snake mascots later, even though the name came from comedy.", "source": "Python Crash Course (Matthes, 2023, Ch. 1, p. 3) | https://docs.python.org/3/faq/general.html" }
 	])
 	
 	if dialogue_box:
@@ -409,14 +409,15 @@ func _play_teaching_sequence():
 			"Guido van Rossum's pet"
 		],
 		1,
-		"Guido named it after the British comedy show Monty Python's Flying Circus!"
+		"Guido named it after the British comedy show Monty Python's Flying Circus!",
+		"Python Crash Course (Matthes, 2023, Ch. 1, p. 3) | https://docs.python.org/3/faq/general.html"
 	)
 	
 	# ─── Part 4: Design Goals, Zen, and Foundation (Quiz Q4, Q7, Q8, Q9) ───────────────────────────────
 	_change_teaching_image(SLIDES + "TeacherFacingWWhiteboardLookingAtStudents2.png")
 	_set_slide_faq([
-		{ "q": "What is The Zen of Python?", "a": "It's 19 guiding principles (like 'Simple is better than complex') written by Tim Peters. You can even type `import this` in Python!" },
-		{ "q": "What does the PSF do?", "a": "The Python Software Foundation is the non-profit that manages Python's open-source license, conferences, and community." }
+		{ "q": "What is The Zen of Python?", "a": "It's 19 guiding principles (like 'Simple is better than complex') written by Tim Peters. You can even type `import this` in Python!", "source": "Python Module 1 (Lessons 1 & 7, pp. 6, 40-42) | https://peps.python.org/pep-0020/" },
+		{ "q": "What does the PSF do?", "a": "The Python Software Foundation is the non-profit that manages Python's open-source license, conferences, and community.", "source": "Python Software Foundation | https://www.python.org/psf/" }
 	])
 	
 	if dialogue_box:
@@ -448,8 +449,8 @@ func _play_teaching_sequence():
 	# ─── Part 5: Python Today (Quiz Q5, Q10) ───────────────────────────────
 	_change_teaching_image(SLIDES + "TeacherFacingWWhiteboardLookingAtStudents3.png")
 	_set_slide_faq([
-		{ "q": "How does NASA use Python?", "a": "NASA uses Python for scientific computing, data analysis, and automating spacecraft/mission workflows." },
-		{ "q": "What is Django used for?", "a": "Django is a high-level Python web framework used to build fast, secure backends — just like what you'll build in DjangoQuest!" }
+		{ "q": "How does NASA use Python?", "a": "NASA uses Python for scientific computing, data analysis, and automating spacecraft/mission workflows.", "source": "Python Module 1 (Lesson 1, pp. 7-8) | https://www.python.org/success-stories/" },
+		{ "q": "What is Django used for?", "a": "Django is a high-level Python web framework used to build fast, secure backends — just like what you'll build in DjangoQuest!", "source": "Django 6.1 Docs (Ch. 2.1, p. 7) | https://docs.djangoproject.com/en/6.1/intro/overview/" }
 	])
 	
 	if dialogue_box:
@@ -486,7 +487,8 @@ func _play_teaching_sequence():
 			"Laravel"
 		],
 		0,
-		"Django is Python's famous full-featured web development framework!"
+		"Django is Python's famous full-featured web development framework!",
+		"Django 6.1 Official Documentation Manual (pp. 7-12) | https://docs.djangoproject.com/en/6.1/"
 	)
 	
 	# ─── Part 6: Wrap-up & Quiz Announcement ──────────────────────────
@@ -496,7 +498,7 @@ func _play_teaching_sequence():
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
 			{ "name": "Professor", "text": "Alright class, that wraps up our lesson on [color=#f0c674]Python's history[/color]!" },
-			{ "name": "Professor", "text": "The references for today's lesson are from [color=#f0c674]Python Crash Course (Matthes, 2023)[/color] and the official Python Documentation." },
+			{ "name": "Professor", "text": "The foundational concepts are from our [color=#f0c674]Computer Programming 1 Course Module[/color], while the extra history and lore come from [color=#f0c674]Python Crash Course (Matthes, 2023)[/color] and the official [color=#f0c674]Python Documentation[/color]!" },
 			{ "name": "Professor", "text": "Now, let's see how well you were paying attention..." },
 			{ "name": "Professor", "text": "Time for a quick [color=#f0c674]quiz[/color]! Good luck!" }
 		])
@@ -1090,9 +1092,46 @@ func _toggle_ask_prof_overlay() -> void:
 	answer_lbl.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0))
 	answer_panel.add_child(answer_lbl)
 
+	var source_panel := PanelContainer.new()
+	source_panel.visible = false
+	var src_style := StyleBoxFlat.new()
+	src_style.bg_color = Color(0.08, 0.12, 0.22, 0.92)
+	src_style.border_color = Color(0.30, 0.46, 0.74, 0.7)
+	src_style.set_border_width_all(1)
+	src_style.set_corner_radius_all(6)
+	src_style.set_content_margin_all(8)
+	source_panel.add_theme_stylebox_override("panel", src_style)
+	vbox.add_child(source_panel)
+
+	var src_hbox := HBoxContainer.new()
+	src_hbox.add_theme_constant_override("separation", 8)
+	source_panel.add_child(src_hbox)
+
+	var src_lbl := Label.new()
+	src_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	src_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	src_lbl.add_theme_font_override("font", pixel_font)
+	src_lbl.add_theme_font_size_override("font_size", 11)
+	src_lbl.add_theme_color_override("font_color", Color(0.68, 0.80, 0.98))
+	src_hbox.add_child(src_lbl)
+
+	var src_url_state := {"url": ""}
+	var src_btn := Button.new()
+	src_btn.text = "📖 Open Link"
+	src_btn.visible = false
+	src_btn.custom_minimum_size = Vector2(92, 24)
+	src_btn.add_theme_font_override("font", pixel_font)
+	src_btn.add_theme_font_size_override("font_size", 11)
+	src_btn.pressed.connect(func():
+		if not src_url_state["url"].is_empty():
+			OS.shell_open(src_url_state["url"])
+	)
+	src_hbox.add_child(src_btn)
+
 	for item in _current_faq:
 		var q_text := str(item.get("q", ""))
 		var a_text := str(item.get("a", ""))
+		var s_text := str(item.get("source", ""))
 		var q_btn := Button.new()
 		q_btn.text = "💬  " + q_text
 		q_btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -1115,11 +1154,23 @@ func _toggle_ask_prof_overlay() -> void:
 		q_btn.pressed.connect(func():
 			answer_lbl.text = "👨‍🏫 " + a_text
 			answer_panel.visible = true
+			if not s_text.is_empty():
+				src_lbl.text = "📖 Source: " + s_text
+				source_panel.visible = true
+				var rx := RegEx.new()
+				src_url_state["url"] = ""
+				if rx.compile("https?://[^\\s\\|\\)\\]]+") == OK:
+					var m := rx.search(s_text)
+					if m:
+						src_url_state["url"] = m.get_string()
+				src_btn.visible = not src_url_state["url"].is_empty()
+			else:
+				source_panel.visible = false
 		)
 		questions_box.add_child(q_btn)
 
 
-func _run_shs_quick_check(question: String, options: Array, correct_index: int, explanation: String = "") -> void:
+func _run_shs_quick_check(question: String, options: Array, correct_index: int, explanation: String = "", source: String = "") -> void:
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
 			{ "name": "Professor", "text": "Before we move on, let's do a quick check on what we just covered!" }
@@ -1193,6 +1244,48 @@ func _run_shs_quick_check(question: String, options: Array, correct_index: int, 
 	continue_btn.add_theme_font_override("font", pixel_font)
 	continue_btn.add_theme_font_size_override("font_size", 13)
 	_style_header_pill(continue_btn)
+	var src_panel := PanelContainer.new()
+	src_panel.visible = false
+	var src_st := StyleBoxFlat.new()
+	src_st.bg_color = Color(0.08, 0.12, 0.22, 0.92)
+	src_st.border_color = Color(0.30, 0.46, 0.74, 0.7)
+	src_st.set_border_width_all(1)
+	src_st.set_corner_radius_all(6)
+	src_st.set_content_margin_all(8)
+	src_panel.add_theme_stylebox_override("panel", src_st)
+	vbox.add_child(src_panel)
+
+	var src_hbox := HBoxContainer.new()
+	src_hbox.add_theme_constant_override("separation", 8)
+	src_panel.add_child(src_hbox)
+
+	var src_lbl := Label.new()
+	src_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	src_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	src_lbl.add_theme_font_override("font", pixel_font)
+	src_lbl.add_theme_font_size_override("font_size", 11)
+	src_lbl.add_theme_color_override("font_color", Color(0.68, 0.80, 0.98))
+	src_hbox.add_child(src_lbl)
+
+	var src_url := ""
+	var rx := RegEx.new()
+	if not source.is_empty() and rx.compile("https?://[^\\s\\|\\)\\]]+") == OK:
+		var m := rx.search(source)
+		if m:
+			src_url = m.get_string()
+
+	var src_btn := Button.new()
+	src_btn.text = "📖 Open Link"
+	src_btn.visible = false
+	src_btn.custom_minimum_size = Vector2(92, 24)
+	src_btn.add_theme_font_override("font", pixel_font)
+	src_btn.add_theme_font_size_override("font_size", 11)
+	src_btn.pressed.connect(func():
+		if not src_url.is_empty():
+			OS.shell_open(src_url)
+	)
+	src_hbox.add_child(src_btn)
+
 	vbox.add_child(continue_btn)
 
 	var state := { "first_try": true, "done": false }
@@ -1241,6 +1334,10 @@ func _run_shs_quick_check(question: String, options: Array, correct_index: int, 
 				feedback_lbl.text = "✓ Correct%s! %s" % [reward_note, explanation]
 				feedback_lbl.add_theme_color_override("font_color", Color(0.52, 0.92, 0.64))
 				feedback_lbl.visible = true
+				if not source.strip_edges().is_empty():
+					src_lbl.text = "📖 Source: " + source.strip_edges()
+					src_panel.visible = true
+					src_btn.visible = not src_url.is_empty()
 				continue_btn.visible = true
 				continue_btn.call_deferred("grab_focus")
 			else:

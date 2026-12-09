@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 signal finished(success: bool, issue_number: int)
+signal ticket_closed(issue_number: int)
 
 @export var tickets: Array[Resource] = []
 
@@ -46,7 +47,8 @@ func _ready() -> void:
 			_statuses[int(ticket.get("issue_number"))] = str(ticket.get("initial_status"))
 	_populate_ticket_list()
 	if not tickets.is_empty():
-		_select_ticket(0)
+		var first_open := _find_next_open_ticket()
+		_select_ticket(first_open if first_open >= 0 else 0)
 	else:
 		_show_empty_state()
 	if not get_tree().root.has_meta("gethub_context_tutorial_shown") and not tickets.is_empty():
@@ -299,6 +301,7 @@ func _on_submit_pressed() -> void:
 		return
 	var issue_number: int = int(_selected_ticket.get("issue_number"))
 	_statuses[issue_number] = "Closed"
+	ticket_closed.emit(issue_number)
 	_ready_issue_numbers.erase(issue_number)
 	_ready_to_submit = false
 	close_button.visible = true

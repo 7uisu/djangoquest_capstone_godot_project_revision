@@ -414,7 +414,7 @@ venv\\Scripts\\activate  # Windows",
 				"py -m venv venv"
 			],
 			"✅ Virtual environment 'venv' created successfully!",
-			"CommandError: invalid command — use python -m venv <name>",
+			"That command did not complete. Check the command syntax and try again.",
 			[
 				"Run the python module associated with virtual environments.",
 				"Specify the standard library module with the '-m' flag: '-m venv'.",
@@ -423,11 +423,13 @@ venv\\Scripts\\activate  # Windows",
 		)
 		ch_data["project_tree"] = {}
 		ch_data["project_tree_on_success"] = {"venv": {}}
+		ch_data["terminal_title"] = "Command Prompt - DJQ Corp Training Workspace"
+		ch_data["terminal_prefix"] = "C:\\djq-corp\\djq_portal>"
 		
 		ui.load_challenge(ch_data)
+		_show_challenge_canvas()
 		if ui.has_method("is_intro_active") and ui.is_intro_active():
 			await ui.intro_dismissed
-		_show_challenge_canvas()
 		ui.lock_typing(true)
 		
 		if dialogue_box:
@@ -459,10 +461,10 @@ venv\\Scripts\\activate  # Windows",
 		"bullets": [
 			"Creating a venv is not enough — you must [b]activate[/b] it.",
 			"On macOS/Linux: [b]source venv/bin/activate[/b]",
-			"On Windows: [b]venv\\Scripts\\activate[/b]",
+			"On Windows Command Prompt: [b]venv\\Scripts\\activate.bat[/b] (or activate)",
 			"Your terminal prompt will change to show [b](venv)[/b] when active."
 		],
-		"code": "venv\\Scripts\\activate       # Windows\nsource venv/bin/activate    # macOS/Linux\n\n(venv) C:\\Users\\hansu\\...\\DjangoQuest-Backend>   ← You'll see this prefix",
+		"code": "venv\\Scripts\\activate.bat       # Windows Command Prompt\nsource venv/bin/activate          # macOS/Linux\n\n(venv) C:\\djq-corp\\djq_portal>   # Simulated Command Prompt",
 		"header": "MODULE 1 — PROJECT SETUP",
 		"header_icon": "🐍",
 		"slide_num": "2 / 17"
@@ -489,11 +491,13 @@ venv\\Scripts\\activate  # Windows",
 			"Type your command here...",
 			[
 				"venv\\Scripts\\activate",
+				"venv\\Scripts\\activate.bat",
 				".\\venv\\Scripts\\activate",
+				".\\venv\\Scripts\\activate.bat",
 				"venv/Scripts/activate"
 			],
-			"✅ Virtual environment activated!\n  (venv) C:\\Users\\hansu\\Documents\\Capstone\\DjangoQuest-Backend> _\n  All pip installs will now go into venv/",
-			"CommandError: invalid activation command — use venv\\Scripts\\activate",
+			"Virtual environment activated!\n  (venv) dev@djq-corp:~/djq_portal$\n  Package installs now use the venv.",
+			"That command did not complete. Check the command syntax and try again.",
 			[
 				"Run the activate script located within the environment folder.",
 				"It sits inside 'venv', then inside the 'Scripts' directory.",
@@ -501,6 +505,8 @@ venv\\Scripts\\activate  # Windows",
 			]
 		)
 		ch_data_act["project_tree"] = {"venv": {}}
+		ch_data_act["terminal_title"] = "Command Prompt - DJQ Corp Training Workspace"
+		ch_data_act["terminal_prefix"] = "C:\\djq-corp\\djq_portal>"
 		ui_act.load_challenge(ch_data_act)
 		_show_challenge_canvas()
 		ui_act.lock_typing(true)
@@ -575,9 +581,9 @@ venv\\Scripts\\activate  # Windows",
 		)
 		ch_data["project_tree"] = {"venv": {}}
 		ui.load_challenge(ch_data)
+		_show_challenge_canvas()
 		if ui.has_method("is_intro_active") and ui.is_intro_active():
 			await ui.intro_dismissed
-		_show_challenge_canvas()
 		ui.lock_typing(true)
 		if dialogue_box:
 			_show_dialogue_with_log(dialogue_box, [
@@ -639,7 +645,7 @@ venv\\Scripts\\activate  # Windows",
 				"django-admin startproject mysite ."
 			],
 			"✅ Project 'mysite' created successfully!",
-			"CommandError: invalid command — use django-admin startproject <name>",
+			"That command did not complete. Check the command syntax and try again.",
 			[
 				"Use the django-admin tool.",
 				"Combine it with the startproject action.",
@@ -649,9 +655,9 @@ venv\\Scripts\\activate  # Windows",
 		ch_data["project_tree"] = {"venv": {}}
 		ch_data["project_tree_on_success"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "manage.py": "file"}
 		ui.load_challenge(ch_data)
+		_show_challenge_canvas()
 		if ui.has_method("is_intro_active") and ui.is_intro_active():
 			await ui.intro_dismissed
-		_show_challenge_canvas()
 		ui.lock_typing(true)
 		if dialogue_box:
 			_show_dialogue_with_log(dialogue_box, [
@@ -679,7 +685,7 @@ venv\\Scripts\\activate  # Windows",
 				"cd mysite/"
 			],
 			"✅ Changed directory to mysite/",
-			"CommandError: invalid command — use cd <name>",
+			"That command did not complete. Check the command syntax and try again.",
 			[
 				"The command to change directory contains two letters.",
 				"Pass the name of the project folder to it."
@@ -688,9 +694,9 @@ venv\\Scripts\\activate  # Windows",
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "manage.py": "file"}
 		ch_data["active_dir"] = "websites"
 		ui.load_challenge(ch_data)
+		_show_challenge_canvas()
 		if ui.has_method("is_intro_active") and ui.is_intro_active():
 			await ui.intro_dismissed
-		_show_challenge_canvas()
 		ui.lock_typing(true)
 		if dialogue_box:
 			_show_dialogue_with_log(dialogue_box, [
@@ -756,7 +762,7 @@ venv\\Scripts\\activate  # Windows",
 Running migrations:
   Applying contenttypes.0001_initial... OK
   Applying auth.0001_initial... OK",
-			"CommandError: invalid command — use python manage.py migrate",
+			"That command did not complete. Check the command syntax and try again.",
 			[
 				"Your project's command center is manage.py.",
 				"Execute manage.py with python and append 'migrate'."
@@ -764,9 +770,9 @@ Running migrations:
 		)
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "manage.py": "file"}
 		ui.load_challenge(ch_data)
+		_show_challenge_canvas()
 		if ui.has_method("is_intro_active") and ui.is_intro_active():
 			await ui.intro_dismissed
-		_show_challenge_canvas()
 		ui.lock_typing(true)
 		if dialogue_box:
 			_show_dialogue_with_log(dialogue_box, [
@@ -798,7 +804,7 @@ Running migrations:
 				"py manage.py runserver"
 			],
 			"✅ Django version 5.0, using settings 'mysite.settings'\nStarting development server at http://127.0.0.1:8000/\nQuit the server with CONTROL-C.",
-			"CommandError: invalid command — use python manage.py runserver",
+			"That command did not complete. Check the command syntax and try again.",
 			[
 				"Run the manage.py script using Python.",
 				"Pass 'runserver' as the argument."
@@ -806,9 +812,9 @@ Running migrations:
 		)
 		ch_data2["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "manage.py": "file"}
 		ui.load_challenge(ch_data2)
+		_show_challenge_canvas()
 		if ui.has_method("is_intro_active") and ui.is_intro_active():
 			await ui.intro_dismissed
-		_show_challenge_canvas()
 		ui.lock_typing(true)
 		if dialogue_box:
 			_show_dialogue_with_log(dialogue_box, [
@@ -879,7 +885,7 @@ Running migrations:
 				"py manage.py startapp blog"
 			],
 			"✅ App 'blog' created successfully!",
-			"CommandError: invalid command — use python manage.py startapp <name>",
+			"That command did not complete. Check the command syntax and try again.",
 			[
 				"Run manage.py using Python.",
 				"Use the action 'startapp' with the argument 'blog'."
@@ -888,9 +894,9 @@ Running migrations:
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "manage.py": "file"}
 		ch_data["project_tree_on_success"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "templates": {"home.html": "file", "base.html": "file", "book_list.html": "file", "book_form.html": "file"}, "static": {"css": {"style.css": "file"}}}, "manage.py": "file"}
 		ui.load_challenge(ch_data)
+		_show_challenge_canvas()
 		if ui.has_method("is_intro_active") and ui.is_intro_active():
 			await ui.intro_dismissed
-		_show_challenge_canvas()
 		ui.lock_typing(true)
 		if dialogue_box:
 			_show_dialogue_with_log(dialogue_box, [
@@ -915,9 +921,10 @@ Running migrations:
 			"Creating an app isn't enough — you must [b]register[/b] it",
 			"[b]settings.py[/b] contains your project's configuration",
 			"[b]INSTALLED_APPS[/b] is the list of active apps",
-			"If your app isn't here, [b]Django ignores it[/b]"
+			"Use the app's AppConfig dotted path to select its configuration class",
+			"Django loads the configuration class declared in blog/apps.py. Its name and capitalization matter."
 		],
-		"code": "# settings.py\nINSTALLED_APPS = [\n    'django.contrib.admin',\n    'django.contrib.auth',\n    'blog',  # <-- Your new app!\n]",
+		"code": "# settings.py\nINSTALLED_APPS = [\n    'django.contrib.admin',\n    'django.contrib.auth',\n    # Add the dotted path to the class declared in blog/apps.py.\n]",
 		"header": "MODULE 1 — PROJECT SETUP",
 		"header_icon": "🐍",
 		"slide_num": "7 / 17"
@@ -941,32 +948,30 @@ Running migrations:
 		var ui = await _ensure_challenge_ui()
 		var ch_data = _make_challenge(
 			"view_register_app", "Register Your App", "python", "settings.py",
-			["INSTALLED_APPS = [", "    'django.contrib.admin',", "    'django.contrib.auth',", "    'django.contrib.contenttypes',", "    # Add your app name below as a string:", "    "],
-			["Add 'blog' to the INSTALLED_APPS list", "Why: Django won't recognize your new app until it is explicitly registered in the project's central settings file."],
-			"Type the app name as a string...",
+			["INSTALLED_APPS = [", "    'django.contrib.admin',", "    'django.contrib.auth',", "    'django.contrib.contenttypes',", "    # Add the blog app's AppConfig path below:", "    ", "]"],
+			["Register the blog app with its explicit AppConfig dotted path", "Find the configuration class in blog/apps.py, then refer to it using the app package and module path."],
+			"Enter the AppConfig dotted path...",
 			[
-				"'blog',",
-				"'blog'",
-				"\"blog\",",
-				"\"blog\""
+				"    'blog.apps.BlogConfig',",
+				"    \"blog.apps.BlogConfig\","
 			],
-			"✅ App 'blog' registered!\n  Django now recognizes your app.\n  Models, views, and templates will be loaded.",
-			"Error: App not found. Did you add it as a string?",
+			"✅ blog.apps.BlogConfig registered!\n  Django now loads the blog AppConfig.\n  Models, views, and templates will be loaded.",
+			"Error: Use the exact AppConfig dotted path from blog/apps.py.",
 			[
-				"Add the app name as a Python string",
-				"Type: 'blog'"
+				"Open blog/apps.py and find the AppConfig class declaration.",
+				"Use this pattern, keeping the exact capitalization: '<app_package>.apps.<ConfigClass>'."
 			]
 		)
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "templates": {"home.html": "file", "base.html": "file", "book_list.html": "file", "book_form.html": "file"}, "static": {"css": {"style.css": "file"}}}, "manage.py": "file"}
 		ui.load_challenge(ch_data)
+		_show_challenge_canvas()
 		if ui.has_method("is_intro_active") and ui.is_intro_active():
 			await ui.intro_dismissed
-		_show_challenge_canvas()
 		ui.lock_typing(true)
 		if dialogue_box:
 			_show_dialogue_with_log(dialogue_box, [
-				{ "name": "Professor View", "text": "Add your [color=#f0c674]blog[/color] app to the INSTALLED_APPS list." },
-				{ "name": "Professor View", "text": "Type: [color=#f0c674]'blog'[/color]" }
+			{ "name": "Professor View", "text": "Register the app using the configuration class declared in blog/apps.py." },
+			{ "name": "Professor View", "text": "Follow the pattern: [color=#f0c674]<app_package>.apps.<ConfigClass>[/color]" }
 			])
 			await dialogue_box.dialogue_finished
 		ui.lock_typing(false)
@@ -1061,7 +1066,7 @@ func _play_module_2_views_routing(skip_ide: bool):
 		"header": "MODULE 2 — VIEWS & ROUTING",
 		"header_icon": "🌐",
 		"slide_num": "10 / 17",
-		"reference": "Source: Django for Beginners (Vincent, 2023)"
+		"reference": "Source: Django 6.1 Docs (Ch. 2.8.1, pp. 64-65) | https://docs.djangoproject.com/en/6.1/howto/static-files/"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -1092,7 +1097,7 @@ func _play_module_2_views_routing(skip_ide: bool):
 	var ch_data = _make_challenge(
 		"view_urlpath", "Connect URLs, Views & Templates", "django", "urls.py",
 		["from django.urls import path", "from . import views", "", "urlpatterns = [", "    # Add a path for 'home/' that calls views.home", "]"],
-		["In urls.py — add the URL route using path()", "In views.py — write the return statement", "In templates/home.html — add your HTML heading", "Why: This represents the core Django flow (MTV). The URL routes traffic, the View processes it, and the Template displays the result."],
+		["In urls.py — add the URL route using path()", "In views.py — write the return statement", "In templates/home.html — add a level-one heading whose visible text is Welcome!", "Why: This represents the core Django flow (MTV). The URL routes traffic, the View processes it, and the Template displays the result."],
 		"Type your code here...",
 		[],   # replaced by per-file dict below
 		"✅ All 3 files connected!\n  urls.py → views.home → home.html\n  Your first Django page is live!",
@@ -1131,9 +1136,9 @@ func _play_module_2_views_routing(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "templates": {"home.html": "file", "base.html": "file", "book_list.html": "file", "book_form.html": "file"}, "static": {"css": {"style.css": "file"}}}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	_show_challenge_canvas()
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
 		await ui.intro_dismissed
-	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
 	if dialogue_box:
@@ -1174,7 +1179,7 @@ func _play_module_2_views_routing(skip_ide: bool):
 		"header": "MODULE 2 — VIEWS & ROUTING",
 		"header_icon": "🌐",
 		"slide_num": "6 / 17",
-		"reference": "Source: Official Django Documentation"
+		"reference": "Source: Django 6.1 Docs (Ch. 2.3-2.8, pp. 22-65) | https://docs.djangoproject.com/en/6.1/ | W3Schools: https://www.w3schools.com/django/"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -1212,7 +1217,7 @@ func _play_module_3_templates(skip_ide: bool):
 		"header": "MODULE 3 — TEMPLATES",
 		"header_icon": "📄",
 		"slide_num": "11 / 17",
-		"reference": "Source: MDN Web Docs - Django Templates"
+		"reference": "Source: Django 6.1 Docs (Ch. 2.5.3 & 3.5, pp. 37-40, 380-395) | https://docs.djangoproject.com/en/6.1/topics/templates/ | W3Schools: https://www.w3schools.com/django/django_templates.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -1251,7 +1256,7 @@ func _play_module_3_templates(skip_ide: bool):
 		"header": "MODULE 3 — TEMPLATES",
 		"header_icon": "📄",
 		"slide_num": "12 / 17",
-		"reference": "Source: Official Django Documentation"
+		"reference": "Source: Django 6.1 Docs (Ch. 2.3-2.8, pp. 22-65) | https://docs.djangoproject.com/en/6.1/ | W3Schools: https://www.w3schools.com/django/"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -1282,7 +1287,7 @@ func _play_module_3_templates(skip_ide: bool):
 	var ch_data = _make_challenge(
 		"view_template", "Connect View, Template & URL", "django", "templates/home.html",
 		["<html>", "<body>", "  <h1>Welcome!</h1>", "  <!-- Display the user's name below -->", "  <p>Hello, </p>", "</body>", "</html>"],
-		["In views.py — add the render() return", "In templates/home.html — insert {{ user.name }}", "In urls.py — add the URL path", "Why: The context dictionary is how backend data is injected dynamically into frontend HTML templates."],
+		["In views.py — connect the rendered page to its context data", "In templates/home.html — display the name supplied by the context; preserve the greeting's existing punctuation and spacing", "In urls.py — connect the home route to its view", "Why: The context dictionary is how backend data is injected dynamically into frontend HTML templates."],
 		"Type your code here...",
 		[],   # replaced by per-file dict below
 		"✅ Template rendered!\n  Hello, Alice!\n  All 3 files working together!",
@@ -1321,9 +1326,9 @@ func _play_module_3_templates(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "templates": {"home.html": "file", "base.html": "file", "book_list.html": "file", "book_form.html": "file"}, "static": {"css": {"style.css": "file"}}}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	_show_challenge_canvas()
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
 		await ui.intro_dismissed
-	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
 	if dialogue_box:
@@ -1372,7 +1377,7 @@ func _play_module_4_static_files(skip_ide: bool):
 		"header": "MODULE 4 — STATIC FILES",
 		"header_icon": "🎨",
 		"slide_num": "13 / 17",
-		"reference": "Source: Official Django Documentation"
+		"reference": "Source: Django 6.1 Docs (Ch. 2.3-2.8, pp. 22-65) | https://docs.djangoproject.com/en/6.1/ | W3Schools: https://www.w3schools.com/django/"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -1401,7 +1406,7 @@ func _play_module_4_static_files(skip_ide: bool):
 		"header": "MODULE 4 — STATIC FILES",
 		"header_icon": "🎨",
 		"slide_num": "14 / 17",
-		"reference": "Source: Django for Beginners (Vincent, 2023)"
+		"reference": "Source: Django 6.1 Docs (Ch. 2.8.1, pp. 64-65) | https://docs.djangoproject.com/en/6.1/howto/static-files/"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -1423,7 +1428,7 @@ func _play_module_4_static_files(skip_ide: bool):
 	var ch_data = _make_challenge(
 		"view_static", "Load Static Files", "html", "base.html",
 		["<!-- Load Django's static file system -->", "", "<html>", "<head>", "    <title>My Blog</title>", "</head>"],
-		["Inspect `settings.py` for STATIC_URL", "Open `templates/base.html`", "Add `{% load static %}` at the very top", "Why: Static files like CSS and images are never served automatically. They must be explicitly loaded in templates."],
+		["Inspect `settings.py` for STATIC_URL", "Open `templates/base.html`", "At the top of the template, enable the built-in library used for static asset references", "Why: Static files like CSS and images are never served automatically. They must be explicitly loaded in templates."],
 		"Type your code here...",
 		[
 			"{% load static %}",
@@ -1431,7 +1436,7 @@ func _play_module_4_static_files(skip_ide: bool):
 			"{% load static  %}"
 		],
 		"✅ Static files loaded!\n  CSS and JS are now available in your template.",
-		"TemplateSyntaxError: 'static' is not a registered tag — did you forget {% load static %}?",
+		"TemplateSyntaxError: A template tag was used before its tag library was enabled.",
 		[
 			"Django requires you to explicitly bring in the static file system.",
 			"Use the Django template tag syntax '{% %}' to load the 'static' library.",
@@ -1448,9 +1453,9 @@ func _play_module_4_static_files(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "templates": {"home.html": "file", "base.html": "file", "book_list.html": "file", "book_form.html": "file"}, "static": {"css": {"style.css": "file"}}}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	_show_challenge_canvas()
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
 		await ui.intro_dismissed
-	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
 	if dialogue_box:
@@ -1479,6 +1484,24 @@ func _play_module_4_static_files(skip_ide: bool):
 #  HELPERS
 # ══════════════════════════════════════════════════════════════════════
 
+const CHALLENGE_SOURCES := {
+	"view_venv": "Django 6.1 Docs (Ch. 2.11.7, pp. 88-90) | https://docs.python.org/3/library/venv.html",
+	"view_activate_venv": "Django 6.1 Docs (Ch. 2.11.7, pp. 88-90) | https://docs.python.org/3/library/venv.html",
+	"view_pip_django": "Django 6.1 Docs (Ch. 2.2, pp. 14-16) | https://docs.djangoproject.com/en/6.1/intro/install/",
+	"view_startproject": "Django 6.1 Docs (Ch. 2.3.1, pp. 16-17) | https://docs.djangoproject.com/en/6.1/intro/tutorial01/",
+	"view_cd_mysite": "Django 6.1 Docs (Ch. 2.3.1, pp. 16-17) | https://docs.djangoproject.com/en/6.1/intro/tutorial01/",
+	"view_migrate": "Django 6.1 Docs (Ch. 2.4.2, p. 22) | https://docs.djangoproject.com/en/6.1/topics/migrations/",
+	"view_runserver": "Django 6.1 Docs (Ch. 2.3.2, pp. 17-18) | https://docs.djangoproject.com/en/6.1/intro/tutorial01/#the-development-server",
+	"view_startapp": "Django 6.1 Docs (Ch. 2.3.3, pp. 18-19) | https://docs.djangoproject.com/en/6.1/ref/django-admin/#startapp",
+	"view_register_app": "Django 6.1 Docs (Ch. 2.4.3, p. 23) | https://docs.djangoproject.com/en/6.1/ref/settings/#installed-apps",
+	"view_urlpath": "Django 6.1 Docs (Ch. 2.3.4, pp. 19-20) | https://docs.djangoproject.com/en/6.1/topics/http/urls/",
+	"view_template": "Django 6.1 Docs (Ch. 2.5.3, pp. 37-40) | https://docs.djangoproject.com/en/6.1/topics/http/shortcuts/#render",
+	"view_static": "Django 6.1 Docs (Ch. 2.8.1, pp. 64-65) | https://docs.djangoproject.com/en/6.1/howto/static-files/",
+	"view_generic_list": "Django 6.1 Docs (Ch. 2.6, pp. 48-52) | https://docs.djangoproject.com/en/6.1/ref/class-based-views/generic-display/#listview",
+	"view_generic_detail": "Django 6.1 Docs (Ch. 3.6, pp. 415-425) | https://docs.djangoproject.com/en/6.1/ref/class-based-views/generic-display/#detailview",
+	"view_generic_create": "Django 6.1 Docs (Ch. 3.6, pp. 425-440) | https://docs.djangoproject.com/en/6.1/ref/class-based-views/generic-editing/#createview"
+}
+
 func _make_challenge(id: String, title: String, topic: String, file_name: String,
 	code_lines: Array, mission_steps: Array, placeholder: String,
 	expected_answers: Array, correct_output: String, error_output: String,
@@ -1488,6 +1511,7 @@ func _make_challenge(id: String, title: String, topic: String, file_name: String
 
 	return {
 		"id": id,
+		"source": CHALLENGE_SOURCES.get(id, ""),
 		"title": title,
 		"topic": topic,
 		"type": "free_type",
@@ -1623,6 +1647,8 @@ func _run_slide_quick_check(question: String, options: Array, correct_index: int
 
 
 func _show_teaching_slide(slide_data: Dictionary) -> void:
+	if _challenge_canvas and is_instance_valid(_challenge_canvas):
+		_challenge_canvas.visible = false
 	_ensure_teaching_canvas()
 	var img_rect = _teaching_canvas.get_node_or_null("TextureRect")
 	if img_rect:
@@ -1982,7 +2008,7 @@ func _play_module_5_generic_views(skip_ide: bool):
 		var ch_data = _make_challenge(
 			"view_generic_list", "Generic ListView (Read All)", "django", "views.py",
 			[],
-			["Use ListView to display all Books, route it with as_view(), and render object_list.", "Why: Because Django's ORM and Views are heavily abstracted for speed of development."],
+			["Build a class-based page that retrieves the Book records, connect it to the books route, and render the provided collection in the template.", "Why: Django's ORM and generic views handle common database-backed pages with less repeated code."],
 			"Type the class-based components...",
 			[],
 			"✅ Success! ListView successfully routed and rendered.",
@@ -2012,9 +2038,9 @@ func _play_module_5_generic_views(skip_ide: bool):
 			]
 		}
 		ui.load_challenge(ch_data)
+		_show_challenge_canvas()
 		if ui.has_method("is_intro_active") and ui.is_intro_active():
 			await ui.intro_dismissed
-		_show_challenge_canvas()
 		ui.lock_typing(true)
 		
 		if dialogue_box:
@@ -2085,7 +2111,7 @@ func _play_module_5_generic_views(skip_ide: bool):
 			]
 		)
 		ch_data["files"] = {
-			"urls.py": "from django.urls import path\nfrom .views import BookDetailView\n\nurlpatterns = [\n    # TODO: Route to BookDetailView.as_view(). Pass an integer 'pk' in the URL!\n    path('book/          /',                            , name='book-detail')\n]\n",
+			"urls.py": "from django.urls import path\nfrom .views import BookDetailView\n\nurlpatterns = [\n    # TODO: Route to BookDetailView.as_view(). Pass an integer 'pk' in the URL!\n    path('book/',\n]\n",
 			"views.py": "from django.views.generic import DetailView\nfrom .models import Book\n\nclass BookDetailView(DetailView):\n    model = Book\n    template_name = 'book_detail.html'\n"
 		}
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "settings.py": "file", "urls.py": "file"}, "app": {"__init__.py": "file", "models.py": "file", "urls.py": "file", "views.py": "file"}, "manage.py": "file"}
@@ -2096,9 +2122,9 @@ func _play_module_5_generic_views(skip_ide: bool):
 			]
 		}
 		ui.load_challenge(ch_data)
+		_show_challenge_canvas()
 		if ui.has_method("is_intro_active") and ui.is_intro_active():
 			await ui.intro_dismissed
-		_show_challenge_canvas()
 		ui.lock_typing(true)
 		
 		if dialogue_box:
@@ -2153,20 +2179,20 @@ func _play_module_5_generic_views(skip_ide: bool):
 			]
 		)
 		ch_data["files"] = {
-			"views.py": "from django.views.generic import CreateView\nfrom django.urls import reverse_lazy\nfrom .models import Book\n\nclass BookCreateView(CreateView):\n    model = Book\n    # TODO: We only want users to input the 'name' field\n    fields = \n    # TODO: Redirect them back to the /books/ URL upon creation\n    success_url = \n\nclass BookDeleteView(DeleteView):\n    model = Book\n    success_url = reverse_lazy('books')\n"
+			"views.py": "from django.views.generic import CreateView, DeleteView\nfrom django.urls import reverse_lazy\nfrom .models import Book\n\nclass BookCreateView(CreateView):\n    model = Book\n    # TODO: We only want users to input the 'name' field\n    fields = \n    # TODO: Redirect them back to the /books/ URL upon creation\n    success_url = \n\nclass BookDeleteView(DeleteView):\n    model = Book\n    success_url = reverse_lazy('books')\n"
 		}
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "settings.py": "file", "urls.py": "file"}, "app": {"__init__.py": "file", "models.py": "file", "urls.py": "file", "views.py": "file"}, "manage.py": "file"}
 		ch_data["active_file"] = "views.py"
 		ch_data["expected_answers"] = {
 			"views.py": [
-				"    fields = ['name']\n    # TODO: Redirect them back to the /books/ URL upon creation\n    success_url = reverse_lazy('books')",
-				"    fields = [\"name\"]\n    # TODO: Redirect them back to the /books/ URL upon creation\n    success_url = reverse_lazy(\"books\")"
+				"fields = ['name']\nsuccess_url = reverse_lazy('books')",
+				"fields = [\"name\"]\nsuccess_url = reverse_lazy(\"books\")"
 			]
 		}
 		ui.load_challenge(ch_data)
+		_show_challenge_canvas()
 		if ui.has_method("is_intro_active") and ui.is_intro_active():
 			await ui.intro_dismissed
-		_show_challenge_canvas()
 		ui.lock_typing(true)
 		
 		if dialogue_box:

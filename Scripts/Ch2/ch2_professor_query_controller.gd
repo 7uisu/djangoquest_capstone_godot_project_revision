@@ -501,12 +501,13 @@ func _play_module_1_models(skip_ide: bool):
 			"Set 'max_length=100' inside the CharField parentheses."
 		]
 	)
+	ch_data["validation_mode"] = "server_ast"
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	_show_challenge_canvas()
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
 		await ui.intro_dismissed
-	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
 	if dialogue_box:
@@ -612,9 +613,9 @@ func _play_module_1_models(skip_ide: bool):
 		}
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "settings.py": "file", "urls.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "migrations": {"0001_initial.py": "file"}, "models.py": "file", "views.py": "file"}, "db.sqlite3": "file", "manage.py": "file"}
 		ui.load_challenge(ch_data)
+		_show_challenge_canvas()
 		if ui.has_method("is_intro_active") and ui.is_intro_active():
 			await ui.intro_dismissed
-		_show_challenge_canvas()
 		ui.lock_typing(true)
 		
 		if dialogue_box:
@@ -706,7 +707,7 @@ func _play_module_2_orm(skip_ide: bool):
 		"header": "MODULE 2 — THE ORM",
 		"header_icon": "🔎",
 		"slide_num": "5 / 10",
-		"reference": "Source: Official Django Documentation"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.2.2, pp. 138-145) | https://docs.djangoproject.com/en/6.1/ref/models/querysets/ | W3Schools: https://www.w3schools.com/django/django_queryset.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -744,7 +745,7 @@ func _play_module_2_orm(skip_ide: bool):
 		"header": "MODULE 2 — THE ORM",
 		"header_icon": "🔎",
 		"slide_num": "6 / 10",
-		"reference": "Source: Official Django Documentation"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.2.2, pp. 138-145) | https://docs.djangoproject.com/en/6.1/ref/models/querysets/ | W3Schools: https://www.w3schools.com/django/django_queryset.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -790,9 +791,9 @@ func _play_module_2_orm(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	_show_challenge_canvas()
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
 		await ui.intro_dismissed
-	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
 	if dialogue_box:
@@ -836,7 +837,7 @@ func _play_module_3_admin(skip_ide: bool):
 		"header": "MODULE 3 — ADMIN PANEL",
 		"header_icon": "🛠️",
 		"slide_num": "7 / 10",
-		"reference": "Source: Django for Beginners (Vincent, 2023)"
+		"reference": "Source: Django 6.1 Docs (Ch. 2.4.5 & 3.7, pp. 30-31, 450-460) | https://docs.djangoproject.com/en/6.1/ref/contrib/admin/ | W3Schools: https://www.w3schools.com/django/django_admin.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -874,7 +875,7 @@ func _play_module_3_admin(skip_ide: bool):
 		"header": "MODULE 3 — ADMIN PANEL",
 		"header_icon": "🛠️",
 		"slide_num": "8 / 10",
-		"reference": "Source: Django for Beginners (Vincent, 2023)"
+		"reference": "Source: Django 6.1 Docs (Ch. 2.4.5 & 3.7, pp. 30-31, 450-460) | https://docs.djangoproject.com/en/6.1/ref/contrib/admin/ | W3Schools: https://www.w3schools.com/django/django_admin.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -917,9 +918,9 @@ func _play_module_3_admin(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	_show_challenge_canvas()
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
 		await ui.intro_dismissed
-	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
 	if dialogue_box:
@@ -963,7 +964,7 @@ func _play_module_4_mvt(skip_ide: bool):
 		"header": "MODULE 4 — MVT FLOW",
 		"header_icon": "🔁",
 		"slide_num": "9 / 10",
-		"reference": "Source: Master Django MVT Architecture"
+		"reference": "Source: Django 6.1 Docs (Ch. 2.5.3 & 3.5, pp. 47-50, 380-385) | https://docs.djangoproject.com/en/6.1/topics/templates/"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -1000,7 +1001,7 @@ func _play_module_4_mvt(skip_ide: bool):
 		"header": "MODULE 4 — MVT FLOW",
 		"header_icon": "🔁",
 		"slide_num": "10 / 10",
-		"reference": "Source: Django for Beginners (Vincent, 2023)"
+		"reference": "Source: Django 6.1 Docs (Ch. 2.4.5 & 3.7, pp. 30-31, 450-460) | https://docs.djangoproject.com/en/6.1/ref/contrib/admin/ | W3Schools: https://www.w3schools.com/django/django_admin.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -1042,9 +1043,9 @@ func _play_module_4_mvt(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	_show_challenge_canvas()
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
 		await ui.intro_dismissed
-	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
 	if dialogue_box:
@@ -1073,6 +1074,14 @@ func _play_module_4_mvt(skip_ide: bool):
 #  HELPERS — Identical to Professor Syntax / Markup pattern
 # ══════════════════════════════════════════════════════════════════════
 
+const CHALLENGE_SOURCES := {
+	"query_model": "Django 6.1 Docs (Ch. 2.4.1, pp. 20-21) | https://docs.djangoproject.com/en/6.1/topics/db/models/",
+	"query_guess_fields": "Django 6.1 Docs (Ch. 3.2.1, pp. 107-118) | https://docs.djangoproject.com/en/6.1/ref/models/fields/",
+	"query_orm": "Django 6.1 Docs (Ch. 3.2.2, pp. 138-145) | https://docs.djangoproject.com/en/6.1/topics/db/queries/#retrieving-specific-objects-with-filters",
+	"query_admin": "Django 6.1 Docs (Ch. 2.4.5, pp. 30-31) | https://docs.djangoproject.com/en/6.1/ref/contrib/admin/",
+	"query_mvt": "Django 6.1 Docs (Ch. 3.2.2, p. 139) | https://docs.djangoproject.com/en/6.1/topics/db/queries/#retrieving-all-objects"
+}
+
 func _make_challenge(id: String, title: String, topic: String, file_name: String,
 	code_lines: Array, mission_steps: Array, placeholder: String,
 	expected_answers: Array, correct_output: String, error_output: String,
@@ -1082,6 +1091,7 @@ func _make_challenge(id: String, title: String, topic: String, file_name: String
 
 	return {
 		"id": id,
+		"source": CHALLENGE_SOURCES.get(id, ""),
 		"title": title,
 		"topic": topic,
 		"type": "free_type",
@@ -1210,6 +1220,8 @@ func _run_slide_quick_check(question: String, options: Array, correct_index: int
 
 
 func _show_teaching_slide(slide_data: Dictionary) -> void:
+	if _challenge_canvas and is_instance_valid(_challenge_canvas):
+		_challenge_canvas.visible = false
 	_ensure_teaching_canvas()
 	var img_rect = _teaching_canvas.get_node_or_null("TextureRect")
 	if img_rect:

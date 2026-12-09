@@ -413,7 +413,7 @@ func _play_module_1_apis_json(skip_ide: bool):
 		"header": "MODULE 1 — APIs & JSON",
 		"header_icon": "📡",
 		"slide_num": "1 / 4",
-		"reference": "Source: Django REST Framework Documentation"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.21, pp. 758-772) | https://www.django-rest-framework.org/ | W3Schools: https://www.w3schools.com/django/django_rest.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -452,7 +452,7 @@ func _play_module_1_apis_json(skip_ide: bool):
 		"header": "MODULE 1 — APIs & JSON",
 		"header_icon": "📡",
 		"slide_num": "2 / 4",
-		"reference": "Source: Django REST Framework Documentation"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.21, pp. 758-772) | https://www.django-rest-framework.org/ | W3Schools: https://www.w3schools.com/django/django_rest.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -502,9 +502,9 @@ func _play_module_1_apis_json(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "serializers.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	_show_challenge_canvas()
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
 		await ui.intro_dismissed
-	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
 	if dialogue_box:
@@ -544,7 +544,7 @@ func _play_module_1_apis_json(skip_ide: bool):
 		"header": "MODULE 1 — APIs & JSON",
 		"header_icon": "📡",
 		"slide_num": "2 / 4",
-		"reference": "Source: Django REST Framework Documentation"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.21, pp. 758-772) | https://www.django-rest-framework.org/ | W3Schools: https://www.w3schools.com/django/django_rest.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -582,7 +582,7 @@ func _play_module_2_token_auth(skip_ide: bool):
 		"header": "MODULE 2 — TOKEN AUTHENTICATION",
 		"header_icon": "🔐",
 		"slide_num": "3 / 4",
-		"reference": "Source: Django REST Framework Documentation"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.21, pp. 758-772) | https://www.django-rest-framework.org/ | W3Schools: https://www.w3schools.com/django/django_rest.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -620,7 +620,7 @@ func _play_module_2_token_auth(skip_ide: bool):
 		"header": "MODULE 2 — TOKEN AUTHENTICATION",
 		"header_icon": "🔐",
 		"slide_num": "4 / 4",
-		"reference": "Source: Django REST Framework Documentation"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.21, pp. 758-772) | https://www.django-rest-framework.org/ | W3Schools: https://www.w3schools.com/django/django_rest.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -669,9 +669,9 @@ func _play_module_2_token_auth(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "serializers.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	_show_challenge_canvas()
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
 		await ui.intro_dismissed
-	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
 	if dialogue_box:
@@ -811,6 +811,12 @@ func _play_module_3_viewsets_routers(skip_ide: bool):
 #  HELPERS — Identical to other professor controllers
 # ══════════════════════════════════════════════════════════════════════
 
+const CHALLENGE_SOURCES := {
+	"rest_serializer": "Django 6.1 Docs (Ch. 3.21, pp. 758-772) | https://www.django-rest-framework.org/api-guide/serializers/",
+	"rest_token_auth": "Django 6.1 Docs (Ch. 3.10.1, pp. 539-546) | https://www.django-rest-framework.org/api-guide/authentication/",
+	"rest_viewset": "Django 6.1 Docs (Ch. 3.6.2, pp. 420-425) | https://www.django-rest-framework.org/api-guide/viewsets/"
+}
+
 func _make_challenge(id: String, title: String, topic: String, file_name: String,
 	code_lines: Array, mission_steps: Array, placeholder: String,
 	expected_answers: Array, correct_output: String, error_output: String,
@@ -820,6 +826,7 @@ func _make_challenge(id: String, title: String, topic: String, file_name: String
 
 	return {
 		"id": id,
+		"source": CHALLENGE_SOURCES.get(id, ""),
 		"title": title,
 		"topic": topic,
 		"type": "free_type",
@@ -948,6 +955,8 @@ func _run_slide_quick_check(question: String, options: Array, correct_index: int
 
 
 func _show_teaching_slide(slide_data: Dictionary) -> void:
+	if _challenge_canvas and is_instance_valid(_challenge_canvas):
+		_challenge_canvas.visible = false
 	_ensure_teaching_canvas()
 	var img_rect = _teaching_canvas.get_node_or_null("TextureRect")
 	if img_rect:

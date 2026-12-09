@@ -7,6 +7,8 @@ var _term_label: Label
 var _definition_label: RichTextLabel
 var _source_box: PanelContainer
 var _source_label: Label
+var _source_btn: Button
+var _current_source_url: String = ""
 
 
 func _init():
@@ -184,14 +186,42 @@ func _ready():
 	_source_box.add_theme_stylebox_override("panel", sb_style)
 	vbox.add_child(_source_box)
 
+	var source_hbox = HBoxContainer.new()
+	source_hbox.add_theme_constant_override("separation", 8)
+	_source_box.add_child(source_hbox)
+
 	_source_label = Label.new()
 	_source_label.text = ""
+	_source_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_source_label.add_theme_font_size_override("font_size", 11)
-	_source_label.add_theme_color_override("font_color", Color(0.58, 0.74, 0.96, 0.95))
+	_source_label.add_theme_color_override("font_color", Color(0.68, 0.80, 0.98, 0.95))
 	_source_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if font:
 		_source_label.add_theme_font_override("font", font)
-	_source_box.add_child(_source_label)
+	source_hbox.add_child(_source_label)
+
+	_source_btn = Button.new()
+	_source_btn.text = "📖 Open"
+	_source_btn.visible = false
+	_source_btn.custom_minimum_size = Vector2(76, 24)
+	_source_btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_source_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_source_btn.add_theme_font_size_override("font_size", 11)
+	if font:
+		_source_btn.add_theme_font_override("font", font)
+	var src_btn_style = StyleBoxFlat.new()
+	src_btn_style.bg_color = Color(0.14, 0.22, 0.36, 1.0)
+	src_btn_style.border_color = Color(0.45, 0.68, 0.98, 0.9)
+	src_btn_style.set_border_width_all(1)
+	src_btn_style.set_corner_radius_all(5)
+	src_btn_style.set_content_margin_all(4)
+	_source_btn.add_theme_stylebox_override("normal", src_btn_style)
+	_source_btn.add_theme_color_override("font_color", Color(0.86, 0.94, 1.0))
+	_source_btn.pressed.connect(func():
+		if not _current_source_url.is_empty():
+			OS.shell_open(_current_source_url)
+	)
+	source_hbox.add_child(_source_btn)
 
 	# ── Close button ──
 	var close_btn = Button.new()
@@ -228,12 +258,22 @@ func show_definition(term: String) -> void:
 	var definition = GlossaryData.get_definition(term)
 	_definition_label.text = "[color=#d6dff0]" + definition + "[/color]"
 	var source = GlossaryData.get_source(term)
+	_current_source_url = ""
 	if source != "":
-		_source_label.text = "📎 Source: " + source
+		var rx := RegEx.new()
+		if rx.compile("https?://[^\\s\\|\\)\\]]+") == OK:
+			var m := rx.search(source)
+			if m:
+				_current_source_url = m.get_string()
+		_source_label.text = "📖 Source: " + source
 		_source_box.visible = true
+		if _source_btn:
+			_source_btn.visible = not _current_source_url.is_empty()
 	else:
 		_source_label.text = ""
 		_source_box.visible = false
+		if _source_btn:
+			_source_btn.visible = false
 
 
 func _input(event):
