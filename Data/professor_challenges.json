@@ -6,6 +6,10 @@
 			"topic": "http",
 			"type": "free_type",
 			"file_name": "request.txt",
+			"source": "MDN Web Docs (Overview of HTTP) | https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview",
+			"project_tree": {"request.txt":"file","index.html":"file","style.css":"file","layout.css":"file","responsive.css":"file"},
+			"output_type": "terminal",
+			"is_professor_markup": true,
 			"code_lines": [
 				"# Write the HTTP method to request a homepage",
 				"# Format: METHOD /path/ HTTP/1.1"
@@ -38,6 +42,10 @@
 			"topic": "html",
 			"type": "free_type",
 			"file_name": "index.html",
+			"source": "W3Schools HTML Tutorial | https://www.w3schools.com/html/",
+			"project_tree": {"request.txt":"file","index.html":"file","style.css":"file","layout.css":"file","responsive.css":"file"},
+			"output_type": "browser",
+			"is_professor_markup": true,
 			"code_lines": [
 				"<!DOCTYPE html>",
 				"<html>",
@@ -75,6 +83,10 @@
 			"topic": "css",
 			"type": "free_type",
 			"file_name": "style.css",
+			"source": "W3Schools CSS Box Model | https://www.w3schools.com/css/css_boxmodel.asp",
+			"project_tree": {"request.txt":"file","index.html":"file","style.css":"file","layout.css":"file","responsive.css":"file"},
+			"output_type": "browser",
+			"is_professor_markup": true,
 			"code_lines": [
 				"/* Style the div to have proper spacing */",
 				".box {",
@@ -113,6 +125,10 @@
 			"topic": "css",
 			"type": "free_type",
 			"file_name": "layout.css",
+			"source": "W3Schools CSS Flexbox | https://www.w3schools.com/css/css3_flexbox.asp",
+			"project_tree": {"request.txt":"file","index.html":"file","style.css":"file","layout.css":"file","responsive.css":"file"},
+			"output_type": "browser",
+			"is_professor_markup": true,
 			"code_lines": [
 				"/* Center the items in this container */",
 				".container {",
@@ -151,6 +167,10 @@
 			"topic": "css",
 			"type": "free_type",
 			"file_name": "responsive.css",
+			"source": "W3Schools CSS Media Queries | https://www.w3schools.com/css/css3_mediaqueries.asp",
+			"project_tree": {"request.txt":"file","index.html":"file","style.css":"file","layout.css":"file","responsive.css":"file"},
+			"output_type": "browser",
+			"is_professor_markup": true,
 			"code_lines": [
 				"/* Make the layout responsive for small screens */",
 				"",
@@ -190,6 +210,10 @@
 			"topic": "python",
 			"type": "free_type",
 			"file_name": "loops.py",
+			"source": "Python Module 1 (Lesson 2, pp. 19-21) | https://docs.python.org/3/tutorial/controlflow.html#for-statements",
+			"project_tree": {"loops.py":"file","student.py":"file","api_call.py":"file"},
+			"output_type": "terminal",
+			"validation_mode": "server_ast",
 			"code_lines": [
 				"# Write a for loop that prints 0 to 4",
 				"# Use range() to generate the numbers"
@@ -223,6 +247,9 @@
 			"topic": "python",
 			"type": "free_type",
 			"file_name": "student.py",
+			"source": "Python Module 1 (Lesson 6, pp. 35-38) | https://docs.python.org/3/tutorial/classes.html",
+			"project_tree": {"loops.py":"file","student.py":"file","api_call.py":"file"},
+			"output_type": "terminal",
 			"code_lines": [
 				"# Create a Student class with a constructor",
 				"# The constructor should accept 'name' as a parameter"
@@ -257,6 +284,9 @@
 			"topic": "python",
 			"type": "free_type",
 			"file_name": "api_call.py",
+			"source": "Python Module 1 (Lesson 7, pp. 40-42) | https://requests.readthedocs.io/en/latest/",
+			"project_tree": {"loops.py":"file","student.py":"file","api_call.py":"file"},
+			"output_type": "terminal",
 			"code_lines": [
 				"import requests",
 				"",
@@ -295,6 +325,11 @@
 			"topic": "python",
 			"type": "free_type",
 			"file_name": "terminal.py",
+			"source": "Django 6.1 Docs (Ch. 2.11.7, pp. 88-90) | https://docs.python.org/3/library/venv.html",
+			"project_tree": {},
+			"output_type": "terminal",
+			"terminal_title": "Command Prompt - DJQ Corp Training Workspace",
+			"terminal_prefix": "C:\\djq-corp\\djq_portal>",
 			"code_lines": [
 				"# Create a new virtual environment called 'venv'",
 				"# Use the built-in python module"
@@ -310,7 +345,8 @@
 				"py -m venv venv"
 			],
 			"correct_output": "✅ Virtual environment 'venv' created successfully!",
-			"error_output": "CommandError: invalid command — use python -m venv <name>",
+			"error_output": "That command did not complete. Check the command syntax and try again.",
+			"project_tree_on_success": { "venv": {} },
 			"progressive_hints": [
 				"Run the python module associated with virtual environments.",
 				"Specify the standard library module with the '-m' flag: '-m venv'.",
@@ -328,6 +364,11 @@
 			"topic": "python",
 			"type": "free_type",
 			"file_name": "terminal.py",
+			"source": "Django 6.1 Docs (Ch. 2.11.7, pp. 88-90) | https://docs.python.org/3/library/venv.html",
+			"terminal_title": "Command Prompt - DJQ Corp Training Workspace",
+			"terminal_prefix": "C:\\djq-corp\\djq_portal>",
+			"project_tree": { "venv": {} },
+			"output_type": "terminal",
 			"code_lines": [
 				"# Your virtual environment 'venv' has been created",
 				"# Now activate it (Windows command)"
@@ -339,11 +380,13 @@
 			"placeholder": "Type your command here...",
 			"expected_answers": [
 				"venv\\Scripts\\activate",
+				"venv\\Scripts\\activate.bat",
 				".\\venv\\Scripts\\activate",
+				".\\venv\\Scripts\\activate.bat",
 				"venv/Scripts/activate"
 			],
-			"correct_output": "✅ Virtual environment activated!\n  (venv) C:\\Users\\hansu\\Documents\\Capstone\\DjangoQuest-Backend> _\n  All pip installs will now go into venv/",
-			"error_output": "CommandError: invalid activation command — use venv\\Scripts\\activate",
+			"correct_output": "Virtual environment activated!\n  (venv) dev@djq-corp:~/djq_portal$\n  Package installs now use the venv.",
+			"error_output": "That command did not complete. Check the command syntax and try again.",
 			"progressive_hints": [
 				"Run the activate script located within the environment folder.",
 				"It sits inside 'venv', then inside the 'Scripts' directory.",
@@ -408,7 +451,7 @@
 				"django-admin startproject mysite ."
 			],
 			"correct_output": "✅ Project 'mysite' created successfully!",
-			"error_output": "CommandError: invalid command — use django-admin startproject <name>",
+			"error_output": "That command did not complete. Check the command syntax and try again.",
 			"progressive_hints": [
 				"Use the django-admin tool.",
 				"Combine it with the startproject action.",
@@ -440,7 +483,7 @@
 				"cd mysite/"
 			],
 			"correct_output": "✅ Changed directory to mysite/",
-			"error_output": "CommandError: invalid command — use cd <name>",
+			"error_output": "That command did not complete. Check the command syntax and try again.",
 			"progressive_hints": [
 				"The command to change directory contains two letters.",
 				"Pass the name of the project folder to it."
@@ -471,7 +514,7 @@
 				"py manage.py migrate"
 			],
 			"correct_output": "✅ Operations to perform:\n  Apply all migrations: admin, auth, contenttypes, sessions\nRunning migrations:\n  Applying contenttypes.0001_initial... OK\n  Applying auth.0001_initial... OK",
-			"error_output": "CommandError: invalid command — use python manage.py migrate",
+			"error_output": "That command did not complete. Check the command syntax and try again.",
 			"progressive_hints": [
 				"Your project's command center is manage.py.",
 				"Execute manage.py with python and append 'migrate'."
@@ -502,7 +545,7 @@
 				"py manage.py runserver"
 			],
 			"correct_output": "✅ Django version 5.0, using settings 'mysite.settings'\nStarting development server at http://127.0.0.1:8000/\nQuit the server with CONTROL-C.",
-			"error_output": "CommandError: invalid command — use python manage.py runserver",
+			"error_output": "That command did not complete. Check the command syntax and try again.",
 			"progressive_hints": [
 				"Run the manage.py script using Python.",
 				"Pass 'runserver' as the argument."
@@ -533,7 +576,7 @@
 				"py manage.py startapp blog"
 			],
 			"correct_output": "✅ App 'blog' created successfully!",
-			"error_output": "CommandError: invalid command — use python manage.py startapp <name>",
+			"error_output": "That command did not complete. Check the command syntax and try again.",
 			"progressive_hints": [
 				"Run manage.py using Python.",
 				"Use the action 'startapp' with the argument 'blog'."
@@ -550,30 +593,30 @@
 			"topic": "python",
 			"type": "free_type",
 			"file_name": "settings.py",
+			"project_tree": {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file"}, "manage.py": "file"},
 			"code_lines": [
 				"INSTALLED_APPS = [",
 				"    'django.contrib.admin',",
 				"    'django.contrib.auth',",
 				"    'django.contrib.contenttypes',",
-				"    # Add your app name below as a string:",
-				"    "
+				"    # Add the blog app's AppConfig path below:",
+				"    ",
+				"]"
 			],
 			"mission_steps": [
-				"Add 'blog' to the INSTALLED_APPS list",
-				"Why: Django won't recognize your new app until it is explicitly registered in the project's central settings file."
+				"Register the blog app with its explicit AppConfig dotted path",
+				"Django loads the configuration class declared in blog/apps.py. The class name must match exactly."
 			],
-			"placeholder": "Type the app name as a string...",
+			"placeholder": "Enter the AppConfig dotted path...",
 			"expected_answers": [
-				"'blog',",
-				"'blog'",
-				"\"blog\",",
-				"\"blog\""
+				"    'blog.apps.BlogConfig',",
+				"    \"blog.apps.BlogConfig\"," 
 			],
-			"correct_output": "✅ App 'blog' registered!\n  Django now recognizes your app.\n  Models, views, and templates will be loaded.",
-			"error_output": "Error: App not found. Did you add it as a string?",
+			"correct_output": "✅ blog.apps.BlogConfig registered!\n  Django now loads the blog AppConfig.\n  Models, views, and templates will be loaded.",
+			"error_output": "Error: Use the exact AppConfig dotted path from blog/apps.py.",
 			"progressive_hints": [
-				"Add the app name as a Python string",
-				"Type: 'blog'"
+				"Open blog/apps.py and find the AppConfig class declaration.",
+				"Use this pattern, keeping the exact capitalization: '<app_package>.apps.<ConfigClass>'."
 			],
 			"show_output": true,
 			"hint": "",
@@ -598,7 +641,7 @@
 			"mission_steps": [
 				"Inspect `settings.py` for STATIC_URL",
 				"Open `templates/base.html`",
-				"Add `{% load static %}` at the very top",
+				"At the top of the template, enable the built-in library used for static asset references",
 				"Why: Static files like CSS and images are never served automatically. They must be explicitly loaded in templates."
 			],
 			"placeholder": "Type your code here...",
@@ -608,7 +651,7 @@
 				"{% load static  %}"
 			],
 			"correct_output": "✅ Static files loaded!\n  CSS and JS are now available in your template.",
-			"error_output": "TemplateSyntaxError: 'static' is not a registered tag — did you forget {% load static %}?",
+			"error_output": "TemplateSyntaxError: A template tag was used before its tag library was enabled.",
 			"progressive_hints": [
 				"Django requires you to explicitly bring in the static file system.",
 				"Use the Django template tag syntax '{% %}' to load the 'static' library.",
@@ -628,11 +671,21 @@
 			"file_name": "views.py",
 			"code_lines": [],
 			"mission_steps": [
-				"Use ListView to display all Books, route it with as_view(), and render object_list.",
-				"Why: Because Django's ORM and Views are heavily abstracted for speed of development."
+				"Build a class-based page that retrieves the Book records, connect it to the books route, and render the provided collection in the template.",
+				"Why: Django's ORM and generic views handle common database-backed pages with less repeated code."
 			],
 			"placeholder": "Type the class-based components...",
-			"expected_answers": [],
+			"files": {
+				"views.py": "from django.views.generic import ListView\nfrom .models import Book\n\n# TODO: Create a BookListView that inherits from ListView\nclass BookListView(\n    model = \n    template_name = 'book_list.html'\n",
+				"urls.py": "from django.urls import path\nfrom .views import BookListView\n\nurlpatterns = [\n    # TODO: Add the path for BookListView using .as_view()\n    path('books/', \n]\n",
+				"templates/book_list.html": "<h1>All Books</h1>\n<ul>\n    <!-- TODO: Generic Views automatically inject a variable called 'object_list' -->\n    <!-- Loop through object_list and print book.title! -->\n    {% for book in    %}\n        <li>{{ book.title }}</li>\n    {% endfor %}\n</ul>"
+			},
+			"active_file": "views.py",
+			"expected_answers": {
+				"views.py": ["class BookListView(ListView):\n    model = Book"],
+				"urls.py": ["path('books/', BookListView.as_view()"],
+				"templates/book_list.html": ["{% for book in object_list %}"]
+			},
 			"correct_output": "✅ Success! ListView successfully routed and rendered.",
 			"error_output": "Error: Ensure you hit all 3 files. Use BookListView in urls, and object_list in the template.",
 			"progressive_hints": [

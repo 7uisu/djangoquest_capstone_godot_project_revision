@@ -1,0 +1,41 @@
+{
+	"spag_print": {
+		"id": "spag_print",
+		"title": "Write a Print Statement",
+		"topic": "python",
+		"type": "free_type",
+		"file_name": "hello.py",
+		"source": "Computer Programming 1 Module (Lesson 1, p. 7) | https://docs.python.org/3/tutorial/introduction.html",
+		"code_lines": ["# Your first Python program!", "# Write your code below:"],
+		"expected_answers": ["print('Hello, World!')", "print(\"Hello, World!\")"],
+		"mission_steps": ["Write a print statement that displays Hello, World!"],
+		"correct_output": "Hello, World!",
+		"error_output": "Write the print statement."
+	},
+	"spag_variable": {
+		"id": "spag_variable",
+		"title": "Create a Variable",
+		"topic": "python",
+		"type": "free_type",
+		"file_name": "variables.py",
+		"source": "Computer Programming 1 Module (Lesson 1, pp. 9-10) | https://docs.python.org/3/tutorial/introduction.html",
+		"code_lines": ["# Variables store data for later use", "# Create a variable below:"],
+		"expected_answers": ["name = 'DjangoQuest'", "name = \"DjangoQuest\""],
+		"mission_steps": ["Create the name variable with the value DjangoQuest."],
+		"correct_output": "Variable created!",
+		"error_output": "Create the name variable."
+	},
+	"spag_print_var": {
+		"id": "spag_print_var",
+		"title": "Print a Variable",
+		"topic": "python",
+		"type": "free_type",
+		"file_name": "print_var.py",
+		"source": "Computer Programming 1 Module (Lesson 1, pp. 9-10) | https://docs.python.org/3/tutorial/introduction.html",
+		"code_lines": ["name = 'DjangoQuest'", "", "# Print the value of 'name' below:"],
+		"expected_answers": ["print(name)"],
+		"mission_steps": ["Print the value stored in name."],
+		"correct_output": "DjangoQuest",
+		"error_output": "Print the name variable."
+	}
+}

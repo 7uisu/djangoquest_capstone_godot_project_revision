@@ -6,9 +6,11 @@ signal quest_visibility_changed(visible: bool)
 signal tracked_quest_changed(quest_id: String)
 
 const HUD_SCENE := preload("res://Scenes/UI/quest_hud.tscn")
+const MINIMAP_SCRIPT := preload("res://Scripts/UI/minimap_hud.gd")
 
 var _character_data: Node = null
 var _hud: CanvasLayer = null
+var _minimap: CanvasLayer = null
 
 var current_quest_id: String = ""
 var current_quest_text: String = ""
@@ -25,6 +27,9 @@ func _ready() -> void:
 	_character_data = get_node_or_null("/root/CharacterData")
 	_hud = HUD_SCENE.instantiate()
 	add_child(_hud)
+	_minimap = CanvasLayer.new()
+	_minimap.set_script(MINIMAP_SCRIPT)
+	add_child(_minimap)
 
 
 func set_quest(quest_id: String, quest_text: String, target_names: Variant = "", floor_name: String = "") -> void:

@@ -79,8 +79,13 @@ func _ready() -> void:
 		if not inv.has_item("green_ojt_badge"):
 			inv.add_item("green_ojt_badge", "Green OJT Badge", "Office OJT Badge.")
 
-	# 3. Disable ordinary NPC trigger areas for scripted cutscene
+	# 3. Disable ordinary NPC trigger areas & room indicator for scripted cutscene
 	_disable_all_npc_interactions()
+	var ri := get_node_or_null("RoomIndicator")
+	if ri:
+		if ri.has_method("set_indicator_visible"):
+			ri.call_deferred("set_indicator_visible", false)
+		ri.set_process(false)
 	if is_instance_valid(sprint_door) and sprint_door.has_method("unlock"):
 		sprint_door.unlock()
 
@@ -405,12 +410,19 @@ func _run_ending_sequence() -> void:
 		player.can_move = true
 	if is_instance_valid(cutscene_camera):
 		cutscene_camera.queue_free()
-	var end_office_scene_path := "res://Scenes/End Game Office/office_floor_ground.tscn"
+	var c_data := get_node_or_null("/root/CharacterData")
+	if c_data:
+		c_data.credits = 0
+		c_data.junior_dev_mode_active = false
+	var sm := get_node_or_null("/root/SaveManager")
+	if sm and sm.has_method("unlock_junior_dev_mode"):
+		sm.unlock_junior_dev_mode()
+	var main_menu_path := "res://Scenes/UI/main_menu.tscn"
 	scene_trans = get_node_or_null("/root/SceneTransition")
 	if scene_trans and scene_trans.has_method("transition_to_scene"):
-		scene_trans.transition_to_scene(end_office_scene_path, Vector2(671.0, 9.0), "down", 0.8, 0.8)
+		scene_trans.transition_to_scene(main_menu_path, Vector2.ZERO, "none", 0.8, 0.8)
 	else:
-		get_tree().change_scene_to_file(end_office_scene_path)
+		get_tree().change_scene_to_file(main_menu_path)
 
 
 # ---------------------------------------------------------------------------
@@ -503,12 +515,11 @@ func _play_player_walk(dir: String) -> void:
 		return
 	if player.has_method("play_walk_animation"):
 		player.play_walk_animation(dir)
+		return
 	var sprite := player.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 	if sprite:
-		var gender := "male"
 		var c_data := get_node_or_null("/root/CharacterData")
-		if c_data and "selected_gender" in c_data and c_data.selected_gender == "female":
-			gender = "female"
+		var gender := "male" if (c_data and "selected_gender" in c_data and c_data.selected_gender == "male") else "female"
 		var anim_name := gender + "_walking_" + dir
 		if sprite.animation != anim_name:
 			sprite.play(anim_name)
@@ -519,12 +530,11 @@ func _play_player_idle(dir: String) -> void:
 		return
 	if player.has_method("play_idle_animation"):
 		player.play_idle_animation(dir)
+		return
 	var sprite := player.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 	if sprite:
-		var gender := "male"
 		var c_data := get_node_or_null("/root/CharacterData")
-		if c_data and "selected_gender" in c_data and c_data.selected_gender == "female":
-			gender = "female"
+		var gender := "male" if (c_data and "selected_gender" in c_data and c_data.selected_gender == "male") else "female"
 		var anim_name := gender + "_idle_" + dir
 		if sprite.animation != anim_name:
 			sprite.play(anim_name)

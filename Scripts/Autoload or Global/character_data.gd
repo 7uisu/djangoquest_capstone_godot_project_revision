@@ -244,11 +244,90 @@ var dev_skips: Dictionary = {
 	"prof_auth": false,
 	"prof_token": false,
 	"prof_rest": false,
-	"student_quiz": true,
+	"student_quiz": false,
 	"thesis_panel": false,
 	"college_all": false,
 	"dev_allow_items": false,
+	"dev_allow_items_prof": true,
+	"dev_allow_items_panelist": false,
 }
+
+# End Game Office / Junior Web Dev Gamemode state
+var junior_dev_mode_unlocked: bool = false
+var junior_dev_unlock_popup_seen: bool = false
+var junior_dev_desk_tutorial_seen: bool = false
+var junior_dev_mode_active: bool = false
+var endgame_desk_upgrades: Dictionary = {}
+var endgame_shift_active: bool = false
+var endgame_shift_day: int = 1
+var endgame_shifts_completed: int = 0
+var endgame_shift_tickets_done: int = 0
+var endgame_shift_emergency_floor: int = 0
+var endgame_shift_difficulty: String = "medium"
+var endgame_shift_tasks: Array = []
+var endgame_shift_task_index: int = 0
+var endgame_shift_quota: int = 5
+var endgame_return_scene: String = "res://Scenes/End Game Office/office_floor_2.tscn"
+var endgame_return_pos: Vector2 = Vector2.ZERO
+var endgame_has_return_pos: bool = false
+var endgame_modules_cleared: Array = []
+var endgame_promotion_rank: String = ""
+var endgame_last_checkin_day: int = 0
+var endgame_last_pr_day: int = 0
+var endgame_last_warmup_day: int = 0
+var endgame_espresso_active: bool = false
+var learning_return_scene: String = ""
+
+func has_desk_upgrade(upgrade_id: String) -> bool:
+	return bool(endgame_desk_upgrades.get(upgrade_id, false))
+
+func get_shift_credit_multiplier() -> float:
+	var mult := 1.0
+	if has_desk_upgrade("desk_plant"):
+		mult += 0.10
+	if has_desk_upgrade("nameplate"):
+		mult += 0.15
+	if has_desk_upgrade("ergo_mouse"):
+		mult += 0.10
+	if has_desk_upgrade("desk_lamp"):
+		mult += 0.10
+	if has_desk_upgrade("secondary_monitor"):
+		mult += 0.20
+	if has_desk_upgrade("personal_laptop"):
+		mult += 0.35
+	return mult
+
+func get_shift_speed_multiplier() -> float:
+	var mult := 1.0
+	if has_desk_upgrade("mech_keyboard"):
+		mult += 0.10
+	if has_desk_upgrade("headphones"):
+		mult += 0.15
+	if has_desk_upgrade("personal_laptop"):
+		mult += 0.15
+	if endgame_espresso_active:
+		mult += 0.15
+	return mult
+
+func get_shift_bonus_hints() -> int:
+	var bonus := 0
+	if has_desk_upgrade("rubber_duck"):
+		bonus += 1
+	if has_desk_upgrade("mech_keyboard"):
+		bonus += 1
+	if has_desk_upgrade("secondary_monitor"):
+		bonus += 1
+	if has_desk_upgrade("personal_laptop"):
+		bonus += 1
+	return bonus
+
+func has_backend_mastery() -> bool:
+	return endgame_modules_cleared.has("mod_5")
+
+func get_dev_rank_title() -> String:
+	if not endgame_promotion_rank.is_empty():
+		return endgame_promotion_rank
+	return "Junior Dev"
 
 func is_dev_skip(key: String, default_val: bool = false) -> bool:
 	return bool(dev_skips.get(key, default_val))

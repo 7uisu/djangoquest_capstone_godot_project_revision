@@ -675,24 +675,41 @@ func _open_glossary_browser() -> void:
 	var rtl := RichTextLabel.new()
 	rtl.bbcode_enabled = true
 	rtl.fit_content = true
+	rtl.selection_enabled = true
 	rtl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rtl.add_theme_font_override("normal_font", pixel_font)
+	rtl.add_theme_font_override("bold_font", pixel_font)
+	rtl.add_theme_font_override("italics_font", pixel_font)
 	rtl.add_theme_font_size_override("normal_font_size", 13)
+	rtl.add_theme_constant_override("line_separation", 4)
+	rtl.meta_clicked.connect(func(meta):
+		var url := str(meta)
+		if url.begins_with("http"):
+			OS.shell_open(url)
+	)
 	scroll.add_child(rtl)
 
 	var keys := GlossaryData.TERMS.keys()
 	keys.sort()
+
+	var url_rx := RegEx.new()
+	url_rx.compile("(https?://[^\\s\\|\\)\\]]+)")
 
 	var populate := func(q: String):
 		var query := q.to_lower().strip_edges()
 		var bb := ""
 		for k in keys:
 			var entry: Dictionary = GlossaryData.TERMS[k]
-			var defn := str(entry.get("definition", ""))
+			var defn := str(entry.get("def", entry.get("definition", "")))
+			var src := str(entry.get("src", entry.get("source", ""))).strip_edges()
 			if not query.is_empty() and not k.contains(query) and not defn.to_lower().contains(query):
 				continue
-			bb += "[color=#f0c674][b]%s[/b][/color]\n[color=#dce6f7]%s[/color]\n[color=#6e7f9e][i]Source: %s[/i][/color]\n\n" % [
-				k.capitalize(), defn, str(entry.get("source", ""))
+			var src_bb := ""
+			if not src.is_empty():
+				var formatted_src := url_rx.sub(src, "[url=$1][color=#79c0ff][u]$1[/u][/color][/url]", true)
+				src_bb = "\n[font_size=11][color=#8b9ec2]📖 Source: %s[/color][/font_size]" % formatted_src
+			bb += "[font_size=15][color=#f0c674][b]%s[/b][/color][/font_size]\n[font_size=13][color=#dce6f7]%s[/color][/font_size]%s\n\n" % [
+				k.capitalize(), defn, src_bb
 			]
 		if bb.is_empty():
 			bb = "[color=#7b8ba6]No matching glossary terms found.[/color]"

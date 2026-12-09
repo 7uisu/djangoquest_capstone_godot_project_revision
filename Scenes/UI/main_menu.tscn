@@ -128,22 +128,22 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -165.0
-offset_right = 180.0
-offset_bottom = 165.0
+offset_left = -195.0
+offset_top = -225.0
+offset_right = 195.0
+offset_bottom = 225.0
 grow_horizontal = 2
 grow_vertical = 2
 horizontal_scroll_mode = 0
 
 [node name="MenuCenter" type="CenterContainer" parent="MenuScroll"]
-custom_minimum_size = Vector2(360, 320)
+custom_minimum_size = Vector2(380, 320)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MenuScroll/MenuCenter" unique_id=2021450488]
-custom_minimum_size = Vector2(340, 0)
+custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4

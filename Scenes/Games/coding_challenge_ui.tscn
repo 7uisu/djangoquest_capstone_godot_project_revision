@@ -634,17 +634,17 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = -110.0
-offset_right = 200.0
-offset_bottom = 110.0
+offset_left = -245.0
+offset_top = -140.0
+offset_right = 245.0
+offset_bottom = 140.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_results")
 
 [node name="ResultsVBox" type="VBoxContainer" parent="ResultsOverlay" unique_id=555773922]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 alignment = 1
 
 [node name="ResultsTitle" type="Label" parent="ResultsOverlay/ResultsVBox" unique_id=1066821280]
@@ -663,6 +663,28 @@ theme_override_font_sizes/font_size = 13
 text = "Great job!"
 horizontal_alignment = 1
 autowrap_mode = 2
+
+[node name="SourceLabel" type="Label" parent="ResultsOverlay/ResultsVBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.58, 0.74, 0.96, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 11
+text = "Source:"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="SourceButton" type="Button" parent="ResultsOverlay/ResultsVBox"]
+visible = false
+custom_minimum_size = Vector2(165, 30)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_default_cursor_shape = 2
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_neutral")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_neutral_hover")
+text = "📖 Open Source"
 
 [node name="ContinueButton" type="Button" parent="ResultsOverlay/ResultsVBox" unique_id=1681908533]
 custom_minimum_size = Vector2(150, 34)

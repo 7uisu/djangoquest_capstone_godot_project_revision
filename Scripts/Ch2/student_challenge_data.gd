@@ -22,16 +22,78 @@ static func get_random_names(count: int = 5) -> Array:
 
 # ── Challenge Retrieval ──────────────────────────────────────────────────────
 # Returns Array of 5 student challenge sets for the given professor semester key
+const STUDENT_SOURCES := {
+	"y1s1": [
+		"Django 6.1 Docs (Ch. 3.3.1, pp. 266-268) | https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview",
+		"Django 6.1 Docs (Ch. 2.5.3, pp. 47-48) | https://developer.mozilla.org/en-US/docs/Web/HTML/Element",
+		"Django 6.1 Docs (Ch. 2.8.1, pp. 64-65) | https://www.w3schools.com/css/css_selectors.php",
+		"Django 6.1 Docs (Ch. 2.8.1, pp. 64-65) | https://www.w3schools.com/css/css3_flexbox.php",
+		"Django 6.1 Docs (Ch. 5.6.10, p. 958) | https://developer.mozilla.org/en-US/docs/Web/HTML/Viewport_meta_tag"
+	],
+	"y1s2": [
+		"Python Module 1 (Lesson 1, pp. 9-14) | https://docs.python.org/3/tutorial/introduction.html",
+		"Python Module 1 (Lesson 2, pp. 17-21) | https://docs.python.org/3/tutorial/controlflow.html",
+		"Python Module 1 (Lesson 6, pp. 35-38) | https://docs.python.org/3/tutorial/classes.html",
+		"Python Module 1 (Lesson 7, pp. 40-42) | https://requests.readthedocs.io/en/latest/",
+		"Python Module 1 (Lesson 6, pp. 37-38) | https://docs.python.org/3/reference/datamodel.html#object.__init__"
+	],
+	"y2s1": [
+		"Django 6.1 Docs (Ch. 2.2-2.3, pp. 14-20) | https://docs.djangoproject.com/en/6.1/intro/tutorial01/",
+		"Django 6.1 Docs (Ch. 2.3.4 & 3.3.2, pp. 22-24, 286-295) | https://docs.djangoproject.com/en/6.1/topics/http/views/",
+		"Django 6.1 Docs (Ch. 3.5, pp. 380-395) | https://docs.djangoproject.com/en/6.1/topics/templates/",
+		"Django 6.1 Docs (Ch. 2.8.1, pp. 64-65) | https://docs.djangoproject.com/en/6.1/howto/static-files/",
+		"Django 6.1 Docs (Ch. 2.3.4, pp. 22-24) | https://docs.djangoproject.com/en/6.1/topics/http/views/"
+	],
+	"y2s2": [
+		"Django 6.1 Docs (Ch. 2.4.1 & 3.2.1, pp. 20-21, 107-121) | https://docs.djangoproject.com/en/6.1/topics/db/models/",
+		"Django 6.1 Docs (Ch. 2.4.2 & 3.2.4, pp. 21-22, 165-170) | https://docs.djangoproject.com/en/6.1/topics/migrations/",
+		"Django 6.1 Docs (Ch. 2.4.5 & 3.7, pp. 30-31, 450-460) | https://docs.djangoproject.com/en/6.1/ref/contrib/admin/",
+		"Django 6.1 Docs (Ch. 3.2.2, pp. 138-145) | https://docs.djangoproject.com/en/6.1/ref/models/querysets/",
+		"Django 6.1 Docs (Ch. 3.2.2, pp. 138-145) | https://docs.djangoproject.com/en/6.1/topics/db/queries/"
+	],
+	"y3s1": [
+		"Django 6.1 Docs (Ch. 3.4 & 3.19.3, pp. 329-370, 744-750) | https://docs.djangoproject.com/en/6.1/topics/forms/",
+		"Django 6.1 Docs (Ch. 3.4, pp. 329-365) | https://docs.djangoproject.com/en/6.1/topics/forms/",
+		"Django 6.1 Docs (Ch. 3.19, pp. 744-750) | https://docs.djangoproject.com/en/6.1/topics/security/",
+		"Django 6.1 Docs (Ch. 3.22 & 3.3.5, pp. 296-298, 772-780) | https://docs.djangoproject.com/en/6.1/ref/contrib/messages/",
+		"Django 6.1 Docs (Ch. 3.19.3, pp. 744-746) | https://docs.djangoproject.com/en/6.1/ref/csrf/"
+	],
+	"y3s2": [
+		"Django 6.1 Docs (Ch. 3.10.1, pp. 539-546) | https://docs.djangoproject.com/en/6.1/topics/auth/default/",
+		"Django 6.1 Docs (Ch. 3.6, pp. 414-440) | https://docs.djangoproject.com/en/6.1/topics/class-based-views/",
+		"Django 6.1 Docs (Ch. 3.10.1-3.10.2, pp. 541-575) | https://docs.djangoproject.com/en/6.1/topics/auth/passwords/",
+		"Django 6.1 Docs (Ch. 3.6, pp. 414-440) | https://docs.djangoproject.com/en/6.1/topics/class-based-views/mixins/",
+		"Django 6.1 Docs (Ch. 3.10.1, pp. 539-546) | https://docs.djangoproject.com/en/6.1/topics/auth/default/"
+	],
+	"y3mid": [
+		"Django 6.1 Docs (Ch. 3.21, pp. 758-772) | https://www.django-rest-framework.org/api-guide/serializers/",
+		"Django 6.1 Docs (Ch. 3.3.1, pp. 266-285) | https://www.django-rest-framework.org/tutorial/quickstart/",
+		"Django 6.1 Docs (Ch. 3.10 & 3.6.2, pp. 420-425, 539-546) | https://www.django-rest-framework.org/api-guide/viewsets/",
+		"Django 6.1 Docs (Ch. 3.22, pp. 780-790) | https://www.django-rest-framework.org/api-guide/pagination/",
+		"Django 6.1 Docs (Ch. 3.21, pp. 758-772) | https://www.django-rest-framework.org/api-guide/serializers/#modelserializer"
+	]
+}
+
 static func get_challenges_for_professor(prof_key: String) -> Array:
+	var sets: Array = []
 	match prof_key:
-		"y1s1": return _markup_challenges()
-		"y1s2": return _syntax_challenges()
-		"y2s1": return _view_challenges()
-		"y2s2": return _query_challenges()
-		"y3s1": return _token_challenges()
-		"y3s2": return _auth_challenges()
-		"y3mid": return _rest_challenges()
+		"y1s1": sets = _markup_challenges()
+		"y1s2": sets = _syntax_challenges()
+		"y2s1": sets = _view_challenges()
+		"y2s2": sets = _query_challenges()
+		"y3s1": sets = _token_challenges()
+		"y3s2": sets = _auth_challenges()
+		"y3mid": sets = _rest_challenges()
 		_: return []
+	var src_list: Array = STUDENT_SOURCES.get(prof_key, [])
+	for s in sets:
+		var idx: int = int(s.get("student_index", 0))
+		var src: String = str(src_list[idx]) if idx >= 0 and idx < src_list.size() else ""
+		if not src.is_empty():
+			for q in s.get("questions", []):
+				if q is Dictionary and not q.has("source"):
+					q["source"] = src
+	return sets
 
 # Credits awarded per student defeated (user will adjust later)
 const CREDITS_PER_STUDENT := 50

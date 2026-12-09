@@ -81,11 +81,12 @@ func _build_dialogue_lines() -> Array:
 
 func _get_dialogue_box():
 	var boxes = get_tree().get_nodes_in_group("dialogue_box")
-	if boxes.size() > 0:
-		return boxes[0]
+	for box in boxes:
+		if box.has_signal("dialogue_finished") and box.has_method("start"):
+			return box
 	var scene_root = get_tree().current_scene
 	for child in scene_root.get_children():
-		if child.has_method("start") and child is CanvasLayer:
+		if child.has_signal("dialogue_finished") and child.has_method("start") and child is CanvasLayer:
 			return child
 	return null
 

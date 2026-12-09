@@ -401,7 +401,8 @@ func _run_guided_ide_challenges() -> void:
 		"name = 'DjangoQuest'",
 		["name", "var", "let", "const"],
 		0,
-		"Goal: Store 'DjangoQuest' in variable name (Python needs no var/let keyword!)"
+		"Goal: Store 'DjangoQuest' in variable name (Python needs no var/let keyword!)",
+		"Computer Programming 1 Module (Lesson 1, pp. 9-10) | https://docs.python.org/3/tutorial/introduction.html"
 	)
 
 	# ── CHALLENGE 2: Create a Variable ────────────────────────────
@@ -462,7 +463,8 @@ func _run_guided_ide_challenges() -> void:
 			"SyntaxError"
 		],
 		0,
-		"Quotes make 'name' literal text! Leave out quotes — print(name) — to print the variable's value."
+		"Quotes make 'name' literal text! Leave out quotes — print(name) — to print the variable's value.",
+		"Computer Programming 1 Module (Lesson 1, p. 8) | https://docs.python.org/3/tutorial/inputoutput.html"
 	)
 
 	# ── CHALLENGE 3: Print a Variable ─────────────────────────────
@@ -652,11 +654,18 @@ func _play_epilogue_sequence(pname: String):
 
 # ── Custom Challenge Builder (all free_type) ──────────────────────────
 
+const CHALLENGE_SOURCES := {
+	"spag_print": "Computer Programming 1 Module (Lesson 1, p. 7) | https://docs.python.org/3/tutorial/introduction.html",
+	"spag_variable": "Computer Programming 1 Module (Lesson 1, pp. 9-10) | https://docs.python.org/3/tutorial/introduction.html",
+	"spag_print_var": "Computer Programming 1 Module (Lesson 1, pp. 9-10) | https://docs.python.org/3/tutorial/introduction.html"
+}
+
 func _make_challenge(id: String, title: String, topic: String, file_name: String,
 	code_lines: Array, mission_steps: Array, placeholder: String,
 	expected_answers: Array, correct_output: String, error_output: String, progressive_hints: Array = []) -> Dictionary:
 	return {
 		"id": id,
+		"source": CHALLENGE_SOURCES.get(id, ""),
 		"title": title,
 		"topic": topic,
 		"type": "free_type",
@@ -1077,7 +1086,54 @@ func _toggle_ask_overlay():
 		questions_box.add_child(q_btn)
 
 
-func _run_spag_fill_blank(masked_code: String, full_code: String, chips: Array, correct_index: int, goal_prompt: String = "") -> void:
+func _create_spag_source_row(pixel_font: Font, source_text: String) -> Dictionary:
+	var panel := PanelContainer.new()
+	panel.visible = false
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.08, 0.12, 0.22, 0.92)
+	st.border_color = Color(0.30, 0.46, 0.74, 0.7)
+	st.set_border_width_all(1)
+	st.set_corner_radius_all(6)
+	st.set_content_margin_all(8)
+	panel.add_theme_stylebox_override("panel", st)
+
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 8)
+	panel.add_child(hbox)
+
+	var lbl := Label.new()
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl.add_theme_font_override("font", pixel_font)
+	lbl.add_theme_font_size_override("font_size", 11)
+	lbl.add_theme_color_override("font_color", Color(0.68, 0.80, 0.98))
+	hbox.add_child(lbl)
+
+	var url := ""
+	var clean := source_text.strip_edges()
+	var rx := RegEx.new()
+	if not clean.is_empty() and rx.compile("https?://[^\\s\\|\\)\\]]+") == OK:
+		var m := rx.search(clean)
+		if m:
+			url = m.get_string()
+	if not clean.is_empty():
+		lbl.text = "📖 Source: " + clean
+
+	var btn := Button.new()
+	btn.text = "📖 Open Link"
+	btn.visible = not url.is_empty()
+	btn.custom_minimum_size = Vector2(92, 24)
+	btn.add_theme_font_override("font", pixel_font)
+	btn.add_theme_font_size_override("font_size", 11)
+	btn.pressed.connect(func():
+		if not url.is_empty():
+			OS.shell_open(url)
+	)
+	hbox.add_child(btn)
+	return {"panel": panel, "has_source": not clean.is_empty()}
+
+
+func _run_spag_fill_blank(masked_code: String, full_code: String, chips: Array, correct_index: int, goal_prompt: String = "", source: String = "") -> void:
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
 			{ "name": "Spaghetti Guy", "text": "Quick warm-up before we code variables! Tap the right chip to complete the snippet." }
@@ -1161,8 +1217,21 @@ func _run_spag_fill_blank(masked_code: String, full_code: String, chips: Array, 
 	feedback_lbl.add_theme_font_size_override("font_size", 13)
 	vbox.add_child(feedback_lbl)
 
+	var src_row := _create_spag_source_row(pixel_font, source)
+	var src_panel: PanelContainer = src_row["panel"]
+	vbox.add_child(src_panel)
+
+	var fb_continue_btn := Button.new()
+	fb_continue_btn.text = "Continue →"
+	fb_continue_btn.visible = false
+	fb_continue_btn.custom_minimum_size = Vector2(140, 34)
+	fb_continue_btn.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_style_title_pill(fb_continue_btn)
+	vbox.add_child(fb_continue_btn)
+
 	var state := { "first_try": true, "done": false }
 	var _finished := [false]
+	fb_continue_btn.pressed.connect(func(): _finished[0] = true)
 
 	for i in range(chips.size()):
 		var btn := Button.new()
@@ -1194,7 +1263,10 @@ func _run_spag_fill_blank(masked_code: String, full_code: String, chips: Array, 
 				feedback_lbl.text = "✓ Correct%s!" % reward_note
 				feedback_lbl.add_theme_color_override("font_color", Color(0.52, 0.92, 0.64))
 				feedback_lbl.visible = true
-				_finished[0] = true
+				if src_row["has_source"]:
+					src_panel.visible = true
+				fb_continue_btn.visible = true
+				fb_continue_btn.call_deferred("grab_focus")
 			else:
 				state["first_try"] = false
 				res_style.bg_color = Color(0.32, 0.12, 0.15, 0.96)
@@ -1209,11 +1281,10 @@ func _run_spag_fill_blank(masked_code: String, full_code: String, chips: Array, 
 
 	while not _finished[0]:
 		await get_tree().create_timer(0.05).timeout
-	await get_tree().create_timer(0.75).timeout
 	fb_layer.queue_free()
 
 
-func _run_spag_quick_check(question: String, options: Array, correct_index: int, explanation: String = "") -> void:
+func _run_spag_quick_check(question: String, options: Array, correct_index: int, explanation: String = "", source: String = "") -> void:
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
 			{ "name": "Spaghetti Guy", "text": "Hold up — quick brain check before the final challenge!" }
@@ -1279,6 +1350,10 @@ func _run_spag_quick_check(question: String, options: Array, correct_index: int,
 	feedback_lbl.add_theme_font_size_override("font_size", 13)
 	vbox.add_child(feedback_lbl)
 
+	var qc_src_row := _create_spag_source_row(pixel_font, source)
+	var qc_src_panel: PanelContainer = qc_src_row["panel"]
+	vbox.add_child(qc_src_panel)
+
 	var continue_btn := Button.new()
 	continue_btn.text = "Continue →"
 	continue_btn.visible = false
@@ -1318,6 +1393,8 @@ func _run_spag_quick_check(question: String, options: Array, correct_index: int,
 				feedback_lbl.text = "✓ Correct%s! %s" % [reward_note, explanation]
 				feedback_lbl.add_theme_color_override("font_color", Color(0.52, 0.92, 0.64))
 				feedback_lbl.visible = true
+				if qc_src_row["has_source"]:
+					qc_src_panel.visible = true
 				continue_btn.visible = true
 				continue_btn.call_deferred("grab_focus")
 			else:

@@ -35,6 +35,17 @@ const PROF_KEY_MAP := {
 	"y3mid": "ch2_y3mid_teaching_done",
 }
 
+# Developer Mode professor switches skip the whole story course when the map opens.
+const PROF_DEV_SKIP_MAP := {
+	"y1s1": "prof_markup",
+	"y1s2": "prof_syntax",
+	"y2s1": "prof_view",
+	"y2s2": "prof_query",
+	"y3s1": "prof_token",
+	"y3s2": "prof_auth",
+	"y3mid": "prof_rest",
+}
+
 # 1F professor keys (Markup, Syntax, View, Query)
 const FLOOR1_PROF_KEYS := ["y1s1", "y1s2", "y2s1", "y2s2"]
 # 2F professor keys (Token, Auth, REST)
@@ -48,6 +59,21 @@ func _ready() -> void:
 	# Wait a frame so all sibling nodes are ready
 	await get_tree().process_frame
 	print("CollegeMapManager: Frame waited, setting up professors...")
+	if cd:
+		var skip_timestamp := Time.get_datetime_string_from_system()
+		for prof_key: String in PROF_DEV_SKIP_MAP:
+			if cd.is_dev_skip(PROF_DEV_SKIP_MAP[prof_key]):
+				cd.set(PROF_KEY_MAP[prof_key], true)
+				cd.set("ch2_%s_teaching_done_at" % prof_key, skip_timestamp)
+				if prof_key == "y3mid":
+					# REST completion gates the final student sequence that opens panelist access.
+					cd.student_seq_progress[prof_key] = 5
+					if cd.student_seq_active_professor == prof_key:
+						cd.student_seq_active_professor = ""
+						cd.student_seq_active_npcs = []
+						cd.student_seq_names = []
+						cd.student_seq_completed_indices = []
+				print("CollegeMapManager: Developer Mode skipped course %s" % prof_key)
 
 	# ── DEBUG: Skip all college challenges ──────────────────────────────
 	# @TODO: Set to false before final build
@@ -489,6 +515,13 @@ func _setup_thesis_panel_controller(cd) -> void:
 	if not scene_path.ends_with("college_2nd_floor_map.tscn"):
 		return  # Panelists only exist on 2nd floor
 
+	if cd and (cd.is_dev_skip("thesis_panel", false) or cd.is_dev_skip("college_all", false)):
+		cd.thesis_panelist_progress = 3
+		cd.thesis_completed = true
+		cd.thesis_completed_at = Time.get_datetime_string_from_system()
+		for panelist_index in range(1, 4):
+			cd.set("thesis_panelist_%d_grade" % panelist_index, 1.0)
+
 	# Create the controller
 	_thesis_panel_controller = Node.new()
 	_thesis_panel_controller.name = "ThesisPanelController"
@@ -528,8 +561,8 @@ func _setup_thesis_panel_controller(cd) -> void:
 func _unlock_panelist_doors() -> void:
 	for door_name in ["SidewayRightDoor5", "SidewayRightDoor6"]:
 		var d = _find_node_recursive(door_name)
-		if d and "is_locked" in d:
-			d.is_locked = false
+		if d and d.has_method("unlock"):
+			d.call("unlock")
 			print("CollegeMapManager: Unlocked %s for panelist access" % door_name)
 
 func _activate_panelists(cd) -> void:
@@ -674,6 +707,20 @@ func _run_college_sis_tutorial(cd) -> void:
 			])
 			await notes_overlay.tutorial_finished
 			notes_overlay.queue_free()
+
+		# Spotlight the Building Map button
+		var map_btn = _find_app_button(laptop, "🗺️")
+		if map_btn:
+			var map_overlay = await _create_tutorial_overlay()
+			map_overlay.start_tutorial([
+				{
+					"text": "The [color=#f0c674]Building Map[/color] app shows every floor's rooms, professors, and stairs!\nYou can also press [color=#f0c674]M[/color] anytime to open it fast.",
+					"highlight_node": map_btn,
+					"tooltip_side": "bottom"
+				}
+			])
+			await map_overlay.tutorial_finished
+			map_overlay.queue_free()
 
 		# Spotlight the credit display
 		var credit_display = laptop.find_child("CreditDisplay", true, false)

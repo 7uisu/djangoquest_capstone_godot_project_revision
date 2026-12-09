@@ -12,3 +12,5 @@ acceptance_criteria = PackedStringArray("Cards remain inside the mobile viewport
 hint = "At a narrow width, the container runs out of horizontal room. Think about which behavior lets its existing children use another line without changing the desktop layout."
 mentor_name = "Celestina"
 mentor_hint = "At a narrow width, the container runs out of horizontal room. Think about which behavior lets its existing children use another line without changing the desktop layout."
+
+source = "Django 6.1 Docs (Ch. 2.8.1, pp. 64-65) | https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_flexible_box_layout"

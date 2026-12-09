@@ -410,7 +410,7 @@ func _play_module_1_forms(skip_ide: bool):
 		"header": "MODULE 1 — FORMS & VALIDATION",
 		"header_icon": "🛡️",
 		"slide_num": "1 / 6",
-		"reference": "Source: Official Django Documentation"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.4 & 3.22, pp. 329-370, 772-780) | https://docs.djangoproject.com/en/6.1/topics/forms/ | W3Schools: https://www.w3schools.com/django/django_forms.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -450,7 +450,7 @@ func _play_module_1_forms(skip_ide: bool):
 		"header": "MODULE 1 — FORMS & VALIDATION",
 		"header_icon": "🛡️",
 		"slide_num": "2 / 6",
-		"reference": "Source: Official Django Documentation"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.4 & 3.22, pp. 329-370, 772-780) | https://docs.djangoproject.com/en/6.1/topics/forms/ | W3Schools: https://www.w3schools.com/django/django_forms.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -498,9 +498,9 @@ func _play_module_1_forms(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "forms.py": "file", "templates": {"form.html": "file"}}, "api": {"__init__.py": "file", "urls.py": "file", "views.py": "file", "serializers.py": "file"}, ".env": "file", "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	_show_challenge_canvas()
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
 		await ui.intro_dismissed
-	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
 	if dialogue_box:
@@ -546,7 +546,7 @@ func _play_module_2_csrf(skip_ide: bool):
 		"header": "MODULE 2 — CSRF PROTECTION",
 		"header_icon": "🔐",
 		"slide_num": "3 / 6",
-		"reference": "Source: Django Security Documentation"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.19.3 & 6.7, pp. 744-750, 1466-1470) | https://docs.djangoproject.com/en/6.1/ref/csrf/"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -585,7 +585,7 @@ func _play_module_2_csrf(skip_ide: bool):
 		"header": "MODULE 2 — CSRF PROTECTION",
 		"header_icon": "🔐",
 		"slide_num": "4 / 6",
-		"reference": "Source: Django Security Documentation"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.19.3 & 6.7, pp. 744-750, 1466-1470) | https://docs.djangoproject.com/en/6.1/ref/csrf/"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -636,9 +636,9 @@ func _play_module_2_csrf(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "forms.py": "file", "templates": {"form.html": "file"}}, "api": {"__init__.py": "file", "urls.py": "file", "views.py": "file", "serializers.py": "file"}, ".env": "file", "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	_show_challenge_canvas()
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
 		await ui.intro_dismissed
-	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
 	if dialogue_box:
@@ -684,7 +684,7 @@ func _play_module_3_messages(skip_ide: bool):
 		"header": "MODULE 3 — MESSAGES FRAMEWORK",
 		"header_icon": "📢",
 		"slide_num": "5 / 6",
-		"reference": "Source: Official Django Documentation"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.4 & 3.22, pp. 329-370, 772-780) | https://docs.djangoproject.com/en/6.1/topics/forms/ | W3Schools: https://www.w3schools.com/django/django_forms.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -723,7 +723,7 @@ func _play_module_3_messages(skip_ide: bool):
 		"header": "MODULE 3 — MESSAGES FRAMEWORK",
 		"header_icon": "📢",
 		"slide_num": "6 / 6",
-		"reference": "Source: Official Django Documentation"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.4 & 3.22, pp. 329-370, 772-780) | https://docs.djangoproject.com/en/6.1/topics/forms/ | W3Schools: https://www.w3schools.com/django/django_forms.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -772,9 +772,9 @@ func _play_module_3_messages(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "forms.py": "file", "templates": {"form.html": "file"}}, "api": {"__init__.py": "file", "urls.py": "file", "views.py": "file", "serializers.py": "file"}, ".env": "file", "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	_show_challenge_canvas()
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
 		await ui.intro_dismissed
-	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
 	if dialogue_box:
@@ -802,6 +802,12 @@ func _play_module_3_messages(skip_ide: bool):
 #  HELPERS — Identical to Professor Query / View pattern
 # ══════════════════════════════════════════════════════════════════════
 
+const CHALLENGE_SOURCES := {
+	"token_modelform": "Django 6.1 Docs (Ch. 3.4, pp. 364-370) | https://docs.djangoproject.com/en/6.1/topics/forms/modelforms/",
+	"token_csrf": "Django 6.1 Docs (Ch. 3.19.3, pp. 744-746) | https://docs.djangoproject.com/en/6.1/ref/csrf/",
+	"token_messages": "Django 6.1 Docs (Ch. 3.22, pp. 772-780) | https://docs.djangoproject.com/en/6.1/ref/contrib/messages/"
+}
+
 func _make_challenge(id: String, title: String, topic: String, file_name: String,
 	code_lines: Array, mission_steps: Array, placeholder: String,
 	expected_answers: Array, correct_output: String, error_output: String,
@@ -811,6 +817,7 @@ func _make_challenge(id: String, title: String, topic: String, file_name: String
 
 	return {
 		"id": id,
+		"source": CHALLENGE_SOURCES.get(id, ""),
 		"title": title,
 		"topic": topic,
 		"type": "free_type",
@@ -939,6 +946,8 @@ func _run_slide_quick_check(question: String, options: Array, correct_index: int
 
 
 func _show_teaching_slide(slide_data: Dictionary) -> void:
+	if _challenge_canvas and is_instance_valid(_challenge_canvas):
+		_challenge_canvas.visible = false
 	_ensure_teaching_canvas()
 	var img_rect = _teaching_canvas.get_node_or_null("TextureRect")
 	if img_rect:

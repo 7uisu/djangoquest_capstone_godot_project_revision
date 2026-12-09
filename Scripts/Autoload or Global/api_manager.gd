@@ -7,7 +7,7 @@ extends Node
 # In Exported Build → connect to live production server (Render)
 const PRODUCTION_URL: String = "https://djangoquest-backend.onrender.com"
 const DEV_URL: String = "http://127.0.0.1:8000"
-const FORCE_PRODUCTION: bool = true
+const FORCE_PRODUCTION: bool = false
 var BASE_URL: String = PRODUCTION_URL if (FORCE_PRODUCTION or not OS.has_feature("editor")) else DEV_URL
 const AUTH_FILE: String = "user://auth.cfg"
 

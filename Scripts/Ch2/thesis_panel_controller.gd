@@ -293,7 +293,7 @@ func _configure_ide() -> void:
 
 	# Hide items button unless Developer Mode "Allow Items Everywhere" is ON
 	var cd := get_node_or_null("/root/CharacterData")
-	var allow_items := bool(cd and cd.has_method("is_dev_skip") and cd.is_dev_skip("dev_allow_items", false))
+	var allow_items := bool(cd and cd.has_method("is_dev_skip") and (cd.is_dev_skip("dev_allow_items_panelist", false) or cd.is_dev_skip("dev_allow_items", false)))
 	var items_btn = _ide_instance.get_node_or_null("IDEScreen/MainContent/MissionPanel/MissionScroll/MissionVBox/ItemsButton")
 	if items_btn:
 		items_btn.visible = allow_items
@@ -785,10 +785,10 @@ func _show_verdict_card(config: Dictionary, grade: float) -> void:
 
 	var card := PanelContainer.new()
 	card.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	card.offset_left = -265
-	card.offset_right = 265
-	card.offset_top = -175
-	card.offset_bottom = 175
+	card.offset_left = -280
+	card.offset_right = 280
+	card.offset_top = -210
+	card.offset_bottom = 210
 
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.055, 0.08, 0.145, 0.98)
@@ -855,6 +855,49 @@ func _show_verdict_card(config: Dictionary, grade: float) -> void:
 	body_lbl.add_theme_color_override("font_color", Color(0.92, 0.96, 1.0))
 	stats_panel.add_child(body_lbl)
 
+	var panel_sources: Array = ThesisChallengeData.PANELIST_SOURCES.get(_current_panelist, [])
+	if not panel_sources.is_empty():
+		var src_panel := PanelContainer.new()
+		var src_st := StyleBoxFlat.new()
+		src_st.bg_color = Color(0.08, 0.12, 0.22, 0.92)
+		src_st.border_color = Color(0.30, 0.46, 0.74, 0.7)
+		src_st.set_border_width_all(1)
+		src_st.set_corner_radius_all(6)
+		src_st.set_content_margin_all(8)
+		src_panel.add_theme_stylebox_override("panel", src_st)
+		vbox.add_child(src_panel)
+		var sources_scroll := ScrollContainer.new()
+		sources_scroll.custom_minimum_size = Vector2(0, 84)
+		sources_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		src_panel.add_child(sources_scroll)
+		var sources_column := VBoxContainer.new()
+		sources_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sources_column.add_theme_constant_override("separation", 3)
+		sources_scroll.add_child(sources_column)
+		for source_entry in panel_sources:
+			if not source_entry is Dictionary:
+				continue
+			var source_url := str(source_entry.get("url", "")).strip_edges()
+			if source_url.is_empty():
+				continue
+			var source_row := HBoxContainer.new()
+			source_row.add_theme_constant_override("separation", 6)
+			sources_column.add_child(source_row)
+			var source_label := Label.new()
+			source_label.text = "📖 " + str(source_entry.get("title", "Reference"))
+			source_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			source_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+			source_label.add_theme_font_override("font", pixel_font)
+			source_label.add_theme_font_size_override("font_size", 11)
+			source_label.add_theme_color_override("font_color", Color(0.68, 0.80, 0.98))
+			source_row.add_child(source_label)
+			var source_button := Button.new()
+			source_button.text = "Open"
+			source_button.custom_minimum_size = Vector2(58, 22)
+			source_button.add_theme_font_override("font", pixel_font)
+			source_button.add_theme_font_size_override("font_size", 10)
+			source_button.pressed.connect(_open_reference_link.bind(source_url))
+			source_row.add_child(source_button)
 	var cont_btn := Button.new()
 	cont_btn.text = "Continue →"
 	cont_btn.custom_minimum_size = Vector2(150, 36)
@@ -874,3 +917,8 @@ func _show_verdict_card(config: Dictionary, grade: float) -> void:
 	await cont_btn.pressed
 	backdrop.queue_free()
 	card.queue_free()
+
+
+func _open_reference_link(url: String) -> void:
+	if not url.is_empty():
+		OS.shell_open(url)

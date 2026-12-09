@@ -31,6 +31,16 @@ var settings_content: Control
 var sis_content: Control
 var certificates_content: Control
 var achievements_content: Control
+var map_content: Control
+
+var _map_selected_floor: String = "office_f1"
+var _map_canvas: Control = null
+var _map_viewport: SubViewport = null
+var _map_cam: Camera2D = null
+var _map_preview_root: Node = null
+var _map_directory_rtl: RichTextLabel = null
+var _map_floor_label: Label = null
+var _map_floor_buttons: Dictionary = {}
 
 var _cred_label: Label
 
@@ -136,7 +146,7 @@ func _bind_scene_ui() -> void:
 
 	var app_grid := $ScreenPanel/MainVBox/ContentArea/ContentStack/DesktopView/Center/AppGrid
 	if app_grid:
-		for app_id in ["sis", "retro_browser", "notes", "quest_log", "settings", "certificates", "achievements"]:
+		for app_id in ["sis", "retro_browser", "notes", "quest_log", "settings", "certificates", "achievements", "map"]:
 			var icon_btn := app_grid.get_node_or_null("App_%s/IconBtn" % app_id) as Button
 			if icon_btn:
 				_setup_app_btn_hover(icon_btn)
@@ -150,6 +160,7 @@ func _bind_scene_ui() -> void:
 		sis_content = _build_sis()
 		certificates_content = _build_certificates()
 		achievements_content = _build_achievements()
+		map_content = _build_map_app()
 
 		app_content.add_child(retro_browser_content)
 		app_content.add_child(notes_content)
@@ -158,6 +169,7 @@ func _bind_scene_ui() -> void:
 		app_content.add_child(sis_content)
 		app_content.add_child(certificates_content)
 		app_content.add_child(achievements_content)
+		app_content.add_child(map_content)
 
 
 func _setup_app_btn_hover(btn: Button) -> void:
@@ -345,6 +357,7 @@ func _create_desktop() -> Control:
 		{"id": "settings", "name": "Settings", "icon": "⚙️", "color": Color(0.6, 0.35, 0.8), "desc": "Audio and IDE options"},
 		{"id": "certificates", "name": "Certificates", "icon": "🏆", "color": Color(0.85, 0.65, 0.1), "desc": "View earned ECertificates"},
 		{"id": "achievements", "name": "Achievements", "icon": "🏅", "color": Color(0.9, 0.55, 0.1), "desc": "Your earned badges"},
+		{"id": "map", "name": "Building Map", "icon": "🗺️", "color": Color(0.22, 0.65, 0.78), "desc": "Floor layouts & NPCs"},
 	]
 
 	for app in apps:
@@ -485,6 +498,7 @@ func _create_app_view() -> Control:
 	sis_content = _build_sis()
 	certificates_content = _build_certificates()
 	achievements_content = _build_achievements()
+	map_content = _build_map_app()
 
 	app_content.add_child(retro_browser_content)
 	app_content.add_child(notes_content)
@@ -493,6 +507,7 @@ func _create_app_view() -> Control:
 	app_content.add_child(sis_content)
 	app_content.add_child(certificates_content)
 	app_content.add_child(achievements_content)
+	app_content.add_child(map_content)
 
 	return container
 
@@ -2331,6 +2346,10 @@ func _go_to_main_menu() -> void:
 	if err != OK:
 		_exit_to_menu_in_progress = false
 		push_error("LaptopUI: Failed to change to main menu scene. Error code: %s" % err)
+	else:
+		# GlobalLaptopUI survives scene changes as an autoload. Release the
+		# guard after a successful transition so the next game session can exit.
+		_exit_to_menu_in_progress = false
 
 # ─── Navigation ──────────────────────────────────────────────────────────────
 
@@ -2861,6 +2880,8 @@ func _open_app(app_id: String):
 	sis_content.visible = false
 	certificates_content.visible = false
 	achievements_content.visible = false
+	if map_content:
+		map_content.visible = false
 
 	# Show the selected app
 	match app_id:
@@ -2890,6 +2911,11 @@ func _open_app(app_id: String):
 			app_title_label.text = "🏅 Achievements"
 			_refresh_achievements()
 			achievements_content.visible = true
+		"map":
+			app_title_label.text = "🗺️ Building Map"
+			_refresh_map_app(true)
+			if map_content:
+				map_content.visible = true
 
 func _back_to_desktop():
 	current_app = ""
@@ -2898,6 +2924,35 @@ func _back_to_desktop():
 # ─── Helpers ─────────────────────────────────────────────────────────────────
 
 func _unhandled_input(event):
+	if event is InputEventKey and event.pressed and not event.echo and not event.ctrl_pressed and not event.alt_pressed and event.keycode == KEY_M:
+		for node in get_tree().get_nodes_in_group("tutorial_overlay_active"):
+			if node.has_method("is_running") and node.is_running():
+				return
+		var current_scene_m = get_tree().current_scene
+		if current_scene_m == null:
+			return
+		var sp_m: String = str(current_scene_m.scene_file_path).to_lower()
+		if current_scene_m.name in ["MainMenu", "IntroSlides", "LoginScreen", "GenderSelect"] or sp_m.ends_with("gender_select.tscn"):
+			return
+		if get_tree().get_nodes_in_group("player").is_empty():
+			return
+		var p_m = get_tree().get_nodes_in_group("player")[0]
+		if p_m.get("block_ui_input"):
+			return
+		if is_open and current_app == "map":
+			close()
+			get_viewport().set_input_as_handled()
+			return
+		if not is_open:
+			if not p_m.get("can_move"):
+				return
+			if p_m.get("inventory_ui") and p_m.inventory_ui.is_open:
+				return
+			open()
+		_open_app("map")
+		get_viewport().set_input_as_handled()
+		return
+
 	if event.is_action_pressed("ui_cancel"):
 		# Don't toggle if a tutorial overlay is currently active
 		for node in get_tree().get_nodes_in_group("tutorial_overlay_active"):
@@ -2937,3 +2992,334 @@ func _unhandled_input(event):
 				if p2.get("block_ui_input"):
 					return
 			close()
+
+
+# ─── Building Map App ────────────────────────────────────────────────────────
+
+func _build_map_app() -> Control:
+	var root := VBoxContainer.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.visible = false
+	root.add_theme_constant_override("separation", 8)
+
+	var pixel_font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+
+	var toolbar := HBoxContainer.new()
+	toolbar.add_theme_constant_override("separation", 6)
+	root.add_child(toolbar)
+
+	var floor_defs := [
+		{"id": "office_f1", "label": "Office F1"},
+		{"id": "office_f2", "label": "Office F2"},
+		{"id": "office_f3", "label": "Office F3"},
+		{"id": "endgame_f1", "label": "Office F1"},
+		{"id": "endgame_f2", "label": "Office F2"},
+		{"id": "endgame_f3", "label": "Office F3"},
+		{"id": "college_f1", "label": "College F1"},
+		{"id": "college_f2", "label": "College F2"},
+	]
+	for fd in floor_defs:
+		var fid: String = fd["id"]
+		var btn := Button.new()
+		btn.text = fd["label"]
+		btn.custom_minimum_size = Vector2(78, 28)
+		btn.add_theme_font_override("font", pixel_font)
+		btn.add_theme_font_size_override("font_size", 11)
+		btn.pressed.connect(func():
+			_map_selected_floor = fid
+			_refresh_map_app(false)
+		)
+		toolbar.add_child(btn)
+		_map_floor_buttons[fid] = btn
+
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	toolbar.add_child(spacer)
+
+	var where_btn := Button.new()
+	where_btn.text = "📍 Where Am I"
+	where_btn.custom_minimum_size = Vector2(114, 28)
+	where_btn.add_theme_font_override("font", pixel_font)
+	where_btn.add_theme_font_size_override("font_size", 11)
+	where_btn.add_theme_color_override("font_color", Color(0.65, 0.94, 1.0))
+	var w_style := StyleBoxFlat.new()
+	w_style.bg_color = Color(0.10, 0.24, 0.34, 0.96)
+	w_style.border_color = Color(0.28, 0.78, 0.98, 0.95)
+	w_style.set_border_width_all(1)
+	w_style.set_corner_radius_all(6)
+	w_style.set_content_margin_all(4)
+	where_btn.add_theme_stylebox_override("normal", w_style)
+	where_btn.pressed.connect(func(): _refresh_map_app(true))
+	toolbar.add_child(where_btn)
+
+	_map_floor_label = Label.new()
+	_map_floor_label.add_theme_font_override("font", pixel_font)
+	_map_floor_label.add_theme_font_size_override("font_size", 14)
+	_map_floor_label.add_theme_color_override("font_color", Color(0.86, 0.93, 1.0))
+	root.add_child(_map_floor_label)
+
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 10)
+	root.add_child(body)
+
+	var canvas_panel := PanelContainer.new()
+	canvas_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	canvas_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var cp_style := StyleBoxFlat.new()
+	cp_style.bg_color = Color(0.035, 0.05, 0.095, 0.98)
+	cp_style.border_color = Color(0.28, 0.44, 0.72, 0.85)
+	cp_style.set_border_width_all(1)
+	cp_style.set_corner_radius_all(8)
+	cp_style.set_content_margin_all(6)
+	canvas_panel.add_theme_stylebox_override("panel", cp_style)
+	body.add_child(canvas_panel)
+
+	var map_frame := Control.new()
+	map_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	map_frame.clip_contents = true
+	canvas_panel.add_child(map_frame)
+
+	var svc := SubViewportContainer.new()
+	svc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	svc.stretch = true
+	map_frame.add_child(svc)
+
+	_map_viewport = SubViewport.new()
+	_map_viewport.disable_3d = true
+	_map_viewport.handle_input_locally = false
+	_map_viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	svc.add_child(_map_viewport)
+
+	_map_cam = Camera2D.new()
+	_map_cam.enabled = true
+	_map_cam.zoom = Vector2(0.32, 0.32)
+	_map_viewport.add_child(_map_cam)
+
+	_map_canvas = LaptopMapDrawCanvas.new()
+	_map_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_map_canvas.mouse_filter = Control.MOUSE_FILTER_STOP
+	_map_canvas.mouse_default_cursor_shape = Control.CURSOR_DRAG
+	map_frame.add_child(_map_canvas)
+
+	var dir_panel := PanelContainer.new()
+	dir_panel.custom_minimum_size = Vector2(215, 0)
+	dir_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var dp_style := StyleBoxFlat.new()
+	dp_style.bg_color = Color(0.06, 0.085, 0.15, 0.96)
+	dp_style.border_color = Color(0.26, 0.38, 0.62, 0.8)
+	dp_style.set_border_width_all(1)
+	dp_style.set_corner_radius_all(8)
+	dp_style.set_content_margin_all(10)
+	dir_panel.add_theme_stylebox_override("panel", dp_style)
+	body.add_child(dir_panel)
+
+	var dir_scroll := ScrollContainer.new()
+	dir_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	dir_panel.add_child(dir_scroll)
+
+	_map_directory_rtl = RichTextLabel.new()
+	_map_directory_rtl.bbcode_enabled = true
+	_map_directory_rtl.fit_content = true
+	_map_directory_rtl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_map_directory_rtl.add_theme_font_override("normal_font", pixel_font)
+	_map_directory_rtl.add_theme_font_size_override("normal_font_size", 11)
+	dir_scroll.add_child(_map_directory_rtl)
+
+	return root
+
+
+func _refresh_map_app(snap_to_player: bool) -> void:
+	var scene := get_tree().current_scene
+	var scene_path := str(scene.scene_file_path) if scene else ""
+	var current_info := MapData.detect_current_map(scene_path)
+	var player_floor_id := str(current_info.get("floor_id", ""))
+	var player_building := str(current_info.get("building", ""))
+
+	if snap_to_player and not player_floor_id.is_empty():
+		_map_selected_floor = player_floor_id
+
+	var floor_data := MapData.get_floor_data(_map_selected_floor)
+	if floor_data.is_empty():
+		_map_selected_floor = "office_f1"
+		floor_data = MapData.get_floor_data("office_f1")
+
+	var is_current_floor := (_map_selected_floor == player_floor_id)
+
+	# Show only floor buttons for current building (college vs office)
+	for fid in _map_floor_buttons.keys():
+		var btn: Button = _map_floor_buttons[fid]
+		if not player_building.is_empty():
+			btn.visible = str(fid).begins_with(player_building + "_")
+		else:
+			btn.visible = true
+		var active: bool = (str(fid) == _map_selected_floor)
+		var here: bool = (str(fid) == player_floor_id)
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color(0.16, 0.34, 0.56, 0.98) if active else Color(0.09, 0.13, 0.22, 0.95)
+		st.border_color = Color(0.35, 0.85, 0.98, 1.0) if here else (Color(0.55, 0.78, 1.0, 0.95) if active else Color(0.25, 0.36, 0.58, 0.7))
+		st.set_border_width_all(2 if active or here else 1)
+		st.set_corner_radius_all(6)
+		st.set_content_margin_all(4)
+		btn.add_theme_stylebox_override("normal", st)
+		btn.add_theme_stylebox_override("hover", st)
+		btn.add_theme_color_override("font_color", Color(0.95, 0.98, 1.0) if active else Color(0.72, 0.80, 0.94))
+
+	if _map_floor_label:
+		var badge := "  (📍 You are here)" if is_current_floor else ""
+		_map_floor_label.text = "%s%s" % [str(floor_data.get("title", "Map")), badge]
+
+	if _map_preview_root and is_instance_valid(_map_preview_root):
+		_map_preview_root.queue_free()
+		_map_preview_root = null
+
+	var player_pos := Vector2.ZERO
+	if is_current_floor:
+		var players := get_tree().get_nodes_in_group("player")
+		if players.size() > 0 and players[0] is Node2D:
+			player_pos = (players[0] as Node2D).global_position
+
+	# Always render clean floor .tscn in isolated World2D (no NPCs, no floating labels, no spoilers)
+	if _map_viewport:
+		_map_viewport.world_2d = World2D.new()
+		var target_scene_path := MapData.get_scene_path(_map_selected_floor)
+		if not target_scene_path.is_empty() and ResourceLoader.exists(target_scene_path):
+			var packed := load(target_scene_path) as PackedScene
+			if packed:
+				var inst := packed.instantiate()
+				_strip_scripts_and_cameras(inst)
+				_map_viewport.add_child(inst)
+				_map_preview_root = inst
+
+	var rooms: Array = floor_data.get("rooms", [])
+	var bounds := MapData.compute_bounds(rooms)
+	if _map_cam:
+		if is_current_floor:
+			_map_cam.global_position = player_pos
+			_map_cam.zoom = Vector2(0.32, 0.32)
+		else:
+			_map_cam.global_position = bounds.position + bounds.size * 0.5
+			_map_cam.zoom = Vector2(0.24, 0.24)
+		_map_cam.make_current()
+
+	if _map_directory_rtl:
+		var bb := "[color=#7dacf0][b]FLOOR DIRECTORY[/b][/color]\n\n"
+		for r in rooms:
+			var rname := str(r.get("name", ""))
+			if rname.is_empty() or r.get("is_corridor", false):
+				continue
+			bb += "[color=#b8d4ff]▪ %s[/color]\n" % rname
+		bb += "\n"
+		var qm := get_node_or_null("/root/QuestManager")
+		if qm and not str(qm.current_quest_text).is_empty():
+			var q_floor := ("  (" + str(qm.target_floor_name) + ")") if not str(qm.target_floor_name).is_empty() else ""
+			bb += "[color=#7ee787][b]ACTIVE QUEST[/b][/color]\n[color=#dce6f7]%s%s[/color]\n" % [str(qm.current_quest_text), q_floor]
+		_map_directory_rtl.text = bb
+
+	var quest_targets: Array = []
+	var qm_node := get_node_or_null("/root/QuestManager")
+	if is_current_floor and qm_node and not qm_node.target_node_names.is_empty() and scene:
+		_collect_quest_target_positions(scene, qm_node.target_node_names, quest_targets)
+
+	if _map_canvas and _map_canvas.has_method("set_map_state"):
+		_map_canvas.call("set_map_state", is_current_floor, player_pos, _map_cam, bounds, floor_data.get("exits", []), floor_data.get("npcs", []), quest_targets)
+
+
+func _collect_quest_target_positions(node: Node, target_names: PackedStringArray, out: Array) -> void:
+	for child in node.get_children():
+		if child is Node2D and child.visible and child.name in target_names:
+			out.append(child.global_position)
+		if child.get_child_count() > 0:
+			_collect_quest_target_positions(child, target_names, out)
+
+
+func _strip_scripts_and_cameras(node: Node) -> void:
+	if node is Camera2D:
+		(node as Camera2D).enabled = false
+	if node is CanvasLayer or node is Label or node is RichTextLabel:
+		node.visible = false
+	var nname := str(node.name)
+	if nname.begins_with("NPC") or nname.begins_with("ShopNPC") or nname in ["Professors", "Students", "Panelists", "Player"]:
+		if node is CanvasItem:
+			(node as CanvasItem).visible = false
+	for g in node.get_groups():
+		var gs := str(g)
+		if not gs.begins_with("_"):
+			node.remove_from_group(g)
+	node.set_script(null)
+	node.process_mode = Node.PROCESS_MODE_DISABLED
+	for child in node.get_children():
+		_strip_scripts_and_cameras(child)
+
+
+class LaptopMapDrawCanvas extends Control:
+	var _show_player: bool = false
+	var _player_pos: Vector2 = Vector2.ZERO
+	var _cam: Camera2D = null
+	var _bounds: Rect2 = Rect2()
+	var _exits: Array = []
+	var _npcs: Array = []
+	var _quest_targets: Array = []
+	var _dragging: bool = false
+	var _font: Font = preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf")
+
+	func set_map_state(show_player: bool, player_pos: Vector2, cam: Camera2D, bounds: Rect2, exits: Array = [], npcs: Array = [], quest_targets: Array = []) -> void:
+		_show_player = show_player
+		_player_pos = player_pos
+		_cam = cam
+		_bounds = bounds
+		_exits = exits
+		_npcs = npcs
+		_quest_targets = quest_targets
+		queue_redraw()
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventMouseButton:
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				_dragging = event.pressed
+				accept_event()
+			elif event.pressed and _cam and (event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+				var factor := 1.12 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.89
+				var z := clampf(_cam.zoom.x * factor, 0.14, 0.75)
+				_cam.zoom = Vector2(z, z)
+				queue_redraw()
+				accept_event()
+		elif event is InputEventMouseMotion and _dragging and _cam:
+			_cam.global_position -= event.relative / _cam.zoom
+			if _bounds.size.x > 0.0 and _bounds.size.y > 0.0:
+				_cam.global_position.x = clampf(_cam.global_position.x, _bounds.position.x, _bounds.end.x)
+				_cam.global_position.y = clampf(_cam.global_position.y, _bounds.position.y, _bounds.end.y)
+			queue_redraw()
+			accept_event()
+
+	func _draw() -> void:
+		if _cam == null:
+			return
+		for ex in _exits:
+			var ex_pt: Vector2 = (size * 0.5) + (Vector2(ex["pos"]) - _cam.global_position) * _cam.zoom.x
+			if ex_pt.x >= -20.0 and ex_pt.x <= size.x + 20.0 and ex_pt.y >= -20.0 and ex_pt.y <= size.y + 20.0:
+				draw_rect(Rect2(ex_pt - Vector2(6.0, 6.0), Vector2(12.0, 12.0)), Color(0.18, 0.38, 0.62, 0.95), true)
+				draw_rect(Rect2(ex_pt - Vector2(6.0, 6.0), Vector2(12.0, 12.0)), Color(0.65, 0.88, 1.0, 0.95), false, 1.0)
+				draw_string(_font, ex_pt + Vector2(8.0, 4.0), str(ex["icon"]) + " " + str(ex["label"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.75, 0.90, 1.0))
+		for n in _npcs:
+			var n_pt: Vector2 = (size * 0.5) + (Vector2(n["pos"]) - _cam.global_position) * _cam.zoom.x
+			if n_pt.x >= -20.0 and n_pt.x <= size.x + 20.0 and n_pt.y >= -20.0 and n_pt.y <= size.y + 20.0:
+				draw_circle(n_pt, 5.5, Color(0.10, 0.14, 0.22, 0.9))
+				draw_circle(n_pt, 4.0, Color(0.45, 0.88, 0.62, 0.98))
+				draw_string(_font, n_pt + Vector2(8.0, 4.0), str(n["name"]).split(" ")[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.75, 0.96, 0.84))
+
+		for qt in _quest_targets:
+			var q_pt: Vector2 = (size * 0.5) + (Vector2(qt) - _cam.global_position) * _cam.zoom.x
+			if q_pt.x >= -20.0 and q_pt.x <= size.x + 20.0 and q_pt.y >= -20.0 and q_pt.y <= size.y + 20.0:
+				draw_arc(q_pt, 9.0, 0.0, TAU, 20, Color(0.98, 0.82, 0.32, 0.92), 2.0)
+				draw_circle(q_pt, 4.5, Color(0.98, 0.85, 0.35, 1.0))
+
+		if not _show_player:
+			return
+		var pt: Vector2 = (size * 0.5) + (_player_pos - _cam.global_position) * _cam.zoom.x
+		if pt.x < -12.0 or pt.x > size.x + 12.0 or pt.y < -12.0 or pt.y > size.y + 12.0:
+			return
+		draw_circle(pt, 8.0, Color(1.0, 1.0, 1.0, 0.96))
+		draw_circle(pt, 5.5, Color(0.22, 0.78, 0.98, 1.0))
+		draw_string(_font, pt + Vector2(11.0, 4.0), "YOU", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0.55, 0.92, 1.0))

@@ -414,7 +414,7 @@ func _play_module_1_authentication(skip_ide: bool):
 		"header": "MODULE 1 — AUTHENTICATION",
 		"header_icon": "🔑",
 		"slide_num": "1 / 8",
-		"reference": "Source: Django for Beginners (Vincent, 2023)"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.10.1, pp. 539-546) | https://docs.djangoproject.com/en/6.1/topics/auth/default/ | W3Schools: https://www.w3schools.com/django/django_signup.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -453,7 +453,7 @@ func _play_module_1_authentication(skip_ide: bool):
 		"header": "MODULE 1 — AUTHENTICATION",
 		"header_icon": "🔑",
 		"slide_num": "2 / 8",
-		"reference": "Source: Django for Beginners (Vincent, 2023)"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.10.1, pp. 539-546) | https://docs.djangoproject.com/en/6.1/topics/auth/default/ | W3Schools: https://www.w3schools.com/django/django_signup.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -501,9 +501,9 @@ func _play_module_1_authentication(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	_show_challenge_canvas()
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
 		await ui.intro_dismissed
-	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
 	if dialogue_box:
@@ -541,7 +541,7 @@ func _play_module_1_authentication(skip_ide: bool):
 		"header": "MODULE 1 — AUTHENTICATION",
 		"header_icon": "🔑",
 		"slide_num": "2 / 8",
-		"reference": "Source: Django for Beginners (Vincent, 2023)"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.10.1, pp. 539-546) | https://docs.djangoproject.com/en/6.1/topics/auth/default/ | W3Schools: https://www.w3schools.com/django/django_signup.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -579,7 +579,7 @@ func _play_module_2_crud_permissions(skip_ide: bool):
 		"header": "MODULE 2 — CRUD & PERMISSIONS",
 		"header_icon": "🔒",
 		"slide_num": "3 / 8",
-		"reference": "Source: Django for Professionals (Vincent, 2022)"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.10.1, pp. 541-548) | https://docs.djangoproject.com/en/6.1/topics/auth/default/ | W3Schools: https://www.w3schools.com/django/django_views.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -617,7 +617,7 @@ func _play_module_2_crud_permissions(skip_ide: bool):
 		"header": "MODULE 2 — CRUD & PERMISSIONS",
 		"header_icon": "🔒",
 		"slide_num": "4 / 8",
-		"reference": "Source: Django for Professionals (Vincent, 2022)"
+		"reference": "Source: Django 6.1 Docs (Ch. 3.10.1, pp. 541-548) | https://docs.djangoproject.com/en/6.1/topics/auth/default/ | W3Schools: https://www.w3schools.com/django/django_views.php"
 	})
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
@@ -666,9 +666,9 @@ func _play_module_2_crud_permissions(skip_ide: bool):
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
+	_show_challenge_canvas()
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
 		await ui.intro_dismissed
-	_show_challenge_canvas()
 	ui.lock_typing(true)
 	
 	if dialogue_box:
@@ -782,9 +782,9 @@ func _play_module_3_abstract_user(skip_ide: bool):
 			]
 		}
 		ui.load_challenge(ch_data)
+		_show_challenge_canvas()
 		if ui.has_method("is_intro_active") and ui.is_intro_active():
 			await ui.intro_dismissed
-		_show_challenge_canvas()
 		ui.lock_typing(true)
 
 		if dialogue_box:
@@ -877,9 +877,9 @@ func _play_module_4_password_hashing(skip_ide: bool):
 		)
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"settings.py": "file", "urls.py": "file"}, "accounts": {"__init__.py": "file", "models.py": "file", "views.py": "file"}, "manage.py": "file"}
 		ui.load_challenge(ch_data)
+		_show_challenge_canvas()
 		if ui.has_method("is_intro_active") and ui.is_intro_active():
 			await ui.intro_dismissed
-		_show_challenge_canvas()
 		ui.lock_typing(true)
 
 		if dialogue_box:
@@ -905,6 +905,13 @@ func _play_module_4_password_hashing(skip_ide: bool):
 #  HELPERS — Identical to Professor Token / Query / View pattern
 # ══════════════════════════════════════════════════════════════════════
 
+const CHALLENGE_SOURCES := {
+	"auth_authenticate": "Django 6.1 Docs (Ch. 3.10.1, pp. 539-546) | https://docs.djangoproject.com/en/6.1/topics/auth/default/",
+	"auth_permissions": "Django 6.1 Docs (Ch. 3.10.1, pp. 545-546) | https://docs.djangoproject.com/en/6.1/topics/auth/default/",
+	"auth_abstract_user": "Django 6.1 Docs (Ch. 3.10.3, pp. 592-595) | https://docs.djangoproject.com/en/6.1/topics/auth/customizing/",
+	"auth_set_password": "Django 6.1 Docs (Ch. 3.10.1, pp. 540-541) | https://docs.djangoproject.com/en/6.1/topics/auth/passwords/"
+}
+
 func _make_challenge(id: String, title: String, topic: String, file_name: String,
 	code_lines: Array, mission_steps: Array, placeholder: String,
 	expected_answers: Array, correct_output: String, error_output: String,
@@ -914,6 +921,7 @@ func _make_challenge(id: String, title: String, topic: String, file_name: String
 
 	return {
 		"id": id,
+		"source": CHALLENGE_SOURCES.get(id, ""),
 		"title": title,
 		"topic": topic,
 		"type": "free_type",
@@ -1042,6 +1050,8 @@ func _run_slide_quick_check(question: String, options: Array, correct_index: int
 
 
 func _show_teaching_slide(slide_data: Dictionary) -> void:
+	if _challenge_canvas and is_instance_valid(_challenge_canvas):
+		_challenge_canvas.visible = false
 	_ensure_teaching_canvas()
 	var img_rect = _teaching_canvas.get_node_or_null("TextureRect")
 	if img_rect:
