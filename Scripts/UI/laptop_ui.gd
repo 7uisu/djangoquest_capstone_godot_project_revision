@@ -32,6 +32,7 @@ var sis_content: Control
 var certificates_content: Control
 var achievements_content: Control
 var map_content: Control
+var map_app_tile: Control
 
 var _map_selected_floor: String = "office_f1"
 var _map_canvas: Control = null
@@ -72,6 +73,7 @@ func open():
 		_cred_label.text = str(cd.credits)
 	_show_desktop()
 	_update_college_locks()
+	_update_map_app_access()
 
 	if screen_panel:
 		if _open_tween and _open_tween.is_valid():
@@ -146,6 +148,7 @@ func _bind_scene_ui() -> void:
 
 	var app_grid := $ScreenPanel/MainVBox/ContentArea/ContentStack/DesktopView/Center/AppGrid
 	if app_grid:
+		map_app_tile = app_grid.get_node_or_null("App_map") as Control
 		for app_id in ["sis", "retro_browser", "notes", "quest_log", "settings", "certificates", "achievements", "map"]:
 			var icon_btn := app_grid.get_node_or_null("App_%s/IconBtn" % app_id) as Button
 			if icon_btn:
@@ -2219,7 +2222,9 @@ func _create_taskbar() -> PanelContainer:
 func _on_save_pressed(btn: Button, exit_btn: Button = null):
 	if is_saving: return
 	is_saving = true
-	btn.text = "⏳ Saving..."
+	btn.text = "Saving..."
+	btn.tooltip_text = "Writing your local save. If signed in, the game will then sync it to the cloud."
+	btn.add_theme_color_override("font_color", Color(0.78, 0.88, 1.0))
 	btn.disabled = true
 	if exit_btn:
 		exit_btn.disabled = true
@@ -2227,37 +2232,65 @@ func _on_save_pressed(btn: Button, exit_btn: Button = null):
 	var sm = get_node_or_null("/root/SaveManager")
 	if sm:
 		var LoadingOverlay = load("res://Scripts/UI/loading_overlay.gd")
-		var overlay_text = "Saving and syncing progress..." if ApiManager.is_logged_in() else "Saving progress..."
+		var overlay_text = "Saving and syncing progress..." if ApiManager.is_logged_in() else "Saving progress locally..."
 		var overlay = LoadingOverlay.create(get_tree(), overlay_text)
-
 		var save_result: Dictionary = await _run_manual_save_and_wait(sm)
-
 		if is_instance_valid(overlay):
 			await overlay.dismiss()
 
-		if bool(save_result.get("success", false)):
-			btn.text = "✅ Saved!"
-			btn.add_theme_color_override("font_color", Color(0.4, 1.0, 0.5))
-		else:
-			btn.text = "⚠️ Save Failed"
-			btn.add_theme_color_override("font_color", Color(1.0, 0.75, 0.3))
+		var status := _get_save_status_display(save_result)
+		btn.text = str(status["button_text"])
+		btn.tooltip_text = str(status["detail"])
+		btn.add_theme_color_override("font_color", status["color"])
+		if not bool(status["local_saved"]):
 			push_warning("LaptopUI: Manual save failed: " + str(save_result.get("message", "Unknown save error.")))
-
-		await get_tree().create_timer(1.5, true, false, true).timeout
-		btn.text = "💾 Save"
-		btn.add_theme_color_override("font_color", Color(0.7, 1.0, 0.7))
-		btn.disabled = false
-		if exit_btn:
-			exit_btn.disabled = false
-		is_saving = false
 	else:
-		btn.text = "❌ Error"
-		await get_tree().create_timer(2.0, true, false, true).timeout
-		btn.text = "💾 Save"
-		btn.disabled = false
-		if exit_btn:
-			exit_btn.disabled = false
-		is_saving = false
+		btn.text = "Save Failed"
+		btn.tooltip_text = "SaveManager was unavailable. No local save or cloud sync was completed."
+		btn.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4))
+
+	btn.disabled = false
+	if exit_btn:
+		exit_btn.disabled = false
+	is_saving = false
+
+func _get_save_status_display(save_result: Dictionary) -> Dictionary:
+	var message := str(save_result.get("message", "Save did not finish."))
+	var save_succeeded := bool(save_result.get("success", false))
+	if message.begins_with("Game saved on this device, but online progress did not update."):
+		return {
+			"button_text": "Local Only",
+			"detail": "Saved locally on this device. Cloud sync failed: " + message.trim_prefix("Game saved on this device, but online progress did not update. "),
+			"color": Color(1.0, 0.75, 0.3),
+			"local_saved": true,
+		}
+	if save_succeeded and message == "Game saved!" and ApiManager.is_logged_in():
+		return {
+			"button_text": "Local + Cloud",
+			"detail": "Saved locally on this device and synced to the cloud.",
+			"color": Color(0.4, 1.0, 0.5),
+			"local_saved": true,
+		}
+	if save_succeeded and (message == "Game saved!" or message == "Junior Dev progress saved."):
+		return {
+			"button_text": "Local Saved",
+			"detail": "Saved locally on this device. No cloud sync was used.",
+			"color": Color(0.4, 1.0, 0.5),
+			"local_saved": true,
+		}
+	if message.begins_with("Save timed out"):
+		return {
+			"button_text": "Check Save",
+			"detail": message,
+			"color": Color(1.0, 0.75, 0.3),
+			"local_saved": false,
+		}
+	return {
+		"button_text": "Save Failed",
+		"detail": message + " No local save was confirmed, so cloud sync was not completed.",
+		"color": Color(1.0, 0.45, 0.4),
+		"local_saved": false,
+	}
 
 func _run_manual_save_and_wait(sm: Node) -> Dictionary:
 	var completed := false
@@ -2320,14 +2353,17 @@ func _exit_to_main_menu(save_first: bool) -> void:
 	var sm = get_node_or_null("/root/SaveManager")
 	if save_first and sm:
 		var LoadingOverlay = load("res://Scripts/UI/loading_overlay.gd")
-		var overlay_text = "Saving progress before exiting..."
+		var overlay_text := "Saving locally and syncing to cloud..." if ApiManager.is_logged_in() else "Saving progress locally..."
 		var overlay = LoadingOverlay.create(get_tree(), overlay_text)
 		var save_result: Dictionary = await _run_manual_save_and_wait(sm)
+		var status := _get_save_status_display(save_result)
 		if is_instance_valid(overlay):
+			if overlay.has_method("set_subtitle"):
+				overlay.set_subtitle(str(status["detail"]))
+				await get_tree().create_timer(1.5, true, false, true).timeout
 			await overlay.dismiss()
-		if not bool(save_result.get("success", false)):
-			var message := str(save_result.get("message", "Unknown save error."))
-			push_warning("LaptopUI: Exit save warning: " + message)
+		if not bool(status["local_saved"]):
+			push_warning("LaptopUI: Exit save warning: " + str(save_result.get("message", "Unknown save error.")))
 	elif save_first:
 		push_warning("LaptopUI: SaveManager not found while exiting to main menu.")
 
@@ -2868,6 +2904,8 @@ func _refresh_achievements():
 
 
 func _open_app(app_id: String):
+	if app_id == "map" and not _can_access_building_map():
+		return
 	current_app = app_id
 	desktop_view.visible = false
 	app_view.visible = true
@@ -2920,6 +2958,21 @@ func _open_app(app_id: String):
 func _back_to_desktop():
 	current_app = ""
 	_show_desktop()
+	_update_map_app_access()
+
+
+func _can_access_building_map() -> bool:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return false
+	var map_info := MapData.detect_current_map(str(scene.scene_file_path))
+	var building := str(map_info.get("building", ""))
+	return building == "college" or building == "office"
+
+
+func _update_map_app_access() -> void:
+	if map_app_tile:
+		map_app_tile.visible = _can_access_building_map()
 
 # ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -2933,6 +2986,8 @@ func _unhandled_input(event):
 			return
 		var sp_m: String = str(current_scene_m.scene_file_path).to_lower()
 		if current_scene_m.name in ["MainMenu", "IntroSlides", "LoginScreen", "GenderSelect"] or sp_m.ends_with("gender_select.tscn"):
+			return
+		if not _can_access_building_map():
 			return
 		if get_tree().get_nodes_in_group("player").is_empty():
 			return
@@ -3049,7 +3104,7 @@ func _build_map_app() -> Control:
 	w_style.set_corner_radius_all(6)
 	w_style.set_content_margin_all(4)
 	where_btn.add_theme_stylebox_override("normal", w_style)
-	where_btn.pressed.connect(func(): _refresh_map_app(true))
+	where_btn.pressed.connect(_on_where_am_i_pressed.bind(where_btn))
 	toolbar.add_child(where_btn)
 
 	_map_floor_label = Label.new()
@@ -3128,6 +3183,16 @@ func _build_map_app() -> Control:
 	dir_scroll.add_child(_map_directory_rtl)
 
 	return root
+
+
+func _on_where_am_i_pressed(button: Button) -> void:
+	if not is_instance_valid(button) or button.disabled:
+		return
+	button.disabled = true
+	_refresh_map_app(true)
+	await get_tree().create_timer(0.3).timeout
+	if is_instance_valid(button):
+		button.disabled = false
 
 
 func _refresh_map_app(snap_to_player: bool) -> void:

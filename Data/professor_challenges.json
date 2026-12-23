@@ -23,6 +23,7 @@
 				"GET /home/ HTTP/1.1",
 				"GET /home/ HTTP/1.1 "
 			],
+			"solution_code": "GET /home/ HTTP/1.1",
 			"correct_output": "200 OK — Page loaded successfully!",
 			"error_output": "400 Bad Request — Check your HTTP method and path format!",
 			"progressive_hints": [
@@ -64,6 +65,7 @@
 				"<body>\n<h1>Hello</h1>\n<p>World</p>\n</body>",
 				"<body> <h1>Hello</h1> <p>World</p> </body>"
 			],
+			"solution_code": "<!DOCTYPE html>\n<html>\n<head><title>My Page</title></head>\n<body>\n<h1>Hello</h1>\n<p>World</p>\n</body>\n</html>",
 			"correct_output": "✅ Page rendered: Hello (heading) + World (paragraph)",
 			"error_output": "SyntaxError: Missing or mismatched tags — check your angle brackets!",
 			"progressive_hints": [
@@ -106,6 +108,7 @@
 				"margin:20px;padding:10px;",
 				"margin: 20px;\npadding: 10px;"
 			],
+			"solution_code": ".box {\n    margin: 20px;\n    padding: 10px;\n}",
 			"correct_output": "✅ Box styled — margin: 20px, padding: 10px applied!",
 			"error_output": "Error: Invalid CSS property — check your syntax (property: value;)",
 			"progressive_hints": [
@@ -148,6 +151,7 @@
 				"display:flex;justify-content:center;",
 				"display: flex;\njustify-content: center;"
 			],
+			"solution_code": ".container {\n    display: flex;\n    justify-content: center;\n}",
 			"correct_output": "✅ Items are now centered using Flexbox!",
 			"error_output": "Error: Invalid layout — make sure you use display: flex first!",
 			"progressive_hints": [
@@ -189,6 +193,7 @@
 				"@media(max-width:600px){ }",
 				"@media (max-width: 600px) {\n\n}"
 			],
+			"solution_code": "@media (max-width: 600px) {\n}",
 			"correct_output": "✅ Media query active — layout adapts for small screens!",
 			"error_output": "Error: Invalid media query syntax — check your @media rule!",
 			"progressive_hints": [
@@ -228,6 +233,7 @@
 				"for i in range(5):\n\tprint(i)",
 				"for i in range(5): print(i)"
 			],
+			"solution_code": "for i in range(5):\n    print(i)",
 			"correct_output": "0\n1\n2\n3\n4",
 			"error_output": "SyntaxError: invalid syntax — check your for loop structure!",
 			"progressive_hints": [
@@ -265,6 +271,7 @@
 				"class Student:\n    def __init__(self,name):\n        self.name = name",
 				"class Student:\n    def __init__(self, name):\n        self.name=name"
 			],
+			"solution_code": "class Student:\n    def __init__(self, name):\n        self.name = name",
 			"correct_output": "✅ Class Student created with constructor!",
 			"error_output": "SyntaxError: invalid class definition — check your indentation and colons!",
 			"progressive_hints": [
@@ -304,6 +311,7 @@
 				"response=requests.get('https://api.example.com/data')",
 				"response=requests.get(\"https://api.example.com/data\")"
 			],
+			"solution_code": "import requests\n\nresponse = requests.get('https://api.example.com/data')",
 			"correct_output": "200 OK — Data received successfully!",
 			"error_output": "ConnectionError: Could not reach the server — check your URL and method!",
 			"progressive_hints": [
@@ -344,6 +352,7 @@
 				"python3 -m venv venv",
 				"py -m venv venv"
 			],
+			"solution_code": "python -m venv venv",
 			"correct_output": "✅ Virtual environment 'venv' created successfully!",
 			"error_output": "That command did not complete. Check the command syntax and try again.",
 			"project_tree_on_success": { "venv": {} },
@@ -385,6 +394,7 @@
 				".\\venv\\Scripts\\activate.bat",
 				"venv/Scripts/activate"
 			],
+			"solution_code": "venv\\Scripts\\activate",
 			"correct_output": "Virtual environment activated!\n  (venv) dev@djq-corp:~/djq_portal$\n  Package installs now use the venv.",
 			"error_output": "That command did not complete. Check the command syntax and try again.",
 			"progressive_hints": [
@@ -766,7 +776,7 @@
 				"    "
 			],
 			"mission_steps": [
-				"Define the 'name' field using models.CharField(max_length=100)",
+				"Add the requested student-name field to the model using the required text length.",
 				"Why: Models define your database schema in Python code. Django automatically translates this class into full SQL database tables."
 			],
 			"placeholder": "Type the field definition here...",
@@ -775,11 +785,11 @@
 				"name=models.CharField(max_length=100)"
 			],
 			"correct_output": "✅ Success! Table column 'name' defined.\n  Column type: VARCHAR(100)\n  Nullable: False",
-			"error_output": "Error: Invalid Field Definition. Did you use models.CharField?",
+			"error_output": "models.py: Check the field name, text-field type, and required length setting.",
 			"progressive_hints": [
-				"The format is 'field_name = models.FieldType(parameter=value)'.",
-				"Use 'name' as the field name, and 'models.CharField' as the type.",
-				"Set 'max_length=100' inside the CharField parentheses."
+				"Model attributes describe individual database columns.",
+				"This value is short text with a fixed maximum length, so look at Django's bounded text field.",
+				"The requested maximum is 100 characters; pass that limit as a keyword setting to the field."
 			],
 			"show_output": true,
 			"hint": "",
@@ -808,17 +818,26 @@
 				""
 			],
 			"mission_steps": [
-				"Fill in the missing field types (models.CharField, models.TextField, models.BooleanField)",
+				"Choose a field type that matches each description: short title, long synopsis, and true/false state.",
 				"Why: Matching the right type to the data requirement ensures efficient, uncorrupted SQL mapping."
 			],
 			"placeholder": "Type the field declarations here...",
-			"expected_answers": [],
+			"files": {
+				"models.py": "from django.db import models\n\nclass Book(models.Model):\n    # 1. Stores a short Title string (max length 200)\n    title = \n\n    # 2. Stores a gigantic text block (unlimited length)\n    synopsis = \n\n    # 3. Stores True or False\n    is_published = \n"
+			},
+			"active_file": "models.py",
+			"expected_answers": {
+				"models.py": [
+					"title = models.CharField(max_length=200)\nsynopsis = models.TextField()\nis_published = models.BooleanField()",
+					"title = models.CharField(max_length=200)\nsynopsis = models.TextField()\nis_published = models.BooleanField(default=False)"
+				]
+			},
 			"correct_output": "✅ Success! Fields mapped properly to VARCHAR, TEXT, and BOOLEAN.",
-			"error_output": "Error: Invalid Field Definition. Check spelling and capitalization.",
+			"error_output": "models.py: Check the title, synopsis, and publication fields against their requested data types.",
 			"progressive_hints": [
-				"The format for fields is 'models.FieldType(options)'.",
-				"Title is 'models.CharField(max_length=200)', Synopsis is 'models.TextField()'.",
-				"is_published should be 'models.BooleanField()'."
+				"Match each field to the kind of data it stores: bounded text, unrestricted text, or a Boolean value.",
+				"The title needs a maximum length; the synopsis does not. The publication flag stores true/false.",
+				"Look up Django's bounded-text, long-text, and Boolean model field classes; only the bounded-text field needs a length argument."
 			],
 			"show_output": true,
 			"hint": "",
@@ -840,7 +859,7 @@
 				"    return "
 			],
 			"mission_steps": [
-				"Write: Student.objects.filter(grade='A')",
+				"Return only students whose grade matches the requested value, using a QuerySet filter.",
 				"Why: Filtering allows you to efficiently retrieve only the specific records you need, rather than loading the entire database into memory."
 			],
 			"placeholder": "Type the ORM query here...",
@@ -849,11 +868,11 @@
 				"Student.objects.filter(grade=\"A\")"
 			],
 			"correct_output": "✅ QuerySet generated successfully!\n  <QuerySet [<Student: Alice>, <Student: Bob>]>\n  2 records matched.",
-			"error_output": "Error: QuerySet invalid. Use the model's objects manager.",
+			"error_output": "views.py: Check that the view returns a Student QuerySet filtered by the grade condition.",
 			"progressive_hints": [
-				"The format is 'Model.objects.filter(field=value)'.",
-				"Use 'Student' as the model and 'grade' as the field.",
-				"Set the grade equal to the string 'A'."
+				"A model's manager provides methods for building database queries.",
+				"Choose the method that returns all rows matching a condition, and use the Student model's manager.",
+				"The condition compares the grade field with the requested letter value."
 			],
 			"show_output": true,
 			"hint": "",
@@ -875,7 +894,7 @@
 				""
 			],
 			"mission_steps": [
-				"Type admin.site.register(Student)",
+				"Register the provided Student model with Django's admin site.",
 				"Why: Registering your model tells Django to automatically generate a graphical CRUD interface for it in the /admin/ panel."
 			],
 			"placeholder": "Type the admin register command...",
@@ -883,10 +902,11 @@
 				"admin.site.register(Student)"
 			],
 			"correct_output": "✅ Success! Student Model registered.\n  Admin panel: /admin/blog/student/\n  Actions: Add, Change, Delete, View",
-			"error_output": "Error: Not registered correctly. Did you use admin.site.register?",
+			"error_output": "admin.py: Check that the admin site registers the imported Student model.",
 			"progressive_hints": [
-				"The format is 'admin.site.register(ModelClass)'.",
-				"Pass 'Student' into the parentheses to register it."
+				"The admin module exposes a site object for configuring the admin interface.",
+				"Look for the operation that adds a model to the admin site.",
+				"Pass the already-imported model class to that registration operation."
 			],
 			"show_output": true,
 			"hint": "",
@@ -911,7 +931,7 @@
 				"    return render(request, 'list.html', {'students': students})"
 			],
 			"mission_steps": [
-				"Use ORM to extract all records using objects.all()",
+				"Retrieve every Student record and pass the resulting collection through the existing view context.",
 				"Why: The ORM lets you retrieve data from the database using Python objects instead of writing raw SQL queries."
 			],
 			"placeholder": "Type the extraction query here...",
@@ -919,10 +939,11 @@
 				"Student.objects.all()"
 			],
 			"correct_output": "✅ Correct! The View successfully bridges the Database and the Template.\n  Context: {'students': <QuerySet [...]>}\n  Template: list.html",
-			"error_output": "Error: Could not retrieve records. Use objects.all()",
+			"error_output": "views.py: Check the queryset assignment and that the existing render call receives its variable.",
 			"progressive_hints": [
-				"The format is 'Model.objects.all()'.",
-				"Use the 'Student' model to retrieve all records."
+				"The model manager has a method for retrieving every record without a filter.",
+				"Store the result in the variable already used by the render context.",
+				"Keep the view's existing request, template, and context wiring intact."
 			],
 			"show_output": true,
 			"hint": "",

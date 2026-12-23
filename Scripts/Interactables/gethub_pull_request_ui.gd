@@ -15,6 +15,9 @@ signal closed
 @export var approve_label: String = "Approve"
 @export var request_changes_label: String = "Request Changes"
 @export_multiline var default_change_request_comment: String = ""
+@export_multiline var review_steps_text: String = "Review the diff and checklist before submitting your verdict."
+@export var review_hints: PackedStringArray = []
+@export var require_diff_review: bool = false
 
 @onready var repository_label: Label = $Screen/CenterContainer/Window/WindowMargin/MainVBox/TopBar/RepositoryLabel
 @onready var pr_badge: Label = $Screen/CenterContainer/Window/WindowMargin/MainVBox/PRHeader/PRTitleRow/OpenBadge
@@ -31,7 +34,11 @@ signal closed
 @onready var comment_edit: TextEdit = $Screen/CenterContainer/Window/WindowMargin/MainVBox/ReviewContent/OverviewPane/OverviewMargin/OverviewVBox/ReviewPanel/ReviewMargin/ReviewVBox/CommentEdit
 @onready var diff_label: RichTextLabel = $Screen/CenterContainer/Window/WindowMargin/MainVBox/ReviewContent/DiffPane/DiffMargin/DiffLabel
 @onready var submit_button: Button = $Screen/CenterContainer/Window/WindowMargin/MainVBox/ActionRow/SubmitReviewButton
+@onready var review_hint_label: RichTextLabel = $Screen/CenterContainer/Window/WindowMargin/MainVBox/ActionRow/ReviewHint
 @onready var close_button: Button = $Screen/CenterContainer/Window/WindowMargin/MainVBox/TopBar/CloseButton
+var _review_hint_button: Button
+var _review_hint_index: int = 0
+var _diff_has_been_opened: bool = false
 
 
 func _ready() -> void:
@@ -41,6 +48,18 @@ func _ready() -> void:
 	author_label.text = "◉  %s  (%s)  ·  opened this sprint" % [author_name, author_role]
 	branch_label.text = branch_target
 	description_label.text = description
+	review_hint_label.text = review_steps_text
+	review_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	review_hint_label.add_theme_font_size_override("bold_font_size", 12)
+	_review_hint_button = Button.new()
+	_review_hint_button.text = "Show Hint 1/%d" % review_hints.size()
+	_review_hint_button.visible = not review_hints.is_empty()
+	_review_hint_button.custom_minimum_size = Vector2(112, 36)
+	_review_hint_button.pressed.connect(_show_next_review_hint)
+	var action_row := review_hint_label.get_parent() as HBoxContainer
+	action_row.add_child(_review_hint_button)
+	action_row.move_child(_review_hint_button, action_row.get_child_count() - 2)
+	submit_button.disabled = require_diff_review
 	verdict_option.clear()
 	verdict_option.add_item(approve_label)
 	verdict_option.add_item(request_changes_label)
@@ -114,8 +133,22 @@ func _show_overview() -> void:
 func _show_diff() -> void:
 	overview_pane.hide()
 	diff_pane.show()
+	_diff_has_been_opened = true
+	submit_button.disabled = require_diff_review and not _diff_has_been_opened
 	overview_tab.add_theme_color_override("font_color", Color("#8b949e"))
 	diff_tab.add_theme_color_override("font_color", Color("#f0f6fc"))
+
+
+func _show_next_review_hint() -> void:
+	if _review_hint_index >= review_hints.size():
+		return
+	review_hint_label.text = "Hint %d/%d: %s" % [_review_hint_index + 1, review_hints.size(), str(review_hints[_review_hint_index])]
+	_review_hint_index += 1
+	if _review_hint_index >= review_hints.size():
+		_review_hint_button.text = "All hints shown"
+		_review_hint_button.disabled = true
+	else:
+		_review_hint_button.text = "Show Hint %d/%d" % [_review_hint_index + 1, review_hints.size()]
 
 
 func _on_submit_review() -> void:

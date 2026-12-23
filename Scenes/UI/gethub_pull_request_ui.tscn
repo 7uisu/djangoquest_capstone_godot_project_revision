@@ -282,13 +282,15 @@ custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="ReviewHint" type="Label" parent="Screen/CenterContainer/Window/WindowMargin/MainVBox/ActionRow"]
+[node name="ReviewHint" type="RichTextLabel" parent="Screen/CenterContainer/Window/WindowMargin/MainVBox/ActionRow"]
+custom_minimum_size = Vector2(0, 36)
 size_flags_horizontal = 3
 layout_mode = 2
-theme_override_colors/font_color = Color(0.58, 0.63, 0.7, 1)
-theme_override_font_sizes/font_size = 12
-text = "Review the diff and checklist before submitting your verdict."
-vertical_alignment = 1
+theme_override_colors/default_color = Color(0.58, 0.63, 0.7, 1)
+theme_override_font_sizes/normal_font_size = 12
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
 
 [node name="SubmitReviewButton" type="Button" parent="Screen/CenterContainer/Window/WindowMargin/MainVBox/ActionRow"]
 custom_minimum_size = Vector2(260, 42)

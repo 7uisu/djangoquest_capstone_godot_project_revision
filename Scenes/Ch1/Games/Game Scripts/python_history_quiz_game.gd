@@ -5,52 +5,52 @@ signal quiz_completed(score: int)
 
 var all_questions = [
 	{
-		"question": "Who created Python?",
+		"question": "Who [b]created Python[/b]?",
 		"options": ["A) Dennis Ritchie", "B) Guido van Rossum", "C) Bjarne Stroustrup", "D) James Gosling"],
 		"correct": 1  # B) Guido van Rossum
 	},
 	{
-		"question": "What inspired the name \"Python\"?",
+		"question": "What inspired the name [b]\"Python\"[/b]?",
 		"options": ["A) The snake", "B) A Dutch comic book", "C) Monty Python's\n    Flying Circus", "D) A Greek god"],
 		"correct": 2  # C) Monty Python's Flying Circus
 	},
 	{
-		"question": "When did development of Python begin?",
+		"question": "When did [b]development of Python[/b] begin?",
 		"options": ["A) 1995", "B) 2008", "C) 1989", "D) 1972"],
 		"correct": 2  # C) 1989
 	},
 	{
-		"question": "What is one of Python's core design goals?",
+		"question": "What is one of Python's [b]core design goals[/b]?",
 		"options": ["A) Complex syntax", "B) Machine-only\n    readability", "C) Manual formatting", "D) Readability and\n    simplicity"],
 		"correct": 3  # D) Readability and simplicity
 	},
 	{
-		"question": "Which organization uses Python for space-related tasks?",
+		"question": "Which organization uses Python for [b]space-related tasks[/b]?",
 		"options": ["A) Apple", "B) NASA", "C) Meta", "D) IBM"],
 		"correct": 1  # B) NASA
 	},
 	{
-		"question": "What language heavily influenced Python's clean structure?",
+		"question": "What language influenced Python's [b]clean structure[/b]?",
 		"options": ["A) Java", "B) C++", "C) ABC", "D) Perl"],
 		"correct": 2  # C) ABC
 	},
 	{
-		"question": "What is the 19-principle guide for Python code called?",
+		"question": "What is the [b]19-principle guide[/b] for Python code called?",
 		"options": ["A) Python Rulebook", "B) The Zen of\n    Python", "C) Python Manifesto", "D) Guido's Guide"],
 		"correct": 1  # B) The Zen of Python
 	},
 	{
-		"question": "Which non-profit organization manages Python today?",
+		"question": "Which [b]non-profit organization[/b] manages Python today?",
 		"options": ["A) Python Software\n    Foundation", "B) Python Org", "C) Open Source Inc", "D) Python Global"],
 		"correct": 0  # A) Python Software Foundation
 	},
 	{
-		"question": "In what year was Python 3.0, a major rewrite, released?",
+		"question": "In what year was [b]Python 3.0[/b], a major rewrite, released?",
 		"options": ["A) 2000", "B) 2008", "C) 2012", "D) 2020"],
 		"correct": 1  # B) 2008
 	},
 	{
-		"question": "Which Python framework is heavily used for web apps?",
+		"question": "Which [b]Python framework[/b] is used for web apps?",
 		"options": ["A) React", "B) Laravel", "C) Django", "D) Spring"],
 		"correct": 2  # C) Django
 	}

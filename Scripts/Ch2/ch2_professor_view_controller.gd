@@ -404,9 +404,15 @@ venv\\Scripts\\activate  # Windows",
 	else:
 		var ui = await _ensure_challenge_ui()
 		var ch_data = _make_challenge(
-			"view_venv", "Create a Virtual Environment", "python", "terminal.py",
+			"view_venv",
+			"Create a Virtual Environment",
+			"python",
+			"terminal.py",
 			["# Create a new virtual environment called 'venv'", "# Use the built-in python module"],
-			["Type the command to create a venv named 'venv'", "Why: Virtual environments isolate your project's packages so they don't conflict with other Python projects on your computer."],
+			[
+				"Create a virtual environment folder named [b]venv[/b]",
+				"Why: Virtual environments isolate your project's packages so they don't conflict with other Python projects on your computer."
+			],
 			"Type your command here...",
 			[
 				"python -m venv venv",
@@ -416,9 +422,9 @@ venv\\Scripts\\activate  # Windows",
 			"✅ Virtual environment 'venv' created successfully!",
 			"That command did not complete. Check the command syntax and try again.",
 			[
-				"Run the python module associated with virtual environments.",
-				"Specify the standard library module with the '-m' flag: '-m venv'.",
-				"Provide the same name for the directory to hold the environment: 'venv'."
+				"The environment tool is included with Python's standard library.",
+				"Run the module through the Python interpreter instead of looking for a separate package.",
+				"Name the new isolated environment folder venv."
 			]
 		)
 		ch_data["project_tree"] = {}
@@ -485,9 +491,15 @@ venv\\Scripts\\activate  # Windows",
 	if not skip_ide:
 		var ui_act = await _ensure_challenge_ui()
 		var ch_data_act = _make_challenge(
-			"view_activate_venv", "Activate the Virtual Environment", "python", "terminal.py",
+			"view_activate_venv",
+			"Activate the Virtual Environment",
+			"python",
+			"terminal.py",
 			["# Your virtual environment 'venv' has been created", "# Now activate it (Windows command)"],
-			["Type the command to activate the venv", "Why: Activating the environment ensures that any packages you install or run are contained within this specific sandbox."],
+			[
+				"Activate the [b]venv[/b] environment using the Windows activation command",
+				"Why: Activating the environment ensures that any packages you install or run are contained within this specific sandbox."
+			],
 			"Type your command here...",
 			[
 				"venv\\Scripts\\activate",
@@ -499,9 +511,9 @@ venv\\Scripts\\activate  # Windows",
 			"Virtual environment activated!\n  (venv) dev@djq-corp:~/djq_portal$\n  Package installs now use the venv.",
 			"That command did not complete. Check the command syntax and try again.",
 			[
-				"Run the activate script located within the environment folder.",
-				"It sits inside 'venv', then inside the 'Scripts' directory.",
-				"Check your backslashes for the Windows path."
+				"Activation scripts are created inside the environment folder.",
+				"On Windows, the script is under the environment's Scripts directory.",
+				"Run the activate script using the Windows path form accepted by the terminal."
 			]
 		)
 		ch_data_act["project_tree"] = {"venv": {}}
@@ -561,9 +573,15 @@ venv\\Scripts\\activate  # Windows",
 	if not skip_ide:
 		var ui = await _ensure_challenge_ui()
 		var ch_data = _make_challenge(
-			"view_pip_django", "Install Django", "python", "terminal.py",
+			"view_pip_django",
+			"Install Django",
+			"python",
+			"terminal.py",
 			["# Install the Django framework using pip", "# Make sure your venv is activated first!"],
-			["Type the pip command to install Django", "Why: pip is Python's package manager. Installing Django gives you the framework needed to build powerful web applications."],
+			[
+				"Install the [b]Django[/b] package with [b]pip[/b] inside the active environment",
+				"Why: pip is Python's package manager. Installing Django gives you the framework needed to build powerful web applications."
+			],
 			"Type your command here...",
 			[
 				"pip install django",
@@ -574,11 +592,12 @@ venv\\Scripts\\activate  # Windows",
 			"✅ Collecting django\n  Downloading Django-5.0-py3-none-any.whl (8.1 MB)\nSuccessfully installed Django-5.0 asgiref-3.7.2 sqlparse-0.4.4",
 			"ERROR: Could not find a version that satisfies the requirement. Check your command.",
 			[
-				"Your package manager is called 'pip'.",
-				"Combine the 'install' command with the name of the framework.",
-				"Ensure you spell 'django' correctly."
+				"Install packages into the currently active environment.",
+				"Use Python's package installer and its package-install action.",
+				"The package to add is Django; its package name is django."
 			]
 		)
+		ch_data["solution_code"] = "pip install django"
 		ch_data["project_tree"] = {"venv": {}}
 		ui.load_challenge(ch_data)
 		_show_challenge_canvas()
@@ -636,9 +655,15 @@ venv\\Scripts\\activate  # Windows",
 	if not skip_ide:
 		var ui = await _ensure_challenge_ui()
 		var ch_data = _make_challenge(
-			"view_startproject", "Create a Django Project", "python", "terminal.py",
+			"view_startproject",
+			"Create a Django Project",
+			"python",
+			"terminal.py",
 			["# Create a new Django project called 'mysite'"],
-			["Type the command to create a Django project named 'mysite'", "Why: django-admin creates the foundational folder structure and settings files required for every Django app."],
+			[
+				"Create a Django project named [b]mysite[/b]",
+				"Why: django-admin creates the foundational folder structure and settings files required for every Django app."
+			],
 			"Type your command here...",
 			[
 				"django-admin startproject mysite",
@@ -647,12 +672,13 @@ venv\\Scripts\\activate  # Windows",
 			"✅ Project 'mysite' created successfully!",
 			"That command did not complete. Check the command syntax and try again.",
 			[
-				"Use the django-admin tool.",
-				"Combine it with the startproject action.",
-				"Provide 'mysite' as the name parameter."
+				"Django's command-line utility creates project scaffolding.",
+				"Choose the action for creating a project rather than an app.",
+				"Use the project identifier requested in the task."
 			]
 		)
 		ch_data["project_tree"] = {"venv": {}}
+		ch_data["solution_code"] = "django-admin startproject mysite"
 		ch_data["project_tree_on_success"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "manage.py": "file"}
 		ui.load_challenge(ch_data)
 		_show_challenge_canvas()
@@ -675,9 +701,15 @@ venv\\Scripts\\activate  # Windows",
 	if not skip_ide:
 		var ui = await _ensure_challenge_ui()
 		var ch_data = _make_challenge(
-			"view_cd_mysite", "Navigate to Project Folder", "python", "terminal.py",
+			"view_cd_mysite",
+			"Navigate to Project Folder",
+			"python",
+			"terminal.py",
 			["# Navigate into your newly created project directory!"],
-			["Type the command to change directories into 'mysite'", "Why: manage.py exists only inside the 'mysite' folder. You can't use it if you are not inside the correct folder."],
+			[
+				"Change into the project directory [b]mysite[/b], where manage.py is located",
+				"Why: manage.py exists only inside the 'mysite' folder. You can't use it if you are not inside the correct folder."
+			],
 			"Type your command here...",
 			[
 				"cd mysite",
@@ -687,11 +719,12 @@ venv\\Scripts\\activate  # Windows",
 			"✅ Changed directory to mysite/",
 			"That command did not complete. Check the command syntax and try again.",
 			[
-				"The command to change directory contains two letters.",
-				"Pass the name of the project folder to it."
+				"The terminal must enter the folder created by the project setup command.",
+				"Use the shell command that changes the current directory, with mysite as its target."
 			]
 		)
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "manage.py": "file"}
+		ch_data["solution_code"] = "cd mysite"
 		ch_data["active_dir"] = "websites"
 		ui.load_challenge(ch_data)
 		_show_challenge_canvas()
@@ -748,9 +781,15 @@ venv\\Scripts\\activate  # Windows",
 	if not skip_ide:
 		var ui = await _ensure_challenge_ui()
 		var ch_data = _make_challenge(
-			"view_migrate", "Migrate Database", "python", "terminal.py",
+			"view_migrate",
+			"Migrate Database",
+			"python",
+			"terminal.py",
 			["# Apply the initial database migrations"],
-			["Type the manage.py command to migrate the database", "Why: 'migrate' prepares the default database tables needed by Django for things like users and sessions."],
+			[
+				"Use the project's [b]manage.py[/b] command to apply the pending database migrations",
+				"Why: 'migrate' prepares the default database tables needed by Django for things like users and sessions."
+			],
 			"Type your command here...",
 			[
 				"python manage.py migrate",
@@ -764,10 +803,11 @@ Running migrations:
   Applying auth.0001_initial... OK",
 			"That command did not complete. Check the command syntax and try again.",
 			[
-				"Your project's command center is manage.py.",
-				"Execute manage.py with python and append 'migrate'."
+				"The database has pending schema changes from Django migrations.",
+				"Use the project's management script and its migration-application action."
 			]
 		)
+		ch_data["solution_code"] = "python manage.py migrate"
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "manage.py": "file"}
 		ui.load_challenge(ch_data)
 		_show_challenge_canvas()
@@ -794,9 +834,15 @@ Running migrations:
 		
 		# Now runserver challenge
 		var ch_data2 = _make_challenge(
-			"view_runserver", "Start the Server", "python", "terminal.py",
+			"view_runserver",
+			"Start the Server",
+			"python",
+			"terminal.py",
 			["# Start the Django development server"],
-			["Type the command to start the server", "Why: The dev server runs your code locally on port 8000 so you can test your app in the browser."],
+			[
+				"Start Django's local development server",
+				"Why: The dev server runs your code locally on port 8000 so you can test your app in the browser."
+			],
 			"Type your command here...",
 			[
 				"python manage.py runserver",
@@ -806,10 +852,11 @@ Running migrations:
 			"✅ Django version 5.0, using settings 'mysite.settings'\nStarting development server at http://127.0.0.1:8000/\nQuit the server with CONTROL-C.",
 			"That command did not complete. Check the command syntax and try again.",
 			[
-				"Run the manage.py script using Python.",
-				"Pass 'runserver' as the argument."
+				"Django has a local server intended for development.",
+				"Run the server-starting management action through manage.py."
 			]
 		)
+		ch_data2["solution_code"] = "python manage.py runserver"
 		ch_data2["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "manage.py": "file"}
 		ui.load_challenge(ch_data2)
 		_show_challenge_canvas()
@@ -866,7 +913,7 @@ Running migrations:
 		"python manage.py startapp blog",
 		["startapp", "startproject", "migrate"],
 		0,
-		"Goal: Create a new Django app named blog"
+		"Goal: Create a new Django [b]app[/b] named [b]blog[/b]"
 	)
 
 	await _transition_from_teaching_to_ide(skip_ide)
@@ -875,9 +922,15 @@ Running migrations:
 	if not skip_ide:
 		var ui = await _ensure_challenge_ui()
 		var ch_data = _make_challenge(
-			"view_startapp", "Create a Django App", "python", "terminal.py",
+			"view_startapp",
+			"Create a Django App",
+			"python",
+			"terminal.py",
 			["# Create a new app called 'blog' inside your project"],
-			["Type the command to create a Django app named 'blog'", "Why: Projects are built out of smaller apps (like 'store' or 'blog') to keep code organized and modular."],
+			[
+				"Create a Django app named [b]blog[/b] inside the project",
+				"Why: Projects are built out of smaller apps (like 'store' or 'blog') to keep code organized and modular."
+			],
 			"Type your command here...",
 			[
 				"python manage.py startapp blog",
@@ -887,11 +940,12 @@ Running migrations:
 			"✅ App 'blog' created successfully!",
 			"That command did not complete. Check the command syntax and try again.",
 			[
-				"Run manage.py using Python.",
-				"Use the action 'startapp' with the argument 'blog'."
+				"A Django project can contain multiple applications.",
+				"Use the project's management script to create the app named blog."
 			]
 		)
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "manage.py": "file"}
+		ch_data["solution_code"] = "python manage.py startapp blog"
 		ch_data["project_tree_on_success"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "templates": {"home.html": "file", "base.html": "file", "book_list.html": "file", "book_form.html": "file"}, "static": {"css": {"style.css": "file"}}}, "manage.py": "file"}
 		ui.load_challenge(ch_data)
 		_show_challenge_canvas()
@@ -947,9 +1001,23 @@ Running migrations:
 	if not skip_ide:
 		var ui = await _ensure_challenge_ui()
 		var ch_data = _make_challenge(
-			"view_register_app", "Register Your App", "python", "settings.py",
-			["INSTALLED_APPS = [", "    'django.contrib.admin',", "    'django.contrib.auth',", "    'django.contrib.contenttypes',", "    # Add the blog app's AppConfig path below:", "    ", "]"],
-			["Register the blog app with its explicit AppConfig dotted path", "Find the configuration class in blog/apps.py, then refer to it using the app package and module path."],
+			"view_register_app",
+			"Register Your App",
+			"python",
+			"settings.py",
+			[
+				"INSTALLED_APPS = [",
+				"    'django.contrib.admin',",
+				"    'django.contrib.auth',",
+				"    'django.contrib.contenttypes',",
+				"    # Add the blog app's AppConfig path below:",
+				"    ",
+				"]"
+			],
+			[
+				"In [b]settings.py[/b], register the blog app using its explicit AppConfig dotted path. Find the class in [b]blog/apps.py[/b].",
+				"Find the configuration class in blog/apps.py, then refer to it using the app package and module path."
+			],
 			"Enter the AppConfig dotted path...",
 			[
 				"    'blog.apps.BlogConfig',",
@@ -962,6 +1030,7 @@ Running migrations:
 				"Use this pattern, keeping the exact capitalization: '<app_package>.apps.<ConfigClass>'."
 			]
 		)
+		ch_data["solution_code"] = "INSTALLED_APPS = [\n    'django.contrib.admin',\n    'django.contrib.auth',\n    'django.contrib.contenttypes',\n    # Custom AppConfig defined in blog/apps.py:\n    'blog.apps.BlogConfig',\n]"
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "templates": {"home.html": "file", "base.html": "file", "book_list.html": "file", "book_form.html": "file"}, "static": {"css": {"style.css": "file"}}}, "manage.py": "file"}
 		ui.load_challenge(ch_data)
 		_show_challenge_canvas()
@@ -1081,7 +1150,7 @@ func _play_module_2_views_routing(skip_ide: bool):
 	await get_tree().create_timer(0.3).timeout
 	
 	await _run_slide_quick_check(
-		"What is the required first parameter of a Django function-based view?",
+		"What is the required [b]first parameter[/b] of a Django function-based view?",
 		["response", "request", "settings"],
 		1,
 		"Every Django view receives the incoming HttpRequest as its first parameter."
@@ -1095,19 +1164,35 @@ func _play_module_2_views_routing(skip_ide: bool):
 	
 	var ui = await _ensure_challenge_ui()
 	var ch_data = _make_challenge(
-		"view_urlpath", "Connect URLs, Views & Templates", "django", "urls.py",
-		["from django.urls import path", "from . import views", "", "urlpatterns = [", "    # Add a path for 'home/' that calls views.home", "]"],
-		["In urls.py — add the URL route using path()", "In views.py — write the return statement", "In templates/home.html — add a level-one heading whose visible text is Welcome!", "Why: This represents the core Django flow (MTV). The URL routes traffic, the View processes it, and the Template displays the result."],
-		"Type your code here...",
-		[],   # replaced by per-file dict below
+			"view_urlpath",
+			"Connect URLs, Views & Templates",
+			"django",
+			"urls.py",
+			[
+				"from django.urls import path",
+				"from . import views",
+				"",
+				"urlpatterns = [",
+				"    # Add a path for 'home/' that calls views.home",
+				"]"
+			],
+			[
+				"In [b]urls.py[/b], add the route for [b]home/[/b] using path().",
+				"In [b]views.py[/b], return the requested page response.",
+				"In [b]templates/home.html[/b], add a level-one heading displaying [b]Welcome![/b].",
+				"Why: This represents the core Django flow (MTV). The URL routes traffic, the View processes it, and the Template displays the result."
+			],
+			"Type your code here...",
+			[],
+			# replaced by per-file dict below
 		"✅ All 3 files connected!\n  urls.py → views.home → home.html\n  Your first Django page is live!",
-		"ImproperlyConfigured: Check all 3 files — each tab needs the correct code!",
-		[
-			"urls.py needs: path('home/', views.home)",
-			"views.py needs: return HttpResponse('Welcome!')",
-			"home.html needs an <h1> heading"
-		]
-	)
+			"ImproperlyConfigured: Check all 3 files — each tab needs the correct code!",
+			[
+				"Connect the URL pattern to the home view using the imports already in urls.py.",
+				"Return an HTTP response from the view with the welcome text required by the task.",
+				"Present the welcome text as the page's primary heading."
+			]
+		)
 	ch_data["files"] = {
 		"urls.py": "from django.urls import path\nfrom . import views\n\nurlpatterns = [\n    # Add a path for 'home/' that calls views.home\n]",
 		"views.py": "from django.http import HttpResponse\n\ndef home(request):\n    # Return an HttpResponse with 'Welcome!'\n    ",
@@ -1133,6 +1218,12 @@ func _play_module_2_views_routing(skip_ide: bool):
 			"<h1>Welcome! </h1>"
 		]
 	}
+	ch_data["solution_files"] = {
+		"urls.py": "from django.urls import path\nfrom . import views\n\nurlpatterns = [\n    # Add a path for 'home/' that calls views.home\n    path('home/', views.home)\n]",
+		"views.py": "from django.http import HttpResponse\n\ndef home(request):\n    # Return an HttpResponse with 'Welcome!'\n    return HttpResponse('Welcome!')",
+		"templates/home.html": "<!-- Add a heading that says Welcome! -->\n<h1>Welcome!</h1>"
+	}
+	ch_data["validation_mode"] = "server_ast"
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "templates": {"home.html": "file", "base.html": "file", "book_list.html": "file", "book_form.html": "file"}, "static": {"css": {"style.css": "file"}}}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
@@ -1274,7 +1365,7 @@ func _play_module_3_templates(skip_ide: bool):
 		"return render(request, 'home.html', context)",
 		["render", "redirect", "print"],
 		0,
-		"Goal: Render the home.html template with context data"
+		"Goal: Choose the Django function that returns a [b]rendered template response[/b] using context data"
 	)
 
 	await _transition_from_teaching_to_ide(skip_ide)
@@ -1285,19 +1376,36 @@ func _play_module_3_templates(skip_ide: bool):
 	
 	var ui = await _ensure_challenge_ui()
 	var ch_data = _make_challenge(
-		"view_template", "Connect View, Template & URL", "django", "templates/home.html",
-		["<html>", "<body>", "  <h1>Welcome!</h1>", "  <!-- Display the user's name below -->", "  <p>Hello, </p>", "</body>", "</html>"],
-		["In views.py — connect the rendered page to its context data", "In templates/home.html — display the name supplied by the context; preserve the greeting's existing punctuation and spacing", "In urls.py — connect the home route to its view", "Why: The context dictionary is how backend data is injected dynamically into frontend HTML templates."],
-		"Type your code here...",
-		[],   # replaced by per-file dict below
+			"view_template",
+			"Connect View, Template & URL",
+			"django",
+			"templates/home.html",
+			[
+				"<html>",
+				"<body>",
+				"  <h1>Welcome!</h1>",
+				"  <!-- Display the user's name below -->",
+				"  <p>Hello, </p>",
+				"</body>",
+				"</html>"
+			],
+			[
+				"In [b]views.py[/b], render the page with its existing context data.",
+				"In [b]templates/home.html[/b], display the supplied name and preserve the greeting's punctuation and spacing.",
+				"In [b]urls.py[/b], connect [b]home/[/b] to its view.",
+				"Why: The context dictionary is how backend data is injected dynamically into frontend HTML templates."
+			],
+			"Type your code here...",
+			[],
+			# replaced by per-file dict below
 		"✅ Template rendered!\n  Hello, Alice!\n  All 3 files working together!",
-		"TemplateSyntaxError: Check all 3 files — each needs the correct code!",
-		[
-			"views.py needs: return render(request, 'home.html', context)",
-			"home.html needs: {{ user.name }}",
-			"urls.py needs: path('home/', views.home)"
-		]
-	)
+			"TemplateSyntaxError: Check all 3 files — each needs the correct code!",
+			[
+				"Return the rendered page with the existing request, home template, and context.",
+				"Use Django template variable syntax to display the name from the user context.",
+				"Keep the home route connected to the existing home view."
+			]
+		)
 	ch_data["files"] = {
 		"views.py": "from django.shortcuts import render\n\ndef home(request):\n    context = {'user': {'name': 'Alice'}}\n    # Return the rendered template with context\n    ",
 		"templates/home.html": "<html>\n<body>\n  <h1>Welcome!</h1>\n  <!-- Display the user's name below -->\n  <p>Hello, </p>\n</body>\n</html>",
@@ -1323,6 +1431,12 @@ func _play_module_3_templates(skip_ide: bool):
 			"    path(\"home/\", views.home, name=\"home\")"
 		]
 	}
+	ch_data["solution_files"] = {
+		"views.py": "from django.shortcuts import render\n\ndef home(request):\n    context = {'user': {'name': 'Alice'}}\n    # Return the rendered template with context\n    return render(request, 'home.html', context)",
+		"templates/home.html": "<html>\n<body>\n  <h1>Welcome!</h1>\n  <!-- Display the user's name below -->\n  <p>Hello, {{ user.name }}</p>\n</body>\n</html>",
+		"urls.py": "from django.urls import path\nfrom . import views\n\nurlpatterns = [\n    # Add a path for 'home/' that calls views.home\n    path('home/', views.home)\n]"
+	}
+	ch_data["validation_mode"] = "server_ast"
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "templates": {"home.html": "file", "base.html": "file", "book_list.html": "file", "book_form.html": "file"}, "static": {"css": {"style.css": "file"}}}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
@@ -1426,23 +1540,38 @@ func _play_module_4_static_files(skip_ide: bool):
 	
 	var ui = await _ensure_challenge_ui()
 	var ch_data = _make_challenge(
-		"view_static", "Load Static Files", "html", "base.html",
-		["<!-- Load Django's static file system -->", "", "<html>", "<head>", "    <title>My Blog</title>", "</head>"],
-		["Inspect `settings.py` for STATIC_URL", "Open `templates/base.html`", "At the top of the template, enable the built-in library used for static asset references", "Why: Static files like CSS and images are never served automatically. They must be explicitly loaded in templates."],
-		"Type your code here...",
-		[
+			"view_static",
+			"Load Static Files",
+			"html",
+			"base.html",
+			[
+				"<!-- Load Django's static file system -->",
+				"",
+				"<html>",
+				"<head>",
+				"    <title>My Blog</title>",
+				"</head>"
+			],
+			[
+				"Inspect [b]settings.py[/b] for STATIC_URL",
+				"Open [b]templates/base.html[/b]",
+				"At the top of the template, load the built-in library used to reference the [b]static asset path[/b]",
+				"Why: Static files like CSS and images are never served automatically. They must be explicitly loaded in templates."
+			],
+			"Type your code here...",
+			[
 			"{% load static %}",
 			"{%load static%}",
 			"{% load static  %}"
 		],
-		"✅ Static files loaded!\n  CSS and JS are now available in your template.",
-		"TemplateSyntaxError: A template tag was used before its tag library was enabled.",
-		[
-			"Django requires you to explicitly bring in the static file system.",
-			"Use the Django template tag syntax '{% %}' to load the 'static' library.",
-			"This tag must be placed at the very top of the HTML file."
-		]
-	)
+			"✅ Static files loaded!\n  CSS and JS are now available in your template.",
+			"TemplateSyntaxError: A template tag was used before its tag library was enabled.",
+			[
+				"Django requires you to explicitly bring in the static file system.",
+				"Use Django's template tag for loading a built-in library, then make the static library available.",
+				"This tag must be placed at the very top of the HTML file."
+			]
+		)
 	ch_data["files"] = {
 		"templates/base.html": "<!-- Load Django's static file system -->\n\n<html>\n<head>\n    <title>My Blog</title>\n    <link rel=\"stylesheet\" href=\"{% static 'css/style.css' %}\">\n</head>\n<body>\n    <h1>Blog</h1>\n</body>\n</html>",
 		"settings.py": "STATIC_URL = '/static/'\nSTATICFILES_DIRS = [BASE_DIR / 'static']",
@@ -1450,6 +1579,11 @@ func _play_module_4_static_files(skip_ide: bool):
 	}
 	ch_data["active_file"] = "templates/base.html"
 	ch_data["starter_code"] = ""
+	ch_data["solution_files"] = {
+		"templates/base.html": "<!-- Load Django's static file system -->\n{% load static %}\n<html>\n<head>\n    <title>My Blog</title>\n    <link rel=\"stylesheet\" href=\"{% static 'css/style.css' %}\">\n</head>\n<body>\n    <h1>Blog</h1>\n</body>\n</html>",
+		"settings.py": "STATIC_URL = '/static/'\nSTATICFILES_DIRS = [BASE_DIR / 'static']",
+		"static/css/style.css": "body {\n    font-family: Arial, sans-serif;\n    background: #111827;\n    color: #f9fafb;\n}"
+	}
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "templates": {"home.html": "file", "base.html": "file", "book_list.html": "file", "book_form.html": "file"}, "static": {"css": {"style.css": "file"}}}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
@@ -1502,6 +1636,24 @@ const CHALLENGE_SOURCES := {
 	"view_generic_create": "Django 6.1 Docs (Ch. 3.6, pp. 425-440) | https://docs.djangoproject.com/en/6.1/ref/class-based-views/generic-editing/#createview"
 }
 
+const GUIDED_CHALLENGE_STEPS := {
+	"view_venv": [{"id": "create", "title": "Create the isolated environment", "description": "Run the Python command that creates a virtual environment named [b]venv[/b].", "trigger": "run_executed", "validator_value": "success", "hints": ["Python includes a module for creating isolated environments.", "Use Python's module execution option with the environment module.", "Name the new environment venv."]}],
+	"view_activate_venv": [{"id": "activate", "title": "Activate the environment", "description": "Run the Windows activation command for the environment you created.", "trigger": "run_executed", "validator_value": "success", "hints": ["The environment includes platform-specific activation scripts.", "For Windows, look inside the venv Scripts folder.", "Run the activate script from venv\\Scripts; the batch-file form is also valid."]}],
+	"view_pip_django": [{"id": "install", "title": "Install the framework", "description": "Use [b]pip[/b] to [b]install[/b] Django into the active environment.", "trigger": "run_executed", "validator_value": "success", "hints": ["Python packages are installed with its package installer.", "Use pip's install subcommand.", "Install the package named django."]}],
+	"view_startproject": [{"id": "project", "title": "Create the project", "description": "Use Django's project creation command to create a project named [b]mysite[/b].", "trigger": "run_executed", "validator_value": "success", "hints": ["Django provides an admin command-line tool.", "Choose the subcommand that creates a project scaffold.", "The project name requested in the starter is mysite."]}],
+	"view_cd_mysite": [{"id": "directory", "title": "Enter the project directory", "description": "Change the terminal's current directory to the newly created project folder.", "trigger": "run_executed", "validator_value": "success", "hints": ["The terminal command for changing folders is short.", "Provide the project folder as its argument.", "The folder created in the previous step is mysite."]}],
+	"view_migrate": [{"id": "migrate", "title": "Prepare the database", "description": "Run the project's management command that applies pending database migrations.", "trigger": "run_executed", "validator_value": "success", "hints": ["Django provides database changes through migrations.", "Use the project's manage.py command.", "Choose the subcommand that applies migrations."]}],
+	"view_runserver": [{"id": "server", "title": "Start the development server", "description": "Launch Django's local server so the project can be opened in a browser.", "trigger": "run_executed", "validator_value": "success", "hints": ["Django includes a command for serving a project during development.", "Run it through manage.py.", "Use the runserver subcommand."]}],
+	"view_startapp": [{"id": "app", "title": "Create the blog app", "description": "Use the project management command to scaffold an app named [b]blog[/b].", "trigger": "run_executed", "validator_value": "success", "hints": ["A Django project can contain multiple apps.", "Use manage.py and the subcommand for creating an app.", "Name the app blog."]}],
+	"view_register_app": [{"id": "config", "title": "Register the app configuration", "description": "Add [b]blog.apps.BlogConfig[/b] to [b]INSTALLED_APPS[/b] in [b]settings.py[/b].", "trigger": "code_contains", "validator_file": "settings.py", "validator_value": "blog\\.apps\\.BlogConfig", "hints": ["Django loads installed apps from a setting in the project configuration.", "The app package contains an apps module with its AppConfig class.", "Add the blog app configuration class from its apps module to the installed-apps setting."]}],
+	"view_urlpath": [{"id": "route", "title": "Connect the URL route", "description": "In [b]urls.py[/b], connect the [b]home/[/b] route to the provided [b]home[/b] view.", "trigger": "code_contains", "validator_file": "urls.py", "validator_value": "path\\s*\\(\\s*['\"]home/['\"]\\s*,\\s*views\\.home\\s*\\)", "hints": ["The URL configuration maps a route to a view callable.", "Use Django's path helper with the route string and imported views module.", "The route is home/ and the callable is views.home."]}, {"id": "response", "title": "Return the page response", "description": "In [b]views.py[/b], make the [b]home[/b] view return an HTTP response containing [b]Welcome![/b].", "trigger": "code_contains", "validator_file": "views.py", "validator_value": "HttpResponse\\s*\\(\\s*['\"]Welcome!['\"]\\s*\\)", "hints": ["A view must return an HTTP response object.", "Use the response class imported from django.http.", "The response body should contain the requested welcome text."]}, {"id": "heading", "title": "Add the page heading", "description": "In [b]templates/home.html[/b], display [b]Welcome![/b] as the page's level-one heading.", "trigger": "code_contains", "validator_file": "templates/home.html", "validator_value": "<h1>\\s*Welcome!\\s*</h1>", "hints": ["Templates contain the HTML that visitors see.", "Use the highest-level heading element for the page title.", "Place Welcome! inside that heading element."]}],
+	"view_template": [{"id": "context", "title": "Pass data from the view", "description": "In [b]views.py[/b], render the template with the provided context dictionary.", "trigger": "code_contains", "validator_file": "views.py", "validator_value": "render\\s*\\(\\s*request\\s*,\\s*['\"]home\\.html['\"]\\s*,\\s*context\\s*\\)", "hints": ["The shortcut that combines a request, template, and context is in django.shortcuts.", "The view should return the rendered page rather than a plain response.", "Pass request, the home template name, and the existing context to the rendering shortcut."]}, {"id": "template_value", "title": "Display the supplied name", "description": "In [b]home.html[/b], display the [b]user.name[/b] value from the supplied context after [b]Hello, [/b], preserving the greeting punctuation.", "trigger": "code_contains", "validator_file": "templates/home.html", "validator_value": "Hello\\s*,\\s*\\{\\{\\s*user\\.name\\s*\\}\\}", "hints": ["Django templates print context values with a variable expression.", "The context provides a user object with a name field.", "Read the name field from the supplied user context and place it after the greeting prefix."]}, {"id": "route", "title": "Connect the home URL", "description": "In [b]urls.py[/b], route [b]home/[/b] to the home view.", "trigger": "code_contains", "validator_file": "urls.py", "validator_value": "path\\s*\\(\\s*['\"]home/['\"]\\s*,\\s*views\\.home\\s*\\)", "hints": ["The URL configuration connects a path to a view callable.", "Use Django's path helper and the imported views module.", "Route home/ to views.home."]}],
+	"view_static": [{"id": "load_library", "title": "Enable the static template library", "description": "At the top of [b]base.html[/b], load the Django template library needed for static asset references.", "trigger": "code_contains", "validator_file": "templates/base.html", "validator_value": "\\{%\\s*load\\s+static\\s*%\\}", "hints": ["Django templates load built-in tag libraries with a template tag.", "The library for static assets has a short name.", "Load the static library before using its template tag."]}],
+	"view_generic_list": [{"id": "view_class", "title": "Configure the list view", "description": "Configure [b]BookListView[/b] in [b]views.py[/b] to retrieve [b]Book[/b] records for [b]book_list.html[/b].", "trigger": "code_contains", "validator_file": "views.py", "validator_value": "class\\s+BookListView\\s*\\(\\s*ListView\\s*\\)[\\s\\S]*model\\s*=\\s*Book", "hints": ["Django has a generic view for displaying a collection.", "The view class should inherit from the collection view and point to the model.", "Use BookListView with ListView as its parent and Book as its model."]}, {"id": "url", "title": "Route to the list view", "description": "In [b]urls.py[/b], connect the [b]books/[/b] route to [b]BookListView[/b].", "trigger": "code_contains", "validator_file": "urls.py", "validator_value": "path\\s*\\(\\s*['\"]books/['\"]\\s*,\\s*BookListView\\.as_view\\s*\\(\\s*\\)\\s*\\)", "hints": ["A class-based view must be adapted before Django can use it as a route callback.", "Django provides a class-view adapter for this purpose.", "Connect the books route to the class-based view using Django's class-view adapter."]}, {"id": "template", "title": "Render every book", "description": "In [b]book_list.html[/b], iterate over the collection supplied by the generic view and display each book's [b]title[/b].", "trigger": "code_contains", "validator_file": "templates/book_list.html", "validator_value": "\\{%\\s*for\\s+book\\s+in\\s+object_list\\s*%\\}[\\s\\S]*\\{\\{\\s*book\\.title\\s*\\}\\}[\\s\\S]*\\{%\\s*endfor\\s*%\\}", "hints": ["Generic list views provide the results to the template automatically.", "Use a template loop to visit each record and display its title.", "Iterate through the collection provided by the generic view and display each item's title."]}],
+	"view_generic_detail": [{"id": "route", "title": "Route using the record key", "description": "In [b]urls.py[/b], connect [b]BookDetailView[/b] to [b]book/<int:pk>/[/b] so the route supplies the book's integer primary key.", "trigger": "code_contains", "validator_file": "urls.py", "validator_value": "path\\s*\\(\\s*['\"]book/<int:pk>/['\"]\\s*,\\s*BookDetailView\\.as_view\\s*\\(\\s*\\)\\s*(,\\s*name\\s*=\\s*['\"]book-detail['\"])?\\s*\\)", "hints": ["The detail page needs an identifier from the URL.", "Django's path converter can capture an integer parameter.", "Give the captured integer the key name expected by the detail view, then connect that view to the route."]}],
+	"view_generic_create": [{"id": "fields", "title": "Limit the editable fields", "description": "Configure the create form to expose only the [b]Book[/b] model's [b]name[/b] field.", "trigger": "code_contains", "validator_file": "views.py", "validator_value": "fields\\s*=\\s*\\[\\s*['\"]name['\"]\\s*\\]", "hints": ["CreateView needs an allowlist of fields for the form.", "The allowlist is represented as a Python list.", "Keep the form limited to the single model field requested in the Step."]}, {"id": "redirect", "title": "Choose the success destination", "description": "After a book is created, send the user back to the books page.", "trigger": "code_contains", "validator_file": "views.py", "validator_value": "success_url\\s*=\\s*reverse_lazy\\s*\\(\\s*['\"]books['\"]\\s*\\)", "hints": ["The view needs a destination after saving the new record.", "Use the lazy URL reversing helper imported in this file.", "Reverse the route named books for success_url."]}]
+}
+
 func _make_challenge(id: String, title: String, topic: String, file_name: String,
 	code_lines: Array, mission_steps: Array, placeholder: String,
 	expected_answers: Array, correct_output: String, error_output: String,
@@ -1518,6 +1670,7 @@ func _make_challenge(id: String, title: String, topic: String, file_name: String
 		"file_name": file_name,
 		"code_lines": code_lines,
 		"mission_steps": mission_steps,
+		"interactive_steps": GUIDED_CHALLENGE_STEPS.get(id, []),
 		"placeholder": placeholder,
 		"expected_answers": expected_answers,
 		"correct_output": correct_output,
@@ -1994,7 +2147,7 @@ func _play_module_5_generic_views(skip_ide: bool):
 	
 	await get_tree().create_timer(0.3).timeout
 	await _run_slide_quick_check(
-		"Which generic class-based view displays a list of model records?",
+		"Which generic class-based view displays a [b]list of model records[/b]?",
 		["DetailView", "ListView", "CreateView"],
 		1,
 		"ListView automatically queries all records and passes them to the template."
@@ -2006,17 +2159,23 @@ func _play_module_5_generic_views(skip_ide: bool):
 	if not skip_ide:
 		var ui = await _ensure_challenge_ui()
 		var ch_data = _make_challenge(
-			"view_generic_list", "Generic ListView (Read All)", "django", "views.py",
+			"view_generic_list",
+			"Generic ListView (Read All)",
+			"django",
+			"views.py",
 			[],
-			["Build a class-based page that retrieves the Book records, connect it to the books route, and render the provided collection in the template.", "Why: Django's ORM and generic views handle common database-backed pages with less repeated code."],
+			[
+				"In [b]views.py[/b], create a list view for [b]Book[/b] records. In [b]urls.py[/b], connect it to [b]books/[/b]. In [b]book_list.html[/b], display every book from the provided collection.",
+				"Why: Django's ORM and generic views handle common database-backed pages with less repeated code."
+			],
 			"Type the class-based components...",
 			[],
 			"✅ Success! ListView successfully routed and rendered.",
 			"Error: Ensure you hit all 3 files. Use BookListView in urls, and object_list in the template.",
 			[
-				"In views.py, specify the 'model' attribute to link the view to the Book class.",
-				"In urls.py, call the as_view() method on your generic view class to use it as a route handler.",
-				"In book_list.html, iterate through 'object_list' using a Django template loop."
+				"In views.py, make sure the generic view is connected to the Book model.",
+				"In urls.py, adapt the class-based view so it can handle the route.",
+				"In book_list.html, use a template loop over the collection supplied by the generic view."
 			]
 		)
 		ch_data["files"] = {
@@ -2036,6 +2195,11 @@ func _play_module_5_generic_views(skip_ide: bool):
 			"templates/book_list.html": [
 				"{% for book in object_list %}"
 			]
+		}
+		ch_data["solution_files"] = {
+			"views.py": "from django.views.generic import ListView\nfrom .models import Book\n\n# TODO: Create a BookListView that inherits from ListView\nclass BookListView(ListView):\n    model = Book\n    template_name = 'book_list.html'",
+			"urls.py": "from django.urls import path\nfrom .views import BookListView\n\nurlpatterns = [\n    # TODO: Add the path for BookListView using .as_view()\n    path('books/', BookListView.as_view())\n]",
+			"templates/book_list.html": "<h1>All Books</h1>\n<ul>\n    <!-- TODO: Generic Views automatically inject a variable called 'object_list' -->\n    <!-- Loop through object_list and print book.title! -->\n    {% for book in object_list %}\n        <li>{{ book.title }}</li>\n    {% endfor %}\n</ul>"
 		}
 		ui.load_challenge(ch_data)
 		_show_challenge_canvas()
@@ -2088,7 +2252,7 @@ func _play_module_5_generic_views(skip_ide: bool):
 		"class PostDetailView(DetailView):\n    model = Post",
 		["model", "url", "app"],
 		0,
-		"Goal: Tell DetailView which database model to fetch"
+		"Goal: Choose the [b]model reference[/b] that tells DetailView which database records to fetch"
 	)
 
 	await _transition_from_teaching_to_ide(skip_ide)
@@ -2097,17 +2261,23 @@ func _play_module_5_generic_views(skip_ide: bool):
 	if not skip_ide:
 		var ui = await _ensure_challenge_ui()
 		var ch_data = _make_challenge(
-			"view_generic_detail", "Generic DetailView (Read Single)", "django", "urls.py",
+			"view_generic_detail",
+			"Generic DetailView (Read Single)",
+			"django",
+			"urls.py",
 			[],
-			["Use an integer parameter in the URL route to pass the Primary Key to the DetailView.", "Why: DetailView inherently relies on URL parameters to safely query the exact database record requested."],
+			[
+				"In [b]urls.py[/b], capture the book's integer primary key as [b]pk[/b] and route it to the detail view.",
+				"Why: DetailView inherently relies on URL parameters to safely query the exact database record requested."
+			],
 			"Type the URL routing...",
 			[],
 			"✅ Success! DetailView successfully routed via Primary Key.",
 			"Error: Use <int:pk> in the URL path, and BookDetailView.as_view().",
 			[
-				"Construct a path starting with 'book/', followed by the primary key integer parameter '<int:pk>/'.",
-				"Route it to the BookDetailView using the as_view() method.",
-				"Optionally provide a name for the route, such as 'book-detail'."
+				"The detail URL needs a numeric record identifier after the book path.",
+				"Connect the route to the provided class-based detail view.",
+				"A route name is optional; keep it descriptive if you include one."
 			]
 		)
 		ch_data["files"] = {
@@ -2120,6 +2290,10 @@ func _play_module_5_generic_views(skip_ide: bool):
 			"urls.py": [
 				"path('book/<int:pk>/', BookDetailView.as_view(), name='book-detail')"
 			]
+		}
+		ch_data["solution_files"] = {
+			"urls.py": "from django.urls import path\nfrom .views import BookDetailView\n\nurlpatterns = [\n    # TODO: Route to BookDetailView.as_view(). Pass an integer 'pk' in the URL!\n    path('book/<int:pk>/', BookDetailView.as_view(), name='book-detail')\n]",
+			"views.py": "from django.views.generic import DetailView\nfrom .models import Book\n\nclass BookDetailView(DetailView):\n    model = Book\n    template_name = 'book_detail.html'"
 		}
 		ui.load_challenge(ch_data)
 		_show_challenge_canvas()
@@ -2166,20 +2340,29 @@ func _play_module_5_generic_views(skip_ide: bool):
 	if not skip_ide:
 		var ui = await _ensure_challenge_ui()
 		var ch_data = _make_challenge(
-			"view_generic_create", "Generic CreateView (Create Data)", "django", "views.py",
+			"view_generic_create",
+			"Generic CreateView (Create Data)",
+			"django",
+			"views.py",
 			[],
-			["Use CreateView to orchestrate form creation and redirection.", "Why: Without specifying fields and success_url, CreateView does not know what data to permit or where to send the user after saving."],
+			[
+				"In [b]views.py[/b], use CreateView to allow only the requested [b]name[/b] field and return to the [b]books[/b] page after saving.",
+				"Why: Without specifying fields and success_url, CreateView does not know what data to permit or where to send the user after saving."
+			],
 			"Type the missing variables...",
 			[],
 			"✅ Success! C.R.U.D is fully complete.",
 			"Error: Specify 'fields' as a list containing 'name', and reverse_lazy for the success_url.",
 			[
-				"Initialize the 'fields' list containing just the 'name' string.",
-				"Set 'success_url' to the result of 'reverse_lazy' pointing to the 'books' route."
+				"Configure an allowlist so the creation form exposes only the requested model field.",
+				"Send the user to the existing books route after a successful creation."
 			]
 		)
 		ch_data["files"] = {
 			"views.py": "from django.views.generic import CreateView, DeleteView\nfrom django.urls import reverse_lazy\nfrom .models import Book\n\nclass BookCreateView(CreateView):\n    model = Book\n    # TODO: We only want users to input the 'name' field\n    fields = \n    # TODO: Redirect them back to the /books/ URL upon creation\n    success_url = \n\nclass BookDeleteView(DeleteView):\n    model = Book\n    success_url = reverse_lazy('books')\n"
+		}
+		ch_data["solution_files"] = {
+			"views.py": "from django.views.generic import CreateView, DeleteView\nfrom django.urls import reverse_lazy\nfrom .models import Book\n\nclass BookCreateView(CreateView):\n    model = Book\n    # TODO: We only want users to input the 'name' field\n    fields = ['name']\n    # TODO: Redirect them back to the /books/ URL upon creation\n    success_url = reverse_lazy('books')\n\nclass BookDeleteView(DeleteView):\n    model = Book\n    success_url = reverse_lazy('books')\n"
 		}
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "settings.py": "file", "urls.py": "file"}, "app": {"__init__.py": "file", "models.py": "file", "urls.py": "file", "views.py": "file"}, "manage.py": "file"}
 		ch_data["active_file"] = "views.py"

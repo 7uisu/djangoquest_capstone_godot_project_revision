@@ -402,7 +402,7 @@ func _play_module_1_python_basics(skip_ide: bool):
 	await get_tree().create_timer(0.3).timeout
 	
 	await _run_slide_quick_check(
-		"If score = 85, what does the if/elif/else block print?",
+		"If [b]score = 85[/b], what does the [b]if/elif/else[/b] block print?",
 		["A", "B", "C"],
 		1,
 		"85 is not >= 90, so it matches elif score >= 80 and prints B."
@@ -418,7 +418,7 @@ func _play_module_1_python_basics(skip_ide: bool):
 	var ch_data = _make_challenge(
 		"syntax_loops", "Write a For Loop", "python", "loops.py",
 		["# Write a for loop that prints 0 to 4", "# Use range() to generate the numbers"],
-		["Write a for loop using range(5) that prints each number", "Why: Loops automate repetitive tasks, allowing you to process lists or run code multiple times instantly."],
+		["The report should show each value from [b]0[/b] through [b]4[/b] once. Use a loop to produce those values. Print the current value on every pass through the loop.", "Why: Loops automate repetitive tasks, allowing you to process lists or run code multiple times instantly."],
 		"Type your code here...",
 		[
 			"for i in range(5):\n    print(i)",
@@ -428,9 +428,9 @@ func _play_module_1_python_basics(skip_ide: bool):
 		"0\n1\n2\n3\n4",
 		"SyntaxError: invalid syntax — check your for loop structure!",
 		[
-			"The format is 'for variable in range(n):'.",
-			"Use 'i' as your variable, and 'range(5)' for the numbers.",
-			"Indent the next line and use the print function."
+			"A loop header names a variable and the sequence of values it will visit.",
+			"The required sequence has five values; remember that range stops before its endpoint.",
+			"Indent the loop body and display the current value on each pass."
 		]
 	)
 	ch_data["validation_mode"] = "server_ast"
@@ -606,7 +606,7 @@ func _play_module_2_oop(skip_ide: bool):
 	var ch_data = _make_challenge(
 		"syntax_oop", "Create a Class", "python", "student.py",
 		["# Create a Student class with a constructor", "# The constructor should accept 'name' as a parameter"],
-		["Define class Student with __init__(self, name) that stores self.name", "Why: Classes act as blueprints. They let you create objects that bundle data and behavior, which is how Django builds its structures."],
+		["Define a [b]Student[/b] class that can represent an individual student. Give the initializer a parameter for the new student's [b]name[/b]. Store the supplied [b]name[/b] on the instance so later code can read it.", "Why: Classes act as blueprints. They let you create objects that bundle data and behavior, which is how Django builds its structures."],
 		"Type your code here...",
 		[
 			"class Student:\n    def __init__(self, name):\n        self.name = name",
@@ -622,6 +622,7 @@ func _play_module_2_oop(skip_ide: bool):
 			"Inside the constructor, assign the parameter using 'self.param = param'."
 		]
 	)
+	ch_data["validation_mode"] = "server_ast"
 	
 	ch_data["project_tree"] = {"loops.py": "file", "student.py": "file", "api_call.py": "file"}
 	ui.load_challenge(ch_data)
@@ -739,7 +740,7 @@ func _play_module_3_http_requests(skip_ide: bool):
 	var ch_data = _make_challenge(
 		"syntax_requests", "Make an HTTP Request", "python", "api_call.py",
 		["import requests", "", "# Make a GET request to the URL below", "# URL: 'https://api.example.com/data'"],
-		["Write a GET request using requests.get() with the given URL", "Why: Making HTTP requests allows your code to talk to APIs and other servers to retrieve live data over the web."],
+		["Import the [b]requests[/b] package so the program can make the HTTP request. Send a [b]GET[/b] request to [b]https://api.example.com/data[/b] and keep the returned response.", "Why: Making HTTP requests allows your code to talk to APIs and other servers to retrieve live data over the web."],
 		"Type your code here...",
 		[
 			"response = requests.get('https://api.example.com/data')",
@@ -750,11 +751,12 @@ func _play_module_3_http_requests(skip_ide: bool):
 		"200 OK — Data received successfully!",
 		"ConnectionError: Could not reach the server — check your URL and method!",
 		[
-			"The format is 'response = requests.get(url)'.",
-			"Pass the URL string as the argument inside the parentheses.",
-			"Assign the result of the function call to a variable named 'response'."
+			"The request result should be assigned to a variable so the program can use the response.",
+			"The request method needs the endpoint URL as its argument.",
+			"Keep the returned response in the variable named in the starter file."
 		]
 	)
+	ch_data["validation_mode"] = "server_ast"
 	
 	ch_data["project_tree"] = {"loops.py": "file", "student.py": "file", "api_call.py": "file"}
 	ui.load_challenge(ch_data)
@@ -794,6 +796,12 @@ const CHALLENGE_SOURCES := {
 	"syntax_requests": "Python Module 1 (Lesson 7, pp. 40-42) | https://requests.readthedocs.io/en/latest/"
 }
 
+const GUIDED_CHALLENGE_STEPS := {
+	"syntax_loops": [{"id":"loop", "title":"Repeat the five values", "description":"The report should show each value from [b]0[/b] through [b]4[/b] once. Use a loop to produce those values.", "trigger":"code_contains", "validator_value":"for\\s+\\w+\\s+in\\s+range\\s*\\(\\s*5\\s*\\)\\s*:", "hints":["A for loop takes a target variable and a sequence to visit.", "The range function can generate a sequence of numbers.", "Use a range that produces five values, then print the loop variable on an indented line."]}, {"id":"output", "title":"Print each value", "description":"Print the current value on every pass through the loop.", "trigger":"code_contains", "validator_value":"(?m)^\\s{1,}print\\s*\\(\\s*\\w+\\s*\\)", "hints":["The repeated action belongs inside the loop body.", "Python marks the loop body with indentation.", "Call print with the same variable used by the loop."]}],
+	"syntax_oop": [{"id":"class", "title":"Define the student type", "description":"Define a [b]Student[/b] class that can represent an individual student.", "trigger":"code_contains", "validator_value":"class\\s+Student\\s*:", "hints":["A class declaration begins with a keyword followed by its name.", "The requested class name describes one student.", "Use a class statement named Student and finish its header with a colon."]}, {"id":"constructor", "title":"Accept a name when creating a student", "description":"Give the initializer a parameter for the new student's [b]name[/b].", "trigger":"code_contains", "validator_value":"def\\s+__init__\\s*\\(\\s*self\\s*,\\s*name\\s*\\)\\s*:", "hints":["Python uses a special method when a new instance is initialized.", "That method receives the instance and the value to store.", "Python names the initialization method __init__; give it the instance parameter and the supplied name."]}, {"id":"assignment", "title":"Store the student's name", "description":"Store the supplied [b]name[/b] on the instance so later code can read the student's [b]name[/b].", "trigger":"code_contains", "validator_value":"self\\.name\\s*=\\s*name", "hints":["Instance attributes are accessed through the instance parameter.", "Assign the incoming name value to an attribute on self.", "Store the incoming value as an instance attribute so it remains available after initialization."]}],
+	"syntax_requests": [{"id":"import", "title":"Load the HTTP client", "description":"Import the [b]requests[/b] package so the program can make the HTTP request.", "trigger":"code_contains", "validator_value":"(?m)^\\s*import\\s+requests\\s*$", "hints":["The challenge uses a third-party Python package.", "The package is the HTTP client named in the lesson.", "Import requests at the top of the file."]}, {"id":"request", "title":"Request the data endpoint", "description":"Send a [b]GET[/b] request to [b]https://api.example.com/data[/b] and keep the returned response.", "trigger":"code_contains", "validator_value":"response\\s*=\\s*requests\\.get\\s*\\(\\s*['\"]https://api\\.example\\.com/data['\"]\\s*\\)", "hints":["Call the package's function for retrieving a resource.", "Store the function result in a variable so it can be inspected.", "Use requests.get with the exact URL shown in the starter instructions."]}]
+}
+
 func _make_challenge(id: String, title: String, topic: String, file_name: String,
 	code_lines: Array, mission_steps: Array, placeholder: String,
 	expected_answers: Array, correct_output: String, error_output: String,
@@ -810,6 +818,7 @@ func _make_challenge(id: String, title: String, topic: String, file_name: String
 		"file_name": file_name,
 		"code_lines": code_lines,
 		"mission_steps": mission_steps,
+		"interactive_steps": GUIDED_CHALLENGE_STEPS.get(id, []),
 		"placeholder": placeholder,
 		"expected_answers": expected_answers,
 		"correct_output": correct_output,

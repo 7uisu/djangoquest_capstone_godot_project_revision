@@ -468,7 +468,7 @@ func _play_module_1_authentication(skip_ide: bool):
 	await get_tree().create_timer(0.3).timeout
 	
 	await _run_slide_quick_check(
-		"What does Django's authenticate() return if the username or password is wrong?",
+		"What does Django's [b]authenticate()[/b] return if the username or password is wrong because of [b]invalid credentials[/b]?",
 		["False", "None", "An empty string ''"],
 		1,
 		"authenticate() returns the User object on success, or None if invalid."
@@ -483,22 +483,19 @@ func _play_module_1_authentication(skip_ide: bool):
 	var ui = await _ensure_challenge_ui()
 	var ch_data = _make_challenge(
 		"auth_authenticate", "Authenticate a User", "python", "views.py",
-		["from django.contrib.auth import authenticate, login", "", "def login_view(request):", "    username = request.POST['username']", "    password = request.POST['password']", "    # Authenticate the user with the provided credentials", "    user = "],
-		["Write: authenticate(request, username=username, password=password)", "Why: The authenticate function is Django's secure way to verify that a username and password match a valid user in the database."],
-		"Type your code here...",
-		[
-			"authenticate(request, username=username, password=password)",
-			"authenticate(request,username=username,password=password)",
-			"authenticate(request, username=username, password=password)"
-		],
+		["from django.contrib.auth import authenticate, login", "", "def login_view(request):", "    username = request.POST['username']", "    password = request.POST['password']", "    # Authenticate credentials, then start a session only for a valid user", "    user = "],
+		["In [b]views.py[/b], authenticate the submitted [b]username[/b] and [b]password[/b], then start a session only when credentials are valid.", "Why: authenticate() checks credentials and returns a user or None; login() creates the session after that check."],
+		"Type your code here...", [],
 		"✅ Authentication successful!\n  User: alice\n  Session: Started\n  Status: Logged in",
-		"AuthenticationError: Invalid credentials — check your authenticate() call!",
+		"views.py: Check that credentials are authenticated before login() is called.",
 		[
-			"The format is 'user = authenticate(request, username=variable, password=variable)'.",
-			"Fill in the two variable arguments with the data from the request."
-		]
-	)
-	
+			"Use the imported credential-checking helper with the request and both submitted credential values.",
+			"Match the username and password values already read from the form to the helper's corresponding inputs."
+		])
+	ch_data["validation_mode"] = "server_ast"
+	ch_data["solution_code"] = "from django.contrib.auth import authenticate, login\n\ndef login_view(request):\n    username = request.POST['username']\n    password = request.POST['password']\n    user = authenticate(request, username=username, password=password)\n    if user is not None:\n        login(request, user)"
+	ch_data["interactive_steps"] = [{"title": "Verify the credentials", "description": "Use the submitted username and password with Django's credential checker.", "trigger": "code_contains", "validator_value": "(?m)^[ \\t]+user\\s*=\\s*authenticate\\s*\\(\\s*request\\s*,(?=[^)]*username\\s*=\\s*username)(?=[^)]*password\\s*=\\s*password)[^)]*\\)", "hints": ["Find the authentication helper imported at the top of this file.", "It needs the request plus both values read from the form.", "Assign the helper's result to user and pass those values by their matching keyword names."]}, {"title": "Start a session safely", "description": "Only start a session when the credential check returned a user.", "trigger": "code_contains", "validator_value": "(?sm)^[ \\t]+if\\s+user\\s+is\\s+not\\s+None\\s*:\\n[ \\t]+login\\s*\\(\\s*request\\s*,\\s*user\\s*\\)", "hints": ["The credential checker can return None.", "Put session creation inside a condition that checks user is not None.", "Call the imported login helper with request and user inside that block."]}]
+
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
 	_show_challenge_canvas()
@@ -508,8 +505,8 @@ func _play_module_1_authentication(skip_ide: bool):
 	
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
-			{ "name": "Professor Auth", "text": "Use the format: [color=#f0c674]user = authenticate(request, username=x, password=y)[/color]." },
-			{ "name": "Professor Auth", "text": "Pass in the [color=#f0c674]request[/color] object, and assign the pulled [color=#f0c674]username[/color] and [color=#f0c674]password[/color]." }
+			{ "name": "Professor Auth", "text": "Use the values already read from the form to verify the credentials." },
+			{ "name": "Professor Auth", "text": "The result can be missing when credentials are wrong. Start a session only after checking it." }
 		])
 		await dialogue_box.dialogue_finished
 	
@@ -572,10 +569,10 @@ func _play_module_2_crud_permissions(skip_ide: bool):
 		"bullets": [
 			"[b]Permissions[/b] control what actions a user can perform.",
 			"A user should only [b]modify their own data[/b].",
-			"Check [b]request.user == object.owner[/b] before allowing edits.",
+			"Check [b]request.user == object.author[/b] before allowing edits.",
 			"Without this, any logged-in user can modify anyone's records."
 		],
-		"code": "def edit_post(request, post_id):\n    post = Post.objects.get(id=post_id)\n    if request.user == post.owner:\n        # Allow editing\n    else:\n        # Deny access",
+		"code": "def edit_post(request, post_id):\n    post = Post.objects.get(id=post_id)\n    if request.user == post.author:\n        # Allow editing\n    else:\n        # Deny access",
 		"header": "MODULE 2 — CRUD & PERMISSIONS",
 		"header_icon": "🔒",
 		"slide_num": "3 / 8",
@@ -599,11 +596,11 @@ func _play_module_2_crud_permissions(skip_ide: bool):
 		"subtitle": "One line that prevents chaos",
 		"bullets": [
 			"[b]request.user[/b] = the currently logged-in user.",
-			"[b]object.owner[/b] = the user who created the record.",
+			"[b]object.author[/b] = the user who created the record.",
 			"Compare them before any destructive action.",
 			"If they don't match — [b]reject the request[/b]."
 		],
-		"code": "if request.user == post.owner:\n    post.delete()\n    messages.success(request, 'Deleted!')\nelse:\n    messages.error(request, 'Permission denied.')",
+		"code": "if request.user == post.author:\n    post.delete()\n    messages.success(request, 'Deleted!')\nelse:\n    messages.error(request, 'Permission denied.')",
 		"snippet_preview": {
 			"lang": "views.py",
 			"preview_title": "Access Check",
@@ -622,7 +619,7 @@ func _play_module_2_crud_permissions(skip_ide: bool):
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
 			{ "name": "Professor Auth", "text": "The pattern is simple. One [color=#f0c674]if statement[/color]." },
-			{ "name": "Professor Auth", "text": "Compare [color=#f0c674]request.user[/color] with [color=#f0c674]object.owner[/color]." },
+			{ "name": "Professor Auth", "text": "Compare [color=#f0c674]request.user[/color] with [color=#f0c674]object.author[/color]." },
 			{ "name": "Student", "text": "And if they're not the same?" },
 			{ "name": "Professor Auth", "text": "You deny the action. No negotiation." },
 			{ "name": "Professor Auth", "text": "Now write the check." }
@@ -647,23 +644,20 @@ func _play_module_2_crud_permissions(skip_ide: bool):
 	var ui = await _ensure_challenge_ui()
 	var ch_data = _make_challenge(
 		"auth_permissions", "Check Ownership", "python", "views.py",
-		["def edit_post(request, post_id):", "    post = Post.objects.get(id=post_id)", "    # Check if the current user owns this post", "    "],
-		["Write: if request.user == post.owner:", "Why: Checking ownership ensures that logged-in users can only modify their own data, preventing unauthorized edits."],
-		"Type your code here...",
-		[
-			"if request.user == post.owner:",
-			"if request.user==post.owner:",
-			"if request.user == post.owner :"
-		],
+		["from django.http import HttpResponseForbidden", "from .models import Post", "", "def edit_post(request, post_id):", "    post = Post.objects.get(id=post_id)", "    # Reject the request when this post belongs to someone else", "    "],
+		["In [b]views.py[/b], reject an edit when [b]request.user[/b] is not the post owner.", "Why: Authentication identifies the user; an ownership guard enforces authorization for this specific object."],
+		"Type your code here...", [],
 		"✅ Permission check passed!\n  User: alice\n  Post Owner: alice\n  Action: Allowed",
-		"PermissionError: Ownership check failed — use request.user == object.owner",
+		"views.py: Deny access when the post owner does not match request.user.",
 		[
 			"The format is 'if condition:'.",
-			"The condition should be 'request.user == object.owner'.",
-			"Substitute 'post.owner' for the object's owner."
-		]
-	)
-	
+			"Compare the current requester with the post author and identify the case where they differ.",
+			"Use the actual ownership field on the Post object and deny access for a non-owner."
+		])
+	ch_data["validation_mode"] = "server_ast"
+	ch_data["solution_code"] = "from django.http import HttpResponseForbidden\nfrom .models import Post\n\ndef edit_post(request, post_id):\n    post = Post.objects.get(id=post_id)\n    if post.author != request.user:\n        return HttpResponseForbidden()"
+	ch_data["interactive_steps"] = [{"title": "Detect a different owner", "description": "The guard should match the case where the requester does not own the post.", "trigger": "code_contains", "validator_value": "(?m)^[ \\t]+if\\s+post\\.author\\s*!=\\s*request\\.user\\s*:", "hints": ["Compare request.user with post.author.", "The condition should be true for a user who is not the owner.", "Use the not-equal comparison in the if guard."]}, {"title": "Return a forbidden response", "description": "Stop the view with a 403 response inside the unauthorized branch.", "trigger": "code_contains", "validator_value": "(?sm)^[ \\t]+if\\s+post\\.author\\s*!=\\s*request\\.user\\s*:\\n[ \\t]+return\\s+HttpResponseForbidden\\s*\\(\\s*\\)", "hints": ["A denied request should not continue to the edit operation.", "Use the imported HttpResponseForbidden response.", "Return it inside the ownership guard."]}]
+
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
 	_show_challenge_canvas()
@@ -673,9 +667,8 @@ func _play_module_2_crud_permissions(skip_ide: bool):
 	
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
-			{ "name": "Professor Auth", "text": "Use the format [color=#f0c674]if user == owner:[/color] to perform the check." },
-			{ "name": "Professor Auth", "text": "Compare [color=#f0c674]request.user[/color] with [color=#f0c674]post.owner[/color] using '=='." },
-			{ "name": "Professor Auth", "text": "Don't forget the colon." }
+			{ "name": "Professor Auth", "text": "Think about the unauthorized case first: whose data is this, and what should the view return if the requester is not its owner?" },
+			{ "name": "Professor Auth", "text": "A denied request must stop before any edit happens." }
 		])
 		await dialogue_box.dialogue_finished
 	
@@ -741,7 +734,7 @@ func _play_module_3_abstract_user(skip_ide: bool):
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
 	await _run_slide_quick_check(
-		"Why do we inherit from AbstractUser instead of editing Django's built-in User?",
+		"Why extend Django's built-in user base with [b]AbstractUser[/b] when adding [b]custom fields[/b] while keeping [b]built-in authentication[/b]?",
 		["To add custom fields safely while keeping built-in auth", "To disable password hashing", "To skip database migrations"],
 		0,
 		"AbstractUser lets you extend User with custom fields without breaking Django auth."
@@ -755,32 +748,34 @@ func _play_module_3_abstract_user(skip_ide: bool):
 		var ch_data = _make_challenge(
 			"auth_abstract_user", "Create a Custom User Model", "django", "models.py",
 			[],
-			["Extend AbstractUser and add a 'phone' field, then register it in settings.py.", "Why: The default User model cannot be modified after the first migration. AbstractUser lets you define custom fields from the start."],
+			["In [b]models.py[/b], extend [b]AbstractUser[/b] and add a [b]phone[/b] field. In [b]settings.py[/b], register the custom user model.", "Why: The default User model cannot be modified after the first migration. AbstractUser lets you define custom fields from the start."],
 			"Type the model and settings...",
 			[],
 			"✅ CustomUser model created with phone field!\n  AUTH_USER_MODEL set correctly.",
 			"Error: Ensure you inherit from AbstractUser and set AUTH_USER_MODEL.",
-			[
-				"In models.py format: 'class CustomUser(AbstractUser): phone = models.CharField(...)'.",
-				"In settings.py format: 'AUTH_USER_MODEL = \"app.Model\"'."
-			]
-		)
+		[
+			"Extend the built-in Django user model so existing authentication behavior is retained.",
+			"Add the phone field and point AUTH_USER_MODEL at the accounts app model."
+		])
 		ch_data["files"] = {
-			"models.py": "from django.contrib.auth.models import AbstractUser\nfrom django.db import models\n\n# TODO: Create a CustomUser that inherits from AbstractUser\n# Add a 'phone' CharField with max_length=15\nclass CustomUser(\n    phone = \n",
-			"settings.py": "# ... other settings ...\n\n# TODO: Tell Django to use your custom user model\n# Format: 'app_name.ModelName'\nAUTH_USER_MODEL = \n"
+			"models.py": "from django.contrib.auth.models import AbstractUser\nfrom django.db import models\n\n# Add the requested field to this custom user model\nclass CustomUser(AbstractUser):\n    phone = \n",
+			"settings.py": "# ... other settings ...\n\n# TODO: Point the project setting to the custom user model in accounts/models.py\nAUTH_USER_MODEL = \n"
 		}
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"settings.py": "file", "urls.py": "file"}, "accounts": {"__init__.py": "file", "models.py": "file", "admin.py": "file", "views.py": "file"}, "manage.py": "file"}
 		ch_data["active_file"] = "models.py"
 		ch_data["expected_answers"] = {
-			"models.py": [
-				"class CustomUser(AbstractUser):\n    phone = models.CharField(max_length=15",
-				"class CustomUser(AbstractUser):\n    phone = models.CharField(max_length=15, blank=True)"
-			],
+			"models.py": ["class CustomUser(AbstractUser):\n    phone = models.CharField(max_length=15)"],
 			"settings.py": [
 				"AUTH_USER_MODEL = 'accounts.CustomUser'",
 				"AUTH_USER_MODEL = \"accounts.CustomUser\""
 			]
 		}
+		ch_data["validation_mode"] = "server_ast"
+		ch_data["solution_files"] = {
+			"models.py": "from django.contrib.auth.models import AbstractUser\nfrom django.db import models\n\nclass CustomUser(AbstractUser):\n    phone = models.CharField(max_length=15)",
+			"settings.py": "AUTH_USER_MODEL = 'accounts.CustomUser'"
+		}
+		ch_data["interactive_steps"] = [{"title": "Extend Django's user model", "description": "In [b]accounts/models.py[/b], build the custom model and add a [b]phone[/b] field that allows up to [b]15 characters[/b].", "trigger": "code_contains", "validator_value": "(?sm)^class\\s+CustomUser\\s*\\(\\s*AbstractUser\\s*\\)\\s*:\\n[ \\t]+phone\\s*=\\s*models\\.CharField\\s*\\(\\s*max_length\\s*=\\s*15\\s*\\)", "validator_file": "models.py", "hints": ["Use the model base that keeps Django's built-in authentication behavior.", "The class belongs in accounts/models.py; its phone field belongs inside it.", "Use bounded text with the maximum length specified in the task."]}, {"title": "Register the custom model", "description": "Point the project setting at the model in the accounts app.", "trigger": "code_contains", "validator_value": "(?m)^AUTH_USER_MODEL\\s*=\\s*.accounts\\.CustomUser.\\s*$", "validator_file": "settings.py", "hints": ["This is a project setting, so edit settings.py.", "Django expects an app label followed by a model class name.", "Use the accounts app and the CustomUser class you defined."]}]
 		ui.load_challenge(ch_data)
 		_show_challenge_canvas()
 		if ui.has_method("is_intro_active") and ui.is_intro_active():
@@ -789,8 +784,8 @@ func _play_module_3_abstract_user(skip_ide: bool):
 
 		if dialogue_box:
 			_show_dialogue_with_log(dialogue_box, [
-				{ "name": "Professor Auth", "text": "In models.py: [color=#f0c674]class CustomUser(AbstractUser):[/color] and add a [color=#f0c674]phone[/color] field." },
-				{ "name": "Professor Auth", "text": "In settings.py: [color=#f0c674]AUTH_USER_MODEL = 'accounts.CustomUser'[/color]." }
+				{ "name": "Professor Auth", "text": "Create the model in the app's models.py, then configure the project to use it." },
+				{ "name": "Professor Auth", "text": "Keep Django's existing authentication features and add the requested contact field." }
 			])
 			await dialogue_box.dialogue_finished
 
@@ -852,7 +847,7 @@ func _play_module_4_password_hashing(skip_ide: bool):
 		"user.set_password(raw_password)\nuser.save()",
 		["set_password", "print", "delete"],
 		0,
-		"Goal: Hash a password securely before saving the user"
+		"Goal: Choose the user-model method that [b]hashes a password securely[/b] before saving the user"
 	)
 
 	await _transition_from_teaching_to_ide(skip_ide)
@@ -861,20 +856,20 @@ func _play_module_4_password_hashing(skip_ide: bool):
 		var ui = await _ensure_challenge_ui()
 		var ch_data = _make_challenge(
 			"auth_set_password", "Hash a Password", "python", "views.py",
-			["from django.contrib.auth import get_user_model", "", "User = get_user_model()", "user = User.objects.get(username='alice')", "", "# TODO: Change alice's password to 'new_secure_pass'", "# Use the method that automatically hashes it", ""],
-			["Use set_password() to securely change a user's password.", "Why: set_password() runs the raw string through Django's hashing algorithm (PBKDF2 + SHA256) before storing it, ensuring no plaintext password ever touches the database."],
-			"Type the method call...",
-			[
-				"user.set_password('new_secure_pass')",
-				"user.set_password(\"new_secure_pass\")"
-			],
+			["from django.contrib.auth import get_user_model", "", "User = get_user_model()", "user = User.objects.get(username='alice')", "", "# Change alice's password, then persist the updated user", ""],
+			["In [b]views.py[/b], set the requested new password with Django's hashing method, then save the user.", "Why: set_password() hashes the raw password on the user object; save() is needed to persist the new hash."],
+			"Type the method call...", [],
 			"✅ Password updated!\n  Hash: pbkdf2_sha256$260000$...\n  Raw password is NEVER stored.",
-			"Error: Don't assign password directly. Use set_password().",
-			[
-				"The format is 'user.set_password(\"password\")'.",
-				"Pass the new password 'new_secure_pass' as the string argument."
-			]
-		)
+			"views.py: Hash the new password with set_password(), then save the user.",
+		[
+			"Use Django's dedicated password update method so the raw password is hashed.",
+			"Use the new password value required by the Step as the method argument."
+		])
+		ch_data["expected_answers"] = ["user.set_password('new_secure_pass')\nuser.save()", "user.set_password(\"new_secure_pass\")\nuser.save()"]
+		ch_data["validation_mode"] = "server_ast"
+		ch_data["solution_code"] = "from django.contrib.auth import get_user_model\n\nUser = get_user_model()\nuser = User.objects.get(username='alice')\n\nuser.set_password('new_secure_pass')\nuser.save()"
+		ch_data["interactive_steps"] = [{"title": "Set the password securely", "description": "Use the user's password-setting method with the requested value [b]new_secure_pass[/b].", "trigger": "code_contains", "validator_value": "(?m)^[ \\t]*user\\.set_password\\s*\\(\\s*new_secure_pass", "hints": ["Avoid assigning to user.password directly.", "Django provides a method that hashes a raw password.", "Call that method on user with the requested string."]}, {"title": "Persist the updated hash", "description": "Save the user after changing the password so the updated hash is persisted.", "trigger": "code_contains", "validator_value": "(?m)^[ \\t]*user\\.save\\s*\\(\\s*\\)\\s*$", "hints": ["The method updates the in-memory user object.", "Database changes require saving the model instance.", "Call the instance's save method after set_password()."]}]
+
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"settings.py": "file", "urls.py": "file"}, "accounts": {"__init__.py": "file", "models.py": "file", "views.py": "file"}, "manage.py": "file"}
 		ui.load_challenge(ch_data)
 		_show_challenge_canvas()
@@ -884,8 +879,8 @@ func _play_module_4_password_hashing(skip_ide: bool):
 
 		if dialogue_box:
 			_show_dialogue_with_log(dialogue_box, [
-				{ "name": "Professor Auth", "text": "Use the format: [color=#f0c674]user.set_password('password')[/color]." },
-				{ "name": "Professor Auth", "text": "Pass in [color=#f0c674]'new_secure_pass'[/color] so it hashes it properly." }
+				{ "name": "Professor Auth", "text": "Use Django's password-changing API so the raw password is never stored." },
+				{ "name": "Professor Auth", "text": "Changing the object in memory does not persist it to the database by itself." }
 			])
 			await dialogue_box.dialogue_finished
 
@@ -1497,7 +1492,7 @@ func _launch_removal_exam() -> bool:
 		},
 		{
 			"question": "To prove user ownership, what comparison is standard in Django views?",
-			"options": ["A) request.user == object.owner", "B) request.admin == True", "C) session.user == True", "D) user.is_authenticated()"],
+			"options": ["A) request.user == object.author", "B) request.admin == True", "C) session.user == True", "D) user.is_authenticated()"],
 			"correct": 0
 		},
 		{

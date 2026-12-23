@@ -1288,7 +1288,7 @@ position = Vector2(753, 460)
 interaction_text = "PC"
 speaker_name = "PC"
 dialogue_line_1 = "A faculty researcher's desk."
-dialogue_line_2 = "Browser tabs open to research papers on Artificial Intelligence and Python."
+dialogue_line_2 = "Browser tabs open to Python documentation and Django tutorials."
 
 [node name="Interactable_Faculty_Cubicle_R1_2" parent="Interactables" unique_id=910000017 instance=ExtResource("41_obj_interactable")]
 position = Vector2(851, 460)

@@ -465,7 +465,7 @@ func _play_module_1_forms(skip_ide: bool):
 	await get_tree().create_timer(0.3).timeout
 	
 	await _run_slide_quick_check(
-		"In a Django ModelForm, what does the inner class Meta specify?",
+		"In a Django [b]ModelForm[/b], what does the [b]inner class Meta[/b] specify?",
 		["The database engine password", "The linked model and form fields", "The CSS stylesheet path"],
 		1,
 		"class Meta binds the ModelForm to a specific model and lists its fields."
@@ -481,22 +481,23 @@ func _play_module_1_forms(skip_ide: bool):
 	var ch_data = _make_challenge(
 		"token_modelform", "Define a ModelForm", "python", "forms.py",
 		["from django import forms", "from .models import Student", "", "class StudentForm(forms.ModelForm):", "    # Define the Meta class linking to the Student model", "    "],
-		["Define class Meta with model = Student and fields = ['name', 'grade']", "Why: ModelForms automatically generate HTML forms based on your database models, saving you from writing repetitive validation logic."],
+		["In [b]forms.py[/b], configure StudentForm for the [b]Student[/b] model and expose the requested [b]name[/b] and [b]grade[/b] fields.", "Why: ModelForms can generate and validate form fields from model metadata."],
 		"Type your code here...",
 		[
-			"class Meta:\n        model = Student\n        fields = ['name', 'grade']",
-			"class Meta:\n        model = Student\n        fields = [\"name\", \"grade\"]"
+			"    class Meta:\n        model = Student\n        fields = ['name', 'grade']",
+			"    class Meta:\n        model = Student\n        fields = [\"name\", \"grade\"]"
 		],
 		"✅ ModelForm created successfully!\n  Linked to: Student\n  Fields: name, grade\n  Validation: Active",
-		"Error: Invalid ModelForm — check your Meta class definition!",
+		"forms.py: Check that StudentForm has a nested Meta configuration, links Student, and lists the requested fields.",
 		[
-			"Start with: class Meta:",
-			"Inside Meta, set: model = Student",
-			"Then set: fields = ['name', 'grade']"
-		]
-	)
+			"Add the nested configuration class inside StudentForm.",
+			"Link that configuration to the Student model already imported by the file.",
+			"Expose only the two model fields required by the Step."
+		])
+	ch_data["validation_mode"] = "server_ast"
+	ch_data["solution_code"] = "from django import forms\nfrom .models import Student\n\nclass StudentForm(forms.ModelForm):\n    class Meta:\n        model = Student\n        fields = ['name', 'grade']"
 	
-	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "forms.py": "file", "templates": {"form.html": "file"}}, "api": {"__init__.py": "file", "urls.py": "file", "views.py": "file", "serializers.py": "file"}, ".env": "file", "manage.py": "file"}
+	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file", "manage.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "forms.py": "file", "templates": {"form.html": "file"}}, "api": {"__init__.py": "file", "urls.py": "file", "views.py": "file", "serializers.py": "file"}, ".env": "file"}
 	ui.load_challenge(ch_data)
 	_show_challenge_canvas()
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
@@ -505,9 +506,8 @@ func _play_module_1_forms(skip_ide: bool):
 	
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
-			{ "name": "Professor Token", "text": "Define the [color=#f0c674]Meta[/color] class inside our StudentForm." },
-			{ "name": "Professor Token", "text": "Set [color=#f0c674]model = Student[/color] and [color=#f0c674]fields = ['name', 'grade'][/color]." },
-			{ "name": "Professor Token", "text": "Start with [color=#f0c674]class Meta:[/color] then define the model and fields inside it." }
+			{ "name": "Professor Token", "text": "Use the ModelForm configuration area inside StudentForm." },
+			{ "name": "Professor Token", "text": "Connect it to the model already imported, then expose only the fields requested in the task." }
 		])
 		await dialogue_box.dialogue_finished
 	
@@ -604,7 +604,7 @@ func _play_module_2_csrf(skip_ide: bool):
 		"<form method=\"post\">\n    {% csrf_token %}\n</form>",
 		["csrf_token", "extends", "for"],
 		0,
-		"Goal: Protect this HTML POST form against Cross-Site Request Forgery"
+		"Goal: Add [b]CSRF protection[/b] to this HTML POST form"
 	)
 
 	await _transition_from_teaching_to_ide(skip_ide)
@@ -617,7 +617,7 @@ func _play_module_2_csrf(skip_ide: bool):
 	var ch_data = _make_challenge(
 		"token_csrf", "Add CSRF Protection", "html", "form.html",
 		["<form method=\"POST\">", "    <!-- Add the CSRF token below -->", "    ", "    {{ form.as_p }}", "    <button type=\"submit\">Save</button>", "</form>"],
-		["Add the {% csrf_token %} template tag", "Why: The CSRF token protects your forms from Cross-Site Request Forgery attacks, ensuring submissions actually come from your own site."],
+		["In [b]form.html[/b], protect the provided [b]POST[/b] form with Django's CSRF template tag.", "Why: Django checks the token when a state-changing form is submitted."],
 		"Type the template tag here...",
 		[
 			"{% csrf_token %}",
@@ -626,15 +626,16 @@ func _play_module_2_csrf(skip_ide: bool):
 			"{%csrf_token %}"
 		],
 		"✅ CSRF token added!\n  Form is now protected against Cross-Site Request Forgery.\n  Token: Unique per session, verified on submit.",
-		"SecurityError: CSRF token missing — your form is vulnerable!",
+		"form.html: Check that the POST form contains Django's CSRF template tag before its closing tag.",
 		[
-			"Use a Django template tag: {% ... %}",
-			"The tag name is: csrf_token",
-			"Type: {% csrf_token %}"
-		]
-	)
+			"Django template tags have a distinct delimiter from ordinary HTML.",
+			"The required protection tag is named for the request-forgery risk it prevents.",
+			"Place Django's protection tag inside the POST form, before its submitted fields."
+		])
+	ch_data["validation_mode"] = "server_ast"
+	ch_data["solution_code"] = "<form method=\"POST\">\n    {% csrf_token %}\n    {{ form.as_p }}\n    <button type=\"submit\">Save</button>\n</form>"
 	
-	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "forms.py": "file", "templates": {"form.html": "file"}}, "api": {"__init__.py": "file", "urls.py": "file", "views.py": "file", "serializers.py": "file"}, ".env": "file", "manage.py": "file"}
+	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file", "manage.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "forms.py": "file", "templates": {"form.html": "file"}}, "api": {"__init__.py": "file", "urls.py": "file", "views.py": "file", "serializers.py": "file"}, ".env": "file"}
 	ui.load_challenge(ch_data)
 	_show_challenge_canvas()
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
@@ -643,8 +644,8 @@ func _play_module_2_csrf(skip_ide: bool):
 	
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
-			{ "name": "Professor Token", "text": "Add the [color=#f0c674]CSRF token[/color] to this POST form." },
-			{ "name": "Professor Token", "text": "Type: [color=#f0c674]{% csrf_token %}[/color]" }
+			{ "name": "Professor Token", "text": "This POST form needs Django's built-in request-forgery protection." },
+			{ "name": "Professor Token", "text": "Place the template tag inside the form so Django can verify the submission." }
 		])
 		await dialogue_box.dialogue_finished
 	
@@ -737,7 +738,7 @@ func _play_module_3_messages(skip_ide: bool):
 	await get_tree().create_timer(0.3).timeout
 	
 	await _run_slide_quick_check(
-		"Which Django messages helper creates a green confirmation banner after saving?",
+		"Which Django messages helper creates a [b]green confirmation banner[/b] after saving?",
 		["messages.error(request, ...)", "messages.success(request, ...)", "messages.debug(request, ...)"],
 		1,
 		"messages.success() tags the flash message with the success level."
@@ -753,7 +754,7 @@ func _play_module_3_messages(skip_ide: bool):
 	var ch_data = _make_challenge(
 		"token_messages", "Send a Success Message", "python", "views.py",
 		["from django.contrib import messages", "", "def save_student(request):", "    # Student saved successfully!", "    # Send a success message to the user", "    "],
-		["Write: messages.success(request, 'Saved!')", "Why: The messages framework lets you queue one-time notifications that automatically display to users on the next page load."],
+		["In [b]views.py[/b], queue a [b]success-level[/b] message for the request after the student is saved.", "Why: Django's messages framework displays one-time feedback to the user on the next page."],
 		"Type your code here...",
 		[
 			"messages.success(request, 'Saved!')",
@@ -762,15 +763,16 @@ func _play_module_3_messages(skip_ide: bool):
 			"messages.success(request,\"Saved!\")"
 		],
 		"✅ Message queued!\n  Type: SUCCESS\n  Text: \"Saved!\"\n  Will display on next page render.",
-		"Error: Invalid message call — use messages.success(request, 'text')",
+		"views.py: Check the success-message call, its request and text arguments, and its placement inside save_student.",
 		[
-			"Import is already done. Use: messages.success()",
-			"Pass two arguments: request and the message string",
-			"Type: messages.success(request, 'Saved!')"
-		]
-	)
+			"The messages framework is already imported; use its helper for successful actions.",
+			"The helper needs the current request and the confirmation text.",
+			"Keep the call inside save_student and use the success text specified in the Step."
+		])
+	ch_data["validation_mode"] = "server_ast"
+	ch_data["solution_code"] = "from django.contrib import messages\n\ndef save_student(request):\n    messages.success(request, 'Saved!')"
 	
-	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "forms.py": "file", "templates": {"form.html": "file"}}, "api": {"__init__.py": "file", "urls.py": "file", "views.py": "file", "serializers.py": "file"}, ".env": "file", "manage.py": "file"}
+	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file", "manage.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "forms.py": "file", "templates": {"form.html": "file"}}, "api": {"__init__.py": "file", "urls.py": "file", "views.py": "file", "serializers.py": "file"}, ".env": "file"}
 	ui.load_challenge(ch_data)
 	_show_challenge_canvas()
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
@@ -779,8 +781,8 @@ func _play_module_3_messages(skip_ide: bool):
 	
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
-			{ "name": "Professor Token", "text": "Send a [color=#f0c674]success message[/color] to the user after saving." },
-			{ "name": "Professor Token", "text": "Type: [color=#f0c674]messages.success(request, 'Saved!')[/color]" }
+			{ "name": "Professor Token", "text": "Give the user a success-level confirmation after the save completes." },
+			{ "name": "Professor Token", "text": "Use the provided request and a short confirmation message in the view." }
 		])
 		await dialogue_box.dialogue_finished
 	
@@ -801,6 +803,13 @@ func _play_module_3_messages(skip_ide: bool):
 # ══════════════════════════════════════════════════════════════════════
 #  HELPERS — Identical to Professor Query / View pattern
 # ══════════════════════════════════════════════════════════════════════
+
+const GUIDED_CHALLENGE_STEPS := {
+	"token_modelform": [{"id": "meta", "title": "Add the form configuration", "description": "Add the ModelForm configuration inside the provided form class.", "trigger": "code_contains", "validator_value": "(?m)^[ \\t]{4,}class\\s+Meta\\s*:", "hints": ["A ModelForm reads its setup from a nested configuration class.", "Keep the configuration indented inside StudentForm.", "Python uses indentation to show that one class is nested inside another."]}, {"id": "model", "title": "Connect the model", "description": "Connect the form to the already imported [b]Student[/b] model.", "trigger": "code_contains", "validator_value": "(?m)^[ \\t]{8,}model\\s*=\\s*Student\\s*$", "hints": ["The form should be based on the existing student data model.", "The Meta configuration has a setting for selecting its model.", "Use the imported Student class as that setting's value."]}, {"id": "fields", "title": "Choose the exposed fields", "description": "Expose [b]name[/b] and [b]grade[/b] through the form's field collection.", "trigger": "code_contains", "validator_value": "(?m)^[ \\t]{8,}fields\\s*=\\s*(?:\\[\\s*['\\\"]name['\\\"]\\s*,\\s*['\\\"]grade['\\\"]\\s*,?\\s*\\]|\\(\\s*['\\\"]name['\\\"]\\s*,\\s*['\\\"]grade['\\\"]\\s*,?\\s*\\))\\s*$", "hints": ["The Meta class controls which model fields the form exposes.", "The task names two fields; list them as strings in a Python collection.", "Check both requested field names and their order in the task."]}],
+	"token_csrf": [{"id": "post_form", "title": "Locate the POST form", "description": "Keep the existing form configured to submit with the state-changing method.", "trigger": "code_contains", "validator_value": "(?is)<form\\b[^>]*\\bmethod\\s*=\\s*(?:\\\"post\\\"|'post'|post(?:\\s|>))[^>]*>", "hints": ["CSRF checks protect state-changing form submissions.", "This exercise already supplies a form that submits data.", "Confirm that the form uses POST before adding its protection."]}, {"id": "token_tag", "title": "Add Django's protection tag", "description": "Add Django's built-in template tag for CSRF protection.", "trigger": "code_contains", "validator_value": "\\{%\\s*csrf_token\\s*%\\}", "hints": ["Django template tags use their own delimiters.", "The required tag is named for the protection it provides.", "Use Django's documented CSRF template tag."]}, {"id": "inside_form", "title": "Place protection in the form", "description": "Place the tag between the opening and closing tags of the POST form.", "trigger": "code_contains", "validator_value": "(?is)<form[^>]*method\\s*=\\s*['\\\"]?post[^>]*>[\\s\\S]*?\\{%\\s*csrf_token\\s*%\\}[\\s\\S]*?</form>", "hints": ["The browser submits the content between the form tags.", "Django must be able to render the token as part of that form.", "Check the tag's position relative to the closing form tag."]}],
+	"token_messages": [{"id": "view", "title": "Work in the provided view", "description": "Add the success feedback in the existing [b]save_student[/b] view.", "trigger": "code_contains", "validator_value": "(?m)^def\\s+save_student\\s*\\(\\s*request\\s*\\)\\s*:", "hints": ["The starter file already contains the view for this action.", "The request object is available as a view parameter.", "Place the new statement in the existing function body."]}, {"id": "level", "title": "Choose the feedback level", "description": "Use the message level for a successful action.", "trigger": "code_contains", "validator_value": "messages\\.success\\s*\\(\\s*request\\s*,", "hints": ["Django provides different message levels for different outcomes.", "This operation completed successfully, so use a positive confirmation level.", "Look at the success helper in the messages framework."]}, {"id": "text", "title": "Include the confirmation", "description": "Show the confirmation text [b]Saved![/b] after the save succeeds.", "trigger": "code_contains", "validator_value": "(?m)^[ \\t]+messages\\.success\\s*\\(\\s*request\\s*,\\s*['\\\"]Saved!['\\\"]\\s*\\)\\s*$", "hints": ["A message call needs the request and the text the user will see.", "Use the short confirmation specified by the challenge.", "Check that the call is indented within save_student."]}]
+}
+
 
 const CHALLENGE_SOURCES := {
 	"token_modelform": "Django 6.1 Docs (Ch. 3.4, pp. 364-370) | https://docs.djangoproject.com/en/6.1/topics/forms/modelforms/",
@@ -829,6 +838,7 @@ func _make_challenge(id: String, title: String, topic: String, file_name: String
 		"correct_output": correct_output,
 		"error_output": error_output,
 		"progressive_hints": progressive_hints,
+		"interactive_steps": GUIDED_CHALLENGE_STEPS.get(id, []),
 		"show_output": true,
 		"output_type": "browser" if topic in ["html", "css", "django"] else "terminal",
 		"hint": base_hint,

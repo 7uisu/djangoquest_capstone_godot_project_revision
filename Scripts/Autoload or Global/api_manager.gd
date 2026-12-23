@@ -499,7 +499,7 @@ func _on_delete_save_response(result: int, response_code: int, _headers: PackedS
 # ─── Code Checking (Controlled Validation + Gemini/Groq) ────────────────────
 
 func check_code(code: Variant, language: String, challenge_id: String, 
-				expected_answers: Variant, expected_output: String = "", hint_context: String = "", hint_mode: bool = false):
+				expected_answers: Variant, expected_output: String = "", hint_context: String = "", hint_mode: bool = false, reference_solution: Dictionary = {}):
 	var http = HTTPRequest.new()
 	http.process_mode = Node.PROCESS_MODE_ALWAYS
 	http.timeout = 90  # AI-assisted feedback can take a while on a cold backend.
@@ -511,6 +511,7 @@ func check_code(code: Variant, language: String, challenge_id: String,
 		"language": language,
 		"challenge_id": challenge_id,
 		"expected_answers": expected_answers,
+		"reference_solution": reference_solution,
 		"expected_output": expected_output,
 		"hint_context": hint_context,
 		"hint_mode": hint_mode,

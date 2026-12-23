@@ -22,14 +22,21 @@ challenge_type = "free_type"
 challenge_output_type = "terminal"
 file_name = "views.py"
 starter_code = "def get_classroom_students(classroom):\n    return Student.objects.filter(classroom=classroom)"
+replaceable_scaffold_lines = PackedStringArray("return Student.objects.filter(classroom=classroom)")
 project_tree = {"student_portal": {"manage.py": "", "portal": {"models.py": "", "serializers.py": "", "views.py": "", "urls.py": ""}}}
 expected_code = "Student.objects.filter(profile__classroom=classroom)"
-hint = "The field is one relationship away from Student. Trace the model relationship in the reference files and use Django's relationship lookup syntax."
+validation_mode = "server_ast"
+solution_code = "def get_classroom_students(classroom):\n    return Student.objects.filter(profile__classroom=classroom)"
+hint = "The classroom value is stored on a related model. Trace the relationship from Student before deciding how to filter the queryset."
 mentor_name = "Kenna"
-mentor_hint = "The classroom field lives on the related profile, not the student row itself. Trace the relation from the model definitions and think about how Django follows a relationship backwards."
+mentor_hint = "Compare the Student and StudentProfile model definitions. The classroom field is on the related profile, so follow that relationship in the ORM lookup."
 correct_output = "HTTP 200 OK — 24 records serialized in 12ms."
-error_output = "ProgrammingError: Cannot resolve keyword 'classroom' into field. Follow the StudentProfile reverse relation."
-mission_steps = PackedStringArray("Inspect how StudentProfile relates Student to Classroom.", "Replace the invalid direct lookup with the reverse relation lookup.", "Run the queryset check and confirm all 24 classroom records serialize.")
-interactive_steps = Array[Dictionary]([{"id":"inspect","title":"Inspect the failing lookup","description":"Review the open views.py file and find the direct classroom lookup that returns no records.","trigger":"file_opened","validator_value":"views.py","hint":"The classroom field belongs to StudentProfile, not Student."},{"id":"query","title":"Use the reverse relationship","description":"In views.py, filter Student through profile__classroom.","trigger":"code_contains","validator_value":"profile__classroom\\s*=\\s*classroom","validator_file":"views.py","hint":"Django follows a related model field with double underscores."},{"id":"verify","title":"Run the queryset check","description":"Run the check and confirm that 24 classroom records serialize.","trigger":"run_executed","validator_value":"success","hint":"A successful run reports HTTP 200 and 24 records."}])
+error_output = "Check failed: the queryset does not reach the classroom field on StudentProfile. Trace the model relationship from views.py."
+mission_steps = PackedStringArray("The classroom roster is missing enrolled students. Inspect [b]StudentProfile[/b] to find how [b]Student[/b] is connected to [b]Classroom[/b].", "Update the [b]views.py[/b] queryset to follow the relationship that actually owns the classroom field.", "Run the check and confirm the classroom roster returns [b]24 records[/b].")
+interactive_steps = Array[Dictionary]([
+{"id":"inspect","title":"Inspect the failing lookup","description":"The classroom roster is missing enrolled students. Inspect [b]StudentProfile[/b] to find how [b]Student[/b] is connected to [b]Classroom[/b].","trigger":"file_opened","validator_value":"views.py"},
+{"id":"query","title":"Follow the model relationship","description":"Update the [b]views.py[/b] queryset to follow the relationship that actually owns the classroom field.","trigger":"code_contains","validator_value":"profile__classroom\\s*=\\s*classroom","validator_file":"views.py"},
+{"id":"verify","title":"Run the roster check","description":"Run the check and confirm the classroom roster returns [b]24[/b] records.","trigger":"run_executed","validator_value":"success"}
+])
 
 source = "Django 6.1 Docs (Ch. 3.2.2, pp. 142-148) | https://docs.djangoproject.com/en/6.1/topics/db/queries/#lookups-that-span-relationships"

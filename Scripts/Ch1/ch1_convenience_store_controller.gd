@@ -135,6 +135,7 @@ func _setup_cutscene_positions():
 	if player:
 		player.can_move = false
 		player.can_interact = false
+		player.block_ui_input = true
 		player.set_physics_process(false)
 		player.global_position = PLAYER_START_POS
 		player.current_dir = "right"
@@ -164,6 +165,9 @@ func _setup_cutscene_positions():
 # -----------------------------------------------------------------------
 
 func _play_cutscene():
+	if dialogue_box and "suppress_player_unlock" in dialogue_box:
+		dialogue_box.suppress_player_unlock = true
+
 	var pname = "You"
 	if character_data and character_data.player_name != "":
 		pname = character_data.player_name
@@ -438,7 +442,9 @@ func _play_cutscene():
 		player.set_physics_process(true)
 		player.can_move = false
 		player.can_interact = true
-		# Don't block UI input here - we want interaction to work with the door
+		player.block_ui_input = false
+	if dialogue_box and "suppress_player_unlock" in dialogue_box:
+		dialogue_box.suppress_player_unlock = false
 
 	print("Ch1ConvenienceStoreController: Cutscene completed! Player at internet cafe door.")
 
@@ -458,8 +464,16 @@ func _start_bubble_on(npc: Node2D, lines: Array):
 		bubble = CHAT_BUBBLE_SCENE.instantiate()
 		bubble.name = "ChatBubble"
 		npc.add_child(bubble)
+	if "suppress_player_unlock" in bubble:
+		bubble.suppress_player_unlock = true
+		bubble.dialogue_finished.connect(_restore_bubble_player_unlock.bind(bubble), CONNECT_ONE_SHOT)
 	bubble.start(lines, null)
 	return bubble
+
+
+func _restore_bubble_player_unlock(bubble: Node) -> void:
+	if is_instance_valid(bubble):
+		bubble.set("suppress_player_unlock", false)
 
 # ── Fullscreen Image ──────────────────────────────────────
 

@@ -5,7 +5,7 @@ signal fill_blank_completed(first_try: bool)
 signal log_requested
 
 @onready var quick_check_box: Control = $QuickCheckOverlay
-@onready var qc_question: Label = $QuickCheckOverlay/Center/QuickCheckBox/Margin/VBox/QuestionLabel
+@onready var qc_question: RichTextLabel = $QuickCheckOverlay/Center/QuickCheckBox/Margin/VBox/QuestionLabel
 @onready var qc_options: VBoxContainer = $QuickCheckOverlay/Center/QuickCheckBox/Margin/VBox/OptionsVBox
 @onready var qc_feedback: Label = $QuickCheckOverlay/Center/QuickCheckBox/Margin/VBox/FeedbackLabel
 @onready var qc_continue_btn: Button = $QuickCheckOverlay/Center/QuickCheckBox/Margin/VBox/ContinueButton
@@ -15,7 +15,7 @@ signal log_requested
 @onready var snippet_preview_panel: PanelContainer = $SlideCard/OuterVBox/BodyMargin/BodyVBox/ContentSplit/CodePanel/CodeVBox/SnippetPreviewPanel
 @onready var snippet_preview_label: RichTextLabel = $SlideCard/OuterVBox/BodyMargin/BodyVBox/ContentSplit/CodePanel/CodeVBox/SnippetPreviewPanel/SnippetPreviewLabel
 @onready var fill_blank_box: VBoxContainer = $SlideCard/OuterVBox/BodyMargin/BodyVBox/ContentSplit/CodePanel/CodeVBox/FillBlankBox
-@onready var fill_prompt_label: Label = $SlideCard/OuterVBox/BodyMargin/BodyVBox/ContentSplit/CodePanel/CodeVBox/FillBlankBox/PromptLabel
+@onready var fill_prompt_label: RichTextLabel = $SlideCard/OuterVBox/BodyMargin/BodyVBox/ContentSplit/CodePanel/CodeVBox/FillBlankBox/PromptLabel
 @onready var fill_chip_row: HBoxContainer = $SlideCard/OuterVBox/BodyMargin/BodyVBox/ContentSplit/CodePanel/CodeVBox/FillBlankBox/ChipRow
 @onready var ask_prof_btn: Button = $SlideCard/OuterVBox/Header/HBox/AskProfButton
 @onready var slide_log_btn: Button = $SlideCard/OuterVBox/Header/HBox/SlideLogButton
@@ -270,7 +270,7 @@ func run_fill_blank(masked_code: String, full_code: String, chips: Array, correc
 	else:
 		fill_prompt_label.text = "🧩 " + goal_prompt + " (click a chip):"
 	fill_prompt_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	fill_prompt_label.add_theme_color_override("font_color", Color(0.96, 0.78, 0.38))
+	fill_prompt_label.add_theme_color_override("default_color", Color(0.96, 0.78, 0.38))
 
 	for child in fill_chip_row.get_children():
 		child.queue_free()
@@ -316,7 +316,7 @@ func run_fill_blank(masked_code: String, full_code: String, chips: Array, correc
 						cd.credits += 5
 						bonus = " (+5 Credits)"
 				fill_prompt_label.text = "✓ Revealed%s!" % bonus
-				fill_prompt_label.add_theme_color_override("font_color", Color(0.52, 0.92, 0.64))
+				fill_prompt_label.add_theme_color_override("default_color", Color(0.52, 0.92, 0.64))
 				for c in fill_chip_row.get_children():
 					if c is Button and c != btn:
 						c.disabled = true
@@ -332,7 +332,7 @@ func run_fill_blank(masked_code: String, full_code: String, chips: Array, correc
 				btn.add_theme_stylebox_override("normal", res_style)
 				btn.disabled = true
 				fill_prompt_label.text = "✕ Not quite — try another chip"
-				fill_prompt_label.add_theme_color_override("font_color", Color(0.96, 0.52, 0.54))
+				fill_prompt_label.add_theme_color_override("default_color", Color(0.96, 0.52, 0.54))
 		)
 		fill_chip_row.add_child(btn)
 

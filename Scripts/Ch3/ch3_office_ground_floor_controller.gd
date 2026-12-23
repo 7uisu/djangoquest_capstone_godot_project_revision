@@ -1215,7 +1215,7 @@ func _run_ch8_sprint_meeting() -> void:
 		dialogue_box.choice_selected.connect(_on_sprint_choice, CONNECT_ONE_SHOT)
 		dialogue_box.start([{
 			"name": "Ivana Daniela Gabani",
-			"text": "Intern — you heard both sides. Which build order keeps the sprint clean?",
+			"text": "Intern — you heard both sides. Which [b]build order[/b] keeps the sprint clean?",
 			"choices": [
 				"Model/Migration -> Serializer/API -> Frontend UI",
 				"Build Frontend with fake data first, Backend later",
@@ -1690,7 +1690,7 @@ func _start_interview() -> void:
 func _run_interview_questions() -> int:
 	var architecture_choice := await _ask_interview_question(
 		"Hanna Luisa Paday",
-		"Question one. An intern joins our team and immediately opens their code editor, writing model classes without drawing a flowchart or entity-relationship schema first. Tell me why I shouldn't remove them from the project on day one.",
+		"Question one. An intern joins our team and immediately opens their code editor, writing model classes without drawing an [b]architecture plan[/b] or entity-relationship schema first. Tell me why I shouldn't remove them from the project on day one.",
 		[
 			"Because coding without an architectural flowchart means you're building blind. You risk circular foreign key dependencies and corrupt migrations that cost weeks to untangle.",
 			"Because writing code directly saves time, and we can fix bugs later during testing.",
@@ -1709,7 +1709,7 @@ func _run_interview_questions() -> int:
 
 	var privacy_choice := await _ask_interview_question(
 		"Ivana Daniela Gabani",
-		"Question two. We handle hundreds of schools. What stops a student user from opening their browser dev tools, modifying an API request payload, and viewing another student's disciplinary records or exam grades?",
+		"Question two. We handle hundreds of schools. What stops a student user from opening their browser dev tools, modifying an [b]API request payload[/b], and viewing another student's [b]private records[/b] or exam grades?",
 		[
 			"Client-side checks mean nothing. Every request must be validated on the server using request.user to verify that the requesting user owns the record before the database query executes.",
 			"We disable right-click inspect element on the browser so students cannot see the API.",
@@ -1728,7 +1728,7 @@ func _run_interview_questions() -> int:
 
 	var accountability_choice := await _ask_interview_question(
 		"August Creed",
-		"Final question from me, kid. You're working late. You push a change to our staging server, and suddenly the login page dies with a 500 error right before a client demonstration. What is your immediate reaction?",
+		"Final question from me, kid. You're working late. You push a change to our [b]staging server[/b], and suddenly the login page returns a [b]500 error[/b] right before a client demonstration. What is your immediate reaction?",
 		[
 			"I notify the team immediately. I don't hide the mistake or blame the pipeline. I reproduce the traceback locally, find the root cause, and roll back or apply the fix transparently.",
 			"Blame the git merge conflict or claim the staging server environment was misconfigured.",

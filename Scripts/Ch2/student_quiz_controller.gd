@@ -268,10 +268,10 @@ func _configure_ide_for_student() -> void:
 	if _ide_instance == null:
 		return
 
-	# Hide OverflowStack button
+	# Student challenges now expose the authored progressive hints.
 	var overflow_btn = _ide_instance.get_node_or_null("IDEScreen/MainContent/MissionPanel/MissionScroll/MissionVBox/OverflowStackButton")
 	if overflow_btn:
-		overflow_btn.visible = false
+		overflow_btn.visible = true
 
 	# Hide close button (can't escape student challenges)
 	_ide_instance.hide_close_button = true

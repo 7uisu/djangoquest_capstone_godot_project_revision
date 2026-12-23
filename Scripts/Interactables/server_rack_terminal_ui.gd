@@ -91,7 +91,7 @@ signal terminal_continued
 @export var acknowledge_traceback_label: String = "Continue to Commit & Author History"
 @export var acknowledge_root_cause_label: String = "Continue to Incident Response Decision"
 @export var commit_author_history_heading: String = "Commit & Author History (git blame)"
-@export var incident_response_question_text: String = "Incident Response Decision — how do you address the missing migration?"
+@export var incident_response_question_text: String = "Incident Response Decision: how do you address the [b]pending migration[/b] and take [b]ownership of the incident[/b]?"
 @export var run_migration_label: String = "Run Migration"
 @export var fill_command_label: String = "Fill Command"
 @export var continue_label: String = "Continue"

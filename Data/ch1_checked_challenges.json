@@ -8,9 +8,10 @@
 		"source": "Computer Programming 1 Module (Lesson 1, p. 7) | https://docs.python.org/3/tutorial/introduction.html",
 		"code_lines": ["# Your first Python program!", "# Write your code below:"],
 		"expected_answers": ["print('Hello, World!')", "print(\"Hello, World!\")"],
-		"mission_steps": ["Write a print statement that displays Hello, World!"],
+		"solution_code": "print('Hello, World!')",
+		"mission_steps": ["Display exactly [b]Hello, World![/b] with its capitalization, comma, space, and exclamation mark. Python can print any text, but this exercise asks for this exact message. Begin the top-level Python statement at column 1."],
 		"correct_output": "Hello, World!",
-		"error_output": "Write the print statement."
+		"error_output": "hello.py: expected one top-level print() statement that displays exactly Hello, World! Top-level Python statements start at column 1."
 	},
 	"spag_variable": {
 		"id": "spag_variable",
@@ -21,9 +22,10 @@
 		"source": "Computer Programming 1 Module (Lesson 1, pp. 9-10) | https://docs.python.org/3/tutorial/introduction.html",
 		"code_lines": ["# Variables store data for later use", "# Create a variable below:"],
 		"expected_answers": ["name = 'DjangoQuest'", "name = \"DjangoQuest\""],
-		"mission_steps": ["Create the name variable with the value DjangoQuest."],
+		"solution_code": "name = 'DjangoQuest'",
+		"mission_steps": ["Create the variable named [b]name[/b] and store the text [b]DjangoQuest[/b] in it. Begin the top-level Python statement at column 1."],
 		"correct_output": "Variable created!",
-		"error_output": "Create the name variable."
+		"error_output": "variables.py: expected one top-level assignment to name with the text 'DjangoQuest'. Top-level Python statements start at column 1."
 	},
 	"spag_print_var": {
 		"id": "spag_print_var",
@@ -34,8 +36,9 @@
 		"source": "Computer Programming 1 Module (Lesson 1, pp. 9-10) | https://docs.python.org/3/tutorial/introduction.html",
 		"code_lines": ["name = 'DjangoQuest'", "", "# Print the value of 'name' below:"],
 		"expected_answers": ["print(name)"],
-		"mission_steps": ["Print the value stored in name."],
+		"solution_code": "name = 'DjangoQuest'\nprint(name)",
+		"mission_steps": ["Keep the provided name = 'DjangoQuest' assignment, then add one top-level print(name) call. Top-level statements start at column 1."],
 		"correct_output": "DjangoQuest",
-		"error_output": "Print the name variable."
+		"error_output": "print_var.py: Keep the name = 'DjangoQuest' assignment, then add one top-level print(name) call. Top-level statements start at column 1."
 	}
 }

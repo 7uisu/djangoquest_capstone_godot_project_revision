@@ -116,7 +116,7 @@ func _show_intro_dialogue(panelist_index: int) -> void:
 			lines.append({ "name": pname, "text": "10 rapid-fire questions on [color=#61afef]Models, ORM, and Forms[/color]. [color=#e5c07b]20 seconds each[/color]. You have [color=#e06c75]%d hearts[/color]." % hearts })
 		3:
 			lines.append({ "name": pname, "text": "I'm [color=#f0c674]%s[/color], %s. The final challenge." % [pname, ptitle] })
-			lines.append({ "name": pname, "text": "10 debugging challenges across [color=#61afef]the entire curriculum[/color]. Only [color=#e06c75]%d hearts[/color]. No hints. No items." % hearts })
+			lines.append({ "name": pname, "text": "10 debugging challenges across [color=#61afef]the entire curriculum[/color]. Only [color=#e06c75]%d hearts[/color]. Ask for step-by-step hints when you need guidance. No items." % hearts })
 			lines.append({ "name": pname, "text": "[color=#e06c75]Are you ready to defend your thesis?[/color]" })
 
 	lines.append({
@@ -279,10 +279,10 @@ func _configure_ide() -> void:
 	if _ide_instance == null:
 		return
 
-	# Hide OverflowStack button
+	# Panelist 1 uses OverflowStack; Panelists 2 and 3 have per-step hints.
 	var overflow_btn = _ide_instance.get_node_or_null("IDEScreen/MainContent/MissionPanel/MissionScroll/MissionVBox/OverflowStackButton")
 	if overflow_btn:
-		overflow_btn.visible = false
+		overflow_btn.visible = _current_panelist == 1
 
 	# Hide close button
 	_ide_instance.hide_close_button = true

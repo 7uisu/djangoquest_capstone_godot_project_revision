@@ -487,21 +487,21 @@ func _play_module_1_models(skip_ide: bool):
 	var ch_data = _make_challenge(
 		"query_model", "Define a Model Field", "python", "models.py",
 		["from django.db import models", "", "class Student(models.Model):", "    # Define a name field using a CharField with max_length=100", "    "],
-		["Define the 'name' field using models.CharField(max_length=100)", "Why: Models define your database schema in Python code. Django automatically translates this class into full SQL database tables."],
+		["In [b]models.py[/b], add the student's name as bounded text with a maximum length of [b]100 characters[/b].", "Why: A model field becomes part of the database schema and determines what kind of value the column stores."],
 		"Type the field definition here...",
 		[
 			"name = models.CharField(max_length=100)",
 			"name=models.CharField(max_length=100)"
 		],
 		"✅ Success! Table column 'name' defined.\n  Column type: VARCHAR(100)\n  Nullable: False",
-		"Error: Invalid Field Definition. Did you use models.CharField?",
+		"models.py: Check the field name, text-field type, and required length setting.",
 		[
-			"The format is 'field_name = models.FieldType(parameter=value)'.",
-			"Use 'name' as the field name, and 'models.CharField' as the type.",
-			"Set 'max_length=100' inside the CharField parentheses."
-		]
-	)
+			"Model attributes describe individual database columns.",
+			"This value is short text with a fixed maximum length, so look at Django's bounded text field.",
+			"Apply the 100-character limit stated in the Step using the field's length option."
+		])
 	ch_data["validation_mode"] = "server_ast"
+	ch_data["solution_code"] = "from django.db import models\n\nclass Student(models.Model):\n    name = models.CharField(max_length=100)"
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
@@ -589,17 +589,16 @@ func _play_module_1_models(skip_ide: bool):
 				"    is_published = ",
 				""
 			],
-			["Fill in the missing field types (models.CharField, models.TextField, models.BooleanField)", "Why: Matching the right type to the data requirement ensures efficient, uncorrupted SQL mapping."],
+			["In [b]models.py[/b], choose fields for a [b]short title[/b], [b]long synopsis[/b], and [b]true/false publication state[/b].", "Why: Choosing a field based on the data prevents truncation and gives the database the right value type."],
 			"Type the field declarations here...",
 			[],
 			"✅ Success! Fields mapped properly to VARCHAR, TEXT, and BOOLEAN.",
-			"Error: Invalid Field Definition. Check spelling and capitalization.",
-			[
-				"The format for fields is 'models.FieldType(options)'.",
-				"Title is 'models.CharField(max_length=200)', Synopsis is 'models.TextField()'.",
-				"is_published should be 'models.BooleanField()'."
-			]
-		)
+			"models.py: Check the title, synopsis, and publication fields against their requested data types.",
+		[
+			"Match each field to the kind of data it stores: bounded text, unrestricted text, or a Boolean value.",
+			"The title needs a maximum length; the synopsis does not. The publication flag stores true/false.",
+			"Choose a bounded text field for the title, a long-text field for the synopsis, and a true/false field for publication status."
+		])
 		ch_data["files"] = {
 			"models.py": "from django.db import models\n\nclass Book(models.Model):\n    # 1. Stores a short Title string (max length 200)\n    title = \n\n    # 2. Stores a gigantic text block (unlimited length)\n    synopsis = \n\n    # 3. Stores True or False\n    is_published = \n"
 		}
@@ -610,6 +609,10 @@ func _play_module_1_models(skip_ide: bool):
 				"    title = models.CharField(max_length=200)\n\n    # 2. Stores a gigantic text block (unlimited length)\n    synopsis = models.TextField()\n\n    # 3. Stores True or False\n    is_published = models.BooleanField()",
 				"    title = models.CharField(max_length=200)\n\n    # 2. Stores a gigantic text block (unlimited length)\n    synopsis = models.TextField()\n\n    # 3. Stores True or False\n    is_published = models.BooleanField(default=False)"
 			]
+		}
+		ch_data["validation_mode"] = "server_ast"
+		ch_data["solution_files"] = {
+			"models.py": "from django.db import models\n\nclass Book(models.Model):\n    title = models.CharField(max_length=200)\n    synopsis = models.TextField()\n    is_published = models.BooleanField()"
 		}
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "settings.py": "file", "urls.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "migrations": {"0001_initial.py": "file"}, "models.py": "file", "views.py": "file"}, "db.sqlite3": "file", "manage.py": "file"}
 		ui.load_challenge(ch_data)
@@ -759,7 +762,7 @@ func _play_module_2_orm(skip_ide: bool):
 	await get_tree().create_timer(0.3).timeout
 	
 	await _run_slide_quick_check(
-		"Which ORM method safely returns a QuerySet of all matching records (even if empty)?",
+		"Which ORM method safely returns a [b]QuerySet[/b] of all matching records, [b]even if empty[/b]?",
 		["Student.objects.get(...)", "Student.objects.filter(...)", "Student.objects.create(...)"],
 		1,
 		"filter() returns a QuerySet of matching rows without crashing on empty results."
@@ -774,20 +777,21 @@ func _play_module_2_orm(skip_ide: bool):
 	var ch_data = _make_challenge(
 		"query_orm", "Extract Specific Data", "python", "views.py",
 		["from .models import Student", "", "def get_excellent_students():", "    # Use ORM to get all students whose grade is 'A'", "    return "],
-		["Write: Student.objects.filter(grade='A')", "Why: Filtering allows you to efficiently retrieve only the specific records you need, rather than loading the entire database into memory."],
+		["In [b]views.py[/b], return only students whose grade is [b]A[/b] using a QuerySet filter.", "Why: Filtering lets the database select matching rows instead of loading every row and checking them in Python."],
 		"Type the ORM query here...",
 		[
 			"Student.objects.filter(grade='A')",
 			"Student.objects.filter(grade=\"A\")"
 		],
 		"✅ QuerySet generated successfully!\n  <QuerySet [<Student: Alice>, <Student: Bob>]>\n  2 records matched.",
-		"Error: QuerySet invalid. Use the model's objects manager.",
+		"views.py: Check that the view returns a Student QuerySet filtered by the grade condition.",
 		[
-			"The format is 'Model.objects.filter(field=value)'.",
-			"Use 'Student' as the model and 'grade' as the field.",
-			"Set the grade equal to the string 'A'."
-		]
-	)
+			"Build a QuerySet from the Student model manager rather than loading one object.",
+			"Filter the collection by the grade field specified in the task.",
+			"Return the filtered QuerySet from get_excellent_students()."
+		])
+	ch_data["validation_mode"] = "server_ast"
+	ch_data["solution_code"] = "from .models import Student\n\ndef get_excellent_students():\n    return Student.objects.filter(grade='A')"
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
@@ -891,7 +895,7 @@ func _play_module_3_admin(skip_ide: bool):
 		"admin.site.register(Student)",
 		["register", "migrate", "render"],
 		0,
-		"Goal: Add the Student model to the Django Admin site"
+		"Goal: Make the [b]Student model available[/b] in the [b]Django Admin site[/b]"
 	)
 
 	await _transition_from_teaching_to_ide(skip_ide)
@@ -903,18 +907,20 @@ func _play_module_3_admin(skip_ide: bool):
 	var ch_data = _make_challenge(
 		"query_admin", "Register to Admin", "python", "admin.py",
 		["from django.contrib import admin", "from .models import Student", "", "# Register the Student model below:", ""],
-		["Type admin.site.register(Student)", "Why: Registering your model tells Django to automatically generate a graphical CRUD interface for it in the /admin/ panel."],
+		["In [b]admin.py[/b], register the provided [b]Student[/b] model with Django's admin site.", "Why: Registering a model makes it available for staff to manage through the Django admin interface."],
 		"Type the admin register command...",
 		[
 			"admin.site.register(Student)"
 		],
 		"✅ Success! Student Model registered.\n  Admin panel: /admin/blog/student/\n  Actions: Add, Change, Delete, View",
-		"Error: Not registered correctly. Did you use admin.site.register?",
+		"admin.py: Check that the admin site registers the imported Student model.",
 		[
-			"The format is 'admin.site.register(ModelClass)'.",
-			"Pass 'Student' into the parentheses to register it."
-		]
-	)
+			"Django exposes the configured admin interface through an object in the admin module.",
+			"The model is already imported; register that class with the admin interface.",
+			"Keep the registration call at module level in admin.py."
+		])
+	ch_data["validation_mode"] = "server_ast"
+	ch_data["solution_code"] = "from django.contrib import admin\nfrom .models import Student\n\nadmin.site.register(Student)"
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
@@ -1013,7 +1019,7 @@ func _play_module_4_mvt(skip_ide: bool):
 	await get_tree().create_timer(0.3).timeout
 	
 	await _run_slide_quick_check(
-		"In MVT, how does a view pass database records into an HTML template?",
+		"In MVT, how does a view pass database records into an HTML template using a [b]context dictionary[/b] and [b]render()[/b]?",
 		["Through settings.py", "Through the context dictionary in render()", "Through makemigrations"],
 		1,
 		"The context dict passed to render() exposes variables to the template."
@@ -1028,18 +1034,20 @@ func _play_module_4_mvt(skip_ide: bool):
 	var ch_data = _make_challenge(
 		"query_mvt", "Complete the View", "python", "views.py",
 		["from django.shortcuts import render", "from .models import Student", "", "def list_students(request):", "    # Retrieve ALL student records to pass to the template", "    students = ", "", "    return render(request, 'list.html', {'students': students})"],
-		["Use ORM to extract all records using objects.all()", "Why: The ORM lets you retrieve data from the database using Python objects instead of writing raw SQL queries."],
+		["In [b]views.py[/b], retrieve every [b]Student[/b] record and pass the collection through the existing [b]students[/b] context value.", "Why: The ORM returns database records as a QuerySet that the view can provide to a template."],
 		"Type the extraction query here...",
 		[
 			"Student.objects.all()"
 		],
 		"✅ Correct! The View successfully bridges the Database and the Template.\n  Context: {'students': <QuerySet [...]>}\n  Template: list.html",
-		"Error: Could not retrieve records. Use objects.all()",
+		"views.py: Check the queryset assignment and that the existing render call receives its variable.",
 		[
-			"The format is 'Model.objects.all()'.",
-			"Use the 'Student' model to retrieve all records."
-		]
-	)
+			"The view needs a collection of Student records, not a single object.",
+			"Use the model manager to retrieve the records and bind them to the variable already used below.",
+			"Preserve the existing render call and its context mapping so the template receives the collection."
+		])
+	ch_data["validation_mode"] = "server_ast"
+	ch_data["solution_code"] = "from django.shortcuts import render\nfrom .models import Student\n\ndef list_students(request):\n    students = Student.objects.all()\n    return render(request, 'list.html', {'students': students})"
 	
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
@@ -1074,6 +1082,13 @@ func _play_module_4_mvt(skip_ide: bool):
 #  HELPERS — Identical to Professor Syntax / Markup pattern
 # ══════════════════════════════════════════════════════════════════════
 
+const GUIDED_CHALLENGE_STEPS := {
+	"query_model": [{"id": "field", "title": "Add the model field", "description": "Create the requested [b]name[/b] attribute inside [b]Student[/b] using a field suitable for bounded text.", "trigger": "code_contains", "validator_file": "models.py", "validator_value": "(?m)^[ \\t]+name\\s*=\\s*models\\.CharField\\s*\\(", "hints": ["A model attribute defines a database column.", "Choose Django's model field for short text with a length limit.", "The length limit belongs in a keyword argument inside the field constructor."]}, {"id": "length", "title": "Apply the requested limit", "description": "Set the [b]name[/b] field's maximum length to [b]100 characters[/b].", "trigger": "code_contains", "validator_file": "models.py", "validator_value": "name\\s*=\\s*models\\.CharField\\s*\\(\\s*max_length\\s*=\\s*100\\s*\\)", "hints": ["The text column has a fixed size.", "Use the field option that sets the maximum number of characters.", "Compare the numeric limit with the one stated in the task."]}],
+	"query_guess_fields": [{"id": "title", "title": "Choose storage for a short title", "description": "Give the [b]title[/b] a text field with a [b]200-character[/b] limit.", "trigger": "code_contains", "validator_file": "models.py", "validator_value": "title\\s*=\\s*models\\.CharField\\s*\\(\\s*max_length\\s*=\\s*200\\s*\\)", "hints": ["The title is short text, unlike the synopsis.", "Use a text field that requires a maximum length.", "The title's requested limit is 200 characters."]}, {"id": "synopsis", "title": "Choose storage for a long synopsis", "description": "Give the [b]synopsis[/b] a text field that supports a long body without a fixed maximum length.", "trigger": "code_contains", "validator_file": "models.py", "validator_value": "synopsis\\s*=\\s*models\\.TextField\\s*\\(\\s*\\)", "hints": ["This value can be much longer than the title.", "Django has a text field that does not ask for max_length.", "Use the long-text field with no size option."]}, {"id": "published", "title": "Choose storage for publication state", "description": "Represent whether the book is published as a true/false model value.", "trigger": "code_contains", "validator_file": "models.py", "validator_value": "is_published\\s*=\\s*models\\.BooleanField\\s*\\(\\s*(?:default\\s*=\\s*False\\s*)?\\)", "hints": ["This value has only two logical states.", "Choose the model field designed for true/false values.", "This field does not need a length or text-content option."]}],
+	"query_orm": [{"id": "filter", "title": "Narrow the result set", "description": "In [b]views.py[/b], update [b]get_excellent_students()[/b] to return only students whose [b]grade[/b] is [b]A[/b].", "trigger": "code_contains", "validator_file": "views.py", "validator_value": "Student\\.objects\\.filter\\s*\\(", "hints": ["The model manager can build a QuerySet.", "Choose the manager method that accepts lookup conditions.", "Use the field lookup for the grade value requested in the task."]}, {"id": "return", "title": "Return the filtered result", "description": "Make the view return the filtered QuerySet rather than leaving the expression unused.", "trigger": "code_contains", "validator_file": "views.py", "validator_value": "(?m)^\\s*return\\s+Student\\.objects\\.filter\\s*\\(\\s*grade\\s*=\\s*['\"]A['\"]\\s*\\)", "hints": ["This view should give its result back to its caller.", "Use the QuerySet expression as the returned value.", "Check that the lookup compares grade with the requested letter."]}],
+	"query_admin": [{"id": "site", "title": "Use the admin registration API", "description": "Add a registration call to the provided admin configuration file.", "trigger": "code_contains", "validator_file": "admin.py", "validator_value": "admin\\.site\\.register\\s*\\(", "hints": ["The admin module exposes the configured admin site.", "Models are added to that site through its registration API.", "Look for the method that registers a model class."]}, {"id": "model", "title": "Register the intended model", "description": "Pass the imported [b]Student[/b] model to the registration call.", "trigger": "code_contains", "validator_file": "admin.py", "validator_value": "admin\\.site\\.register\\s*\\(\\s*Student\\s*\\)", "hints": ["The file already imports the model to expose.", "The registration call takes a model class as its argument.", "Use the Student class supplied by the starter file."]}],
+	"query_mvt": [{"id": "queryset", "title": "Retrieve the model records", "description": "Retrieve all records from the [b]Student[/b] model.", "trigger": "code_contains", "validator_file": "views.py", "validator_value": "Student\\.objects\\.all\\s*\\(\\s*\\)", "hints": ["The model manager is the entry point for database retrieval.", "Choose the operation that returns every row.", "Use the Student model and the manager's all-records method."]}, {"id": "assignment", "title": "Keep the result in the view", "description": "Store the retrieved collection in [b]students[/b], the variable used by the existing render context.", "trigger": "code_contains", "validator_file": "views.py", "validator_value": "(?m)^[ \\t]+students\\s*=\\s*Student\\.objects\\.all\\s*\\(\\s*\\)", "hints": ["The render call already refers to a variable named for the collection.", "Assign the QuerySet before returning the response.", "Use the same variable name that appears in the existing context mapping."]}, {"id": "context", "title": "Pass records to the template", "description": "Keep the existing render response and pass the retrieved students to the template.", "trigger": "code_contains", "validator_file": "views.py", "validator_value": "render\\s*\\(\\s*request\\s*,\\s*['\"]list\\.html['\"]\\s*,\\s*\\{\\s*['\"]students['\"]\\s*:\\s*students\\s*\\}\\s*\\)", "hints": ["A template receives view data through render's context argument.", "The view's context should map the template key to the QuerySet variable.", "Keep the existing request and list template arguments while checking that mapping."]}]
+}
 const CHALLENGE_SOURCES := {
 	"query_model": "Django 6.1 Docs (Ch. 2.4.1, pp. 20-21) | https://docs.djangoproject.com/en/6.1/topics/db/models/",
 	"query_guess_fields": "Django 6.1 Docs (Ch. 3.2.1, pp. 107-118) | https://docs.djangoproject.com/en/6.1/ref/models/fields/",
@@ -1103,6 +1118,7 @@ func _make_challenge(id: String, title: String, topic: String, file_name: String
 		"correct_output": correct_output,
 		"error_output": error_output,
 		"progressive_hints": progressive_hints,
+		"interactive_steps": GUIDED_CHALLENGE_STEPS.get(id, []),
 		"show_output": true,
 		"output_type": "browser" if topic in ["html", "css", "django"] else "terminal",
 		"hint": base_hint,

@@ -6,6 +6,7 @@ extends Area2D
 @export var sit_direction: String = "down"  ## "up", "down", "left", "right"
 @export var seat_offset: Vector2 = Vector2(0, 0)  ## Fine-tune seated position
 @export var stand_offset: Vector2 = Vector2(0, 0)  ## Position to move the player when standing
+@export var reserved_by_npc: bool = false
 
 @onready var interaction_label: Label = $Label
 
@@ -36,6 +37,8 @@ func _on_body_exited(body: Node2D) -> void:
 func interact():
 	var current_scene := get_tree().current_scene
 	if current_scene and bool(current_scene.get_meta("ch3_interactions_locked", false)):
+		return
+	if reserved_by_npc:
 		return
 	var players = get_tree().get_nodes_in_group("player")
 	if players.is_empty():
@@ -97,7 +100,7 @@ func _stand_up(player):
 func _show_label():
 	if not interaction_label:
 		return
-	if is_occupied:
+	if is_occupied or reserved_by_npc:
 		_hide_label()
 		return
 	interaction_label.text = interaction_text
@@ -117,3 +120,11 @@ func _hide_label():
 func _kill_label_tween():
 	if _label_tween and _label_tween.is_valid():
 		_label_tween.kill()
+
+
+func set_reserved_by_npc(value: bool) -> void:
+	reserved_by_npc = value
+	if reserved_by_npc:
+		_hide_label()
+	elif player_is_inside and not is_occupied:
+		_show_label()

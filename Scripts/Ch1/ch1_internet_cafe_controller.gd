@@ -348,18 +348,22 @@ func _run_guided_ide_challenges() -> void:
 	var ch1_data = _make_challenge(
 		"spag_print", "Write a Print Statement", "python", "hello.py",
 		["# Your first Python program!", "# Write your code below:"],
-		["Write a print statement that says: Hello, World!"],
+		["Your first program needs to greet the user. Use Python's built-in output function to display the message.", "Display exactly [b]Hello, World![/b] as shown, including capitalization, punctuation, and spacing. Start the statement at the beginning of the line."],
 		"Type your code here...",
 		["print('Hello, World!')", "print(\"Hello, World!\")"],
 		"Hello, World!",
-		"SyntaxError: invalid syntax — check your spelling and quotes!",
+		"hello.py: expected one top-level print() statement that displays exactly Hello, World! Top-level Python statements start at column 1.",
 		[
-			"The format is 'print(\"Text\")'.",
-			"Use 'Hello, World!' as the text.",
-			"Don't forget the quotes and parentheses."
+			"Recall the built-in Python function used to display text in the console.",
+			"A function call encloses its argument in parentheses, and a greeting should be passed as text.",
+			"Use the exact message from the mission with matching quotation marks; keep the call at column 1."
 		]
 	)
 
+	ch1_data["interactive_steps"] = [
+		{"id": "print_call", "title": "Choose the output action", "description": "Your first program needs to greet the user. Use Python's built-in output function to display the message.", "trigger": "code_contains", "validator_value": "print\\s*\\(", "hints": ["Python has a built-in function for displaying text in the console.", "Think of the common verb for putting text onto a page or screen; Python uses that word as its output function.", "The function is [b]print[/b]; put the value you want to display inside its parentheses."]},
+		{"id": "print_message", "title": "Add the requested message", "description": "Display [b]Hello, World![/b] exactly as shown, including capitalization, punctuation, and spacing. Start the statement at the beginning of the line.", "trigger": "code_contains", "validator_value": "Hello, World!", "hints": ["Python needs to recognize the greeting as text before it can display it.", "Compare the greeting character by character with the message required by the Step.", "Enclose the message in matching quotation marks before passing it to the output function."]}
+	]
 	ui.load_challenge(ch1_data)
 	ui.lock_typing(true) # lock while talking
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
@@ -399,9 +403,9 @@ func _run_guided_ide_challenges() -> void:
 	await _run_spag_fill_blank(
 		"[ ____ ] = 'DjangoQuest'",
 		"name = 'DjangoQuest'",
-		["name", "var", "let", "const"],
+		["name", "my-name", "2name", "class"],
 		0,
-		"Goal: Store 'DjangoQuest' in variable name (Python needs no var/let keyword!)",
+		"Goal: Fill the blank with [b]name[/b] for this lesson sequence. Python allows many valid variable names, but the next exercise reads the variable named name.",
 		"Computer Programming 1 Module (Lesson 1, pp. 9-10) | https://docs.python.org/3/tutorial/introduction.html"
 	)
 
@@ -410,18 +414,22 @@ func _run_guided_ide_challenges() -> void:
 	var ch2_data = _make_challenge(
 		"spag_variable", "Create a Variable", "python", "variables.py",
 		["# Variables store data for later use", "# Create a variable below:"],
-		["Create a variable called 'name' and set it to 'DjangoQuest'"],
+		["Use [b]name[/b] as the variable identifier on the left side of an assignment.", "Store the exact text [b]DjangoQuest[/b] as the value, preserving its capitalization."],
 		"Type your code here...",
 		["name = 'DjangoQuest'", "name = \"DjangoQuest\"", "name='DjangoQuest'", "name=\"DjangoQuest\""],
 		"Variable 'name' created with value: DjangoQuest",
-		"NameError: name is not defined — make sure you use the = sign!",
+		"variables.py: expected one top-level assignment to name with the text 'DjangoQuest'. Top-level Python statements start at column 1.",
 		[
-			"The format is 'variable = value'.",
-			"Use 'name' as the variable and 'DjangoQuest' as the value.",
-			"Don't forget the quotes around DjangoQuest!"
+			"A variable assignment puts an identifier on the left of = and its value on the right.",
+			"Use the identifier the next exercise will read, and keep the requested text value unchanged.",
+			"Keep the identifier unquoted on the left and the text in matching quotes on the right; start at column 1."
 		]
 	)
 
+	ch2_data["interactive_steps"] = [
+		{"id": "variable_assignment", "title": "Create the assignment", "description": "Use [b]name[/b] as the variable identifier on the left side of an assignment.", "trigger": "code_contains", "validator_value": "(?m)^\\s*name\\s*=", "hints": ["Python variables are created with assignment.", "Place the identifier on the left side of the assignment operator.", "Use the variable name requested by the task, without quotes."]},
+		{"id": "variable_value", "title": "Set the text value", "description": "Store the exact text [b]DjangoQuest[/b] as the value, preserving its capitalization.", "trigger": "code_contains", "validator_value": "DjangoQuest", "hints": ["The value should be text, not a second variable name.", "Check the exact capitalization of the requested value.", "Put matching quote marks around the requested text."]}
+	]
 	ui.load_challenge(ch2_data)
 	ui.lock_typing(true)
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
@@ -456,7 +464,7 @@ func _run_guided_ide_challenges() -> void:
 
 	# ── CHECKPOINT 2 (Before Challenge 3): Quotes-vs-Variable QuickCheck ──────
 	await _run_spag_quick_check(
-		"If name = 'DjangoQuest', what does print('name') output?",
+		"If name = 'DjangoQuest', what does print([b]'name'[/b]) output?",
 		[
 			"name",
 			"DjangoQuest",
@@ -472,18 +480,23 @@ func _run_guided_ide_challenges() -> void:
 	var ch3_data = _make_challenge(
 		"spag_print_var", "Print a Variable", "python", "print_var.py",
 		["# Let's combine what we learned!", "name = 'DjangoQuest'", "", "# Print the value of 'name' below:"],
-		["Use print() to display the value of the variable 'name'"],
+		["Use Python's output function in a [b]top-level[/b] statement to display the value.", "Pass the existing variable named [b]name[/b] as the output argument.", "Make sure the argument is not quoted as literal text."],
 		"Type your code here...",
 		["print(name)"],
 		"DjangoQuest",
-		"SyntaxError: unexpected character — don't put quotes around variable names!",
+		"print_var.py: Keep the name = 'DjangoQuest' assignment, then add one top-level print(name) call. Top-level statements start at column 1.",
 		[
-			"The format is 'print(variable)'.",
-			"Place 'name' inside the print statement.",
-			"Do not use quotes around the variable name."
+			"The starter file already creates name and stores DjangoQuest in it.",
+			"Add one print() call below the assignment and pass name as its argument.",
+			"Keep the variable reference unquoted and start the call at column 1."
 		]
 	)
 
+	ch3_data["interactive_steps"] = [
+		{"id": "print_function", "title": "Choose the output action", "description": "Use Python's output function in a [b]top-level[/b] statement to display the value.", "trigger": "code_contains", "validator_value": "print\\s*\\(", "hints": ["Use the same Python output function as the first exercise.", "A function call uses parentheses for its argument.", "The output call needs the stored value as its argument."]},
+		{"id": "variable_argument", "title": "Use the existing value", "description": "Pass the existing variable named [b]name[/b] as the output argument.", "trigger": "code_contains", "validator_value": "\\bname\\b", "hints": ["The starter file already contains the data you need.", "Pass the identifier that stores that data as the argument.", "Use the variable reference rather than typing its stored text again."]},
+		{"id": "variable_reference", "title": "Keep it a variable reference", "description": "Make sure the argument is not quoted as literal text.", "trigger": "code_contains", "validator_value": "print\\s*\\(\\s*name\\s*\\)", "hints": ["Quoted text and a variable reference behave differently.", "The argument should be the identifier by itself.", "Check that no quote marks surround the variable name and close the call."]}
+	]
 	ui.load_challenge(ch3_data)
 	ui.lock_typing(true)
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
@@ -1181,12 +1194,17 @@ func _run_spag_fill_blank(masked_code: String, full_code: String, chips: Array, 
 	vbox.add_child(badge_lbl)
 
 	if goal_prompt != "":
-		var goal_lbl := Label.new()
+		var goal_lbl := RichTextLabel.new()
+		goal_lbl.bbcode_enabled = true
+		goal_lbl.fit_content = true
+		goal_lbl.scroll_active = false
 		goal_lbl.text = goal_prompt
 		goal_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		goal_lbl.add_theme_font_override("font", pixel_font)
-		goal_lbl.add_theme_font_size_override("font_size", 14)
-		goal_lbl.add_theme_color_override("font_color", Color(0.95, 0.85, 0.45))
+		goal_lbl.add_theme_font_override("normal_font", pixel_font)
+		goal_lbl.add_theme_font_override("bold_font", pixel_font)
+		goal_lbl.add_theme_font_size_override("normal_font_size", 14)
+		goal_lbl.add_theme_font_size_override("bold_font_size", 14)
+		goal_lbl.add_theme_color_override("default_color", Color(0.95, 0.85, 0.45))
 		vbox.add_child(goal_lbl)
 
 	var code_panel := PanelContainer.new()
@@ -1331,12 +1349,17 @@ func _run_spag_quick_check(question: String, options: Array, correct_index: int,
 	badge_lbl.add_theme_color_override("font_color", Color(0.55, 0.78, 1.0))
 	vbox.add_child(badge_lbl)
 
-	var q_lbl := Label.new()
-	q_lbl.text = question
+	var q_lbl := RichTextLabel.new()
+	q_lbl.bbcode_enabled = true
+	q_lbl.fit_content = true
+	q_lbl.scroll_active = false
 	q_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	q_lbl.add_theme_font_override("font", pixel_font)
-	q_lbl.add_theme_font_size_override("font_size", 16)
-	q_lbl.add_theme_color_override("font_color", Color(0.94, 0.97, 1.0))
+	q_lbl.text = question
+	q_lbl.add_theme_font_override("normal_font", pixel_font)
+	q_lbl.add_theme_font_override("bold_font", pixel_font)
+	q_lbl.add_theme_font_size_override("normal_font_size", 16)
+	q_lbl.add_theme_font_size_override("bold_font_size", 16)
+	q_lbl.add_theme_color_override("default_color", Color(0.94, 0.97, 1.0))
 	vbox.add_child(q_lbl)
 
 	var options_box := VBoxContainer.new()

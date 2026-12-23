@@ -552,6 +552,10 @@ func _launch_actual_lesson(actor_name: String) -> void:
 	else:
 		lesson_controller = Node.new()
 	lesson_controller.set_script(lesson_script)
+	if actor_name == "Spaghetti Guy":
+		var interaction_label := Label.new()
+		interaction_label.name = "Label"
+		lesson_controller.add_child(interaction_label)
 	lesson_controller.set("is_learning_mode", true)
 	lesson_controller.name = "DevActualLesson_" + actor_name.replace(" ", "")
 	get_tree().current_scene.add_child(lesson_controller)
@@ -561,6 +565,10 @@ func _launch_actual_lesson(actor_name: String) -> void:
 		if is_instance_valid(_status_label):
 			_status_label.text = "%s actual lesson finished ? %s" % [actor_name, _get_progress_text()]
 	)
+	# Learning Mode controllers signal when their actual lesson is complete.
+	# Remove the temporary controller so the browser can launch another lesson.
+	if lesson_controller.has_signal("learning_mode_finished"):
+		lesson_controller.connect("learning_mode_finished", _on_actual_lesson_finished.bind(lesson_controller), CONNECT_ONE_SHOT)
 	if actor_name in ["Spaghetti Guy", "SHS Teacher"]:
 		var dialogue_box := _get_or_create_dialogue_box()
 		lesson_controller.call_deferred("start_learning_mode", dialogue_box)
@@ -568,6 +576,11 @@ func _launch_actual_lesson(actor_name: String) -> void:
 		lesson_controller.call_deferred("_on_professor_interacted")
 	if is_instance_valid(_status_label):
 		_status_label.text = "Running actual %s lesson: dialogue, modules, and coding challenges" % actor_name
+
+
+func _on_actual_lesson_finished(lesson_controller: Node) -> void:
+	if is_instance_valid(lesson_controller):
+		lesson_controller.queue_free()
 
 
 func _get_or_create_dialogue_box() -> Node:

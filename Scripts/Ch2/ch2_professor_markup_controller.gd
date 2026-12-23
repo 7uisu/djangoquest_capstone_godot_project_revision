@@ -446,7 +446,7 @@ func _play_module_1_web_basics(skip_ide: bool):
 	await get_tree().create_timer(0.3).timeout
 
 	await _run_slide_quick_check(
-		"Which HTTP method is used when you visit a webpage URL?",
+		"Which [b]HTTP method[/b] is used when you visit a [b]webpage URL[/b]?",
 		["POST — submits form data", "GET — requests a page", "DELETE — removes a route"],
 		1,
 		"Visiting a URL sends a GET request."
@@ -462,15 +462,15 @@ func _play_module_1_web_basics(skip_ide: bool):
 	var ch_data = _make_challenge(
 		"markup_web_basics", "Write an HTTP Request", "http", "request.txt",
 		["# Write the HTTP method to request a homepage", "# Format: METHOD /path/ HTTP/1.1"],
-		["Write a GET request for the /home/ path", "Why: HTTP GET is the fundamental method that all browsers use to retrieve web pages from servers."],
+		["Write a [b]GET[/b] request for the [b]/home/[/b] path using [b]HTTP/1.1[/b]", "Why: HTTP GET is the fundamental method that all browsers use to retrieve web pages from servers."],
 		"Type your request here...",
 		["GET /home/ HTTP/1.1", "GET /home/ HTTP/1.1 "],
 		"200 OK — Page loaded successfully!",
 		"400 Bad Request — Check your HTTP method and path format!",
 		[
 			"The format is 'METHOD PATH PROTOCOL'.",
-			"Use 'GET' for the METHOD, and '/home/' for the PATH.",
-			"Use 'HTTP/1.1' as the PROTOCOL."
+			"Choose the method used to retrieve a page and the homepage path shown in the task.",
+			"Finish with the HTTP protocol version specified in the task."
 		]
 	)
 	
@@ -509,7 +509,7 @@ func _play_module_1_web_basics(skip_ide: bool):
 				"tooltip_side": "right"
 			})
 			tut_steps.append({
-				"text": "Inside you'll find two options:\n• [color=#81c784]Normal Hint[/color] — general tips\n• [color=#f0c674]Premium Hint[/color] — personalized AI feedback on YOUR code\nWrite your code first, then use the premium hint!",
+				"text": "Hints are revealed one at a time, starting with a gentle clue. Read the current hint, try the challenge, and reveal a stronger clue only if you still need it.",
 				"highlight_node": ui.overflow_stack_button,
 				"tooltip_side": "right"
 			})
@@ -621,7 +621,7 @@ func _play_module_2_html(skip_ide: bool):
 		"<body>\n  <h1>Hello</h1>\n  <p>World</p>\n</body>",
 		["<h1>", "<div>", "<span>"],
 		0,
-		"Goal: Mark 'Hello' as a top-level heading"
+		"Goal: Mark 'Hello' as a [b]top-level heading[/b]."
 	)
 
 	await _transition_from_teaching_to_ide(skip_ide)
@@ -634,7 +634,7 @@ func _play_module_2_html(skip_ide: bool):
 	var ch_data = _make_challenge(
 		"markup_html", "Write HTML Tags", "html", "index.html",
 		["<!DOCTYPE html>", "<html>", "<head><title>My Page</title></head>", "", "<!-- Add the body, heading, and paragraph tags below -->", "</html>"],
-		["Add <body>, <h1>Hello</h1>, and <p>World</p> tags", "Why: HTML provides the core structure of the web. Headings and paragraphs define the semantic meaning of the text."],
+		["Add a [b]<body>[/b], a primary [b]<h1>[/b] containing [b]Hello[/b], and a [b]<p>[/b] containing [b]World[/b]", "Why: HTML provides the core structure of the web. Headings and paragraphs define the semantic meaning of the text."],
 		"Type your HTML here...",
 		[
 			"<body><h1>Hello</h1><p>World</p></body>",
@@ -644,9 +644,9 @@ func _play_module_2_html(skip_ide: bool):
 		"✅ Page rendered: Hello (heading) + World (paragraph)",
 		"SyntaxError: Missing or mismatched tags — check your angle brackets!",
 		[
-			"The format is '<body><tag>Text</tag></body>'.",
-			"Use '<h1>' for 'Hello' and '<p>' for 'World'.",
-			"Ensure the text is enclosed in the body tags."
+			"The body contains the visible page content and should wrap the requested elements.",
+			"Use the semantic element for the page's primary heading and the element for supporting paragraph text.",
+			"Keep the heading and paragraph inside the body, with the heading before the paragraph."
 		]
 	)
 	
@@ -764,7 +764,7 @@ func _play_module_3_css(skip_ide: bool):
 	var ch_data = _make_challenge(
 		"markup_css", "Style a Box", "css", "style.css",
 		["/* Style the div to have proper spacing */", ".box {", "", "    /* Add margin and padding below */", "", "}"],
-		["Add margin: 20px; and padding: 10px; to the box", "Why: CSS controls visual layout. The Box Model (margins and padding) determines how elements are spaced."],
+		["Set the box's outer spacing to [b]20px[/b] and inner spacing to [b]10px[/b]", "Why: CSS controls visual layout. The Box Model (margins and padding) determines how elements are spaced."],
 		"Type your CSS here...",
 		[
 			"margin: 20px;\n    padding: 10px;",
@@ -775,9 +775,9 @@ func _play_module_3_css(skip_ide: bool):
 		"✅ Box styled — margin: 20px, padding: 10px applied!",
 		"Error: Invalid CSS property — check your syntax (property: value;)",
 		[
-			"The format is 'property: value;'.",
-			"Set 'margin: 20px;' and 'padding: 10px;'.",
-			"Don't forget the semicolons at the end of each rule."
+			"CSS declarations use a property, a value, and a terminating semicolon.",
+			"Choose the property for space outside the border and the property for space inside it.",
+			"Apply each spacing value from the Steps and end both declarations with semicolons."
 		]
 	)
 	
@@ -895,7 +895,7 @@ func _play_module_4_flexbox(skip_ide: bool):
 	var ch_data = _make_challenge(
 		"markup_flexbox", "Center with Flexbox", "css", "layout.css",
 		["/* Center the items in this container */", ".container {", "", "    /* Make this a flex container and center items */", "", "}"],
-		["Add display: flex; and justify-content: center;", "Why: Flexbox is a modern CSS layout module that allows you to easily align and distribute elements dynamically."],
+		["Enable a [b]flex[/b] layout and center its items along the [b]main axis[/b]", "Why: Flexbox is a modern CSS layout module that allows you to easily align and distribute elements dynamically."],
 		"Type your CSS here...",
 		[
 			"display: flex;\n    justify-content: center;",
@@ -906,9 +906,9 @@ func _play_module_4_flexbox(skip_ide: bool):
 		"✅ Items are now centered using Flexbox!",
 		"Error: Invalid layout — make sure you use display: flex first!",
 		[
-			"The format is 'display: type;' and 'justify-content: alignment;'.",
-			"Set display to 'flex'.",
-			"Set justify-content to 'center'."
+			"The container needs one declaration to enable Flexbox and another to align items on its main axis.",
+			"Set the container display mode to the Flexbox layout.",
+			"Choose the main-axis alignment value that places the items in the middle."
 		]
 	)
 	
@@ -1025,7 +1025,7 @@ func _play_module_5_responsiveness(skip_ide: bool):
 	var ch_data = _make_challenge(
 		"markup_responsive", "Write a Media Query", "css", "responsive.css",
 		["/* Make the layout responsive for small screens */", "", "/* Write a media query for screens 600px or smaller */"],
-		["Write a media query for max-width: 600px", "Why: Media queries allow your website to adapt its CSS responsively so it looks good on both phones and desktops."],
+		["Write a media query for screens with a maximum width of [b]600px[/b]", "Why: Media queries allow your website to adapt its CSS responsively so it looks good on both phones and desktops."],
 		"Type your CSS here...",
 		[
 			"@media (max-width: 600px) { }",
@@ -1038,9 +1038,9 @@ func _play_module_5_responsiveness(skip_ide: bool):
 		"✅ Media query active — layout adapts for small screens!",
 		"Error: Invalid media query syntax — check your @media rule!",
 		[
-			"The format is '@media (condition) {}'.",
-			"Use 'max-width: 600px' as the condition inside the parentheses.",
-			"Ensure the curly braces are placed correctly."
+			"A media rule targets a viewport size using a width condition.",
+			"Because the rule should cover 600px and narrower, use a maximum-width condition.",
+			"Keep the 600px breakpoint and a valid rule block in the stylesheet."
 		]
 	)
 	
@@ -1206,6 +1206,14 @@ const CHALLENGE_SOURCES := {
 	"markup_responsive": "W3Schools CSS Media Queries | https://www.w3schools.com/css/css3_mediaqueries.asp"
 }
 
+const GUIDED_CHALLENGE_STEPS := {
+	"markup_web_basics": [{"id":"request", "title":"Build the request line", "description":"Write a request line that retrieves /home/ with the GET method and uses HTTP/1.1.", "trigger":"code_contains", "validator_value":"^\\s*GET\\s+/home/\\s+HTTP/1\\.1\\s*$", "hints":["A request line has three parts: method, path, and protocol version.", "Choose the method used to retrieve a page, then use the homepage route.", "The route is /home/ and the protocol version is HTTP/1.1."]}],
+	"markup_html": [{"id":"body", "title":"Add the page body", "description":"Place the page content inside the document body.", "trigger":"code_contains", "validator_value":"<body>[\\s\\S]*</body>", "hints":["The body contains the content visitors see.", "Add an opening and closing body tag around the content.", "Keep both requested text elements between those body tags."]}, {"id":"heading", "title":"Create the main heading", "description":"Mark [b]Hello[/b] as the page's primary heading.", "trigger":"code_contains", "validator_value":"<h1>\\s*Hello\\s*</h1>", "hints":["Use a heading element for the most important title.", "HTML heading levels run from h1 through h6.", "Use the primary heading level and place Hello between its tags."]}, {"id":"paragraph", "title":"Add the supporting text", "description":"Display [b]World[/b] as a paragraph below the heading.", "trigger":"code_contains", "validator_value":"<p>\\s*World\\s*</p>", "hints":["Use a paragraph element for regular text.", "Place the supporting text in a p element.", "The paragraph's visible text should be World."]}],
+	"markup_css": [{"id":"margin", "title":"Set outer spacing", "description":"Give the box [b]20px[/b] of space outside its border.", "trigger":"code_contains", "validator_value":"margin\\s*:\\s*20px\\s*;", "hints":["The box model separates space outside and inside an element.", "The outside spacing property is margin.", "Set the requested outside spacing to 20 pixels and end the declaration with a semicolon."]}, {"id":"padding", "title":"Set inner spacing", "description":"Give the box [b]10px[/b] of space between its content and border.", "trigger":"code_contains", "validator_value":"padding\\s*:\\s*10px\\s*;", "hints":["Think about which spacing belongs inside the border.", "The inner spacing property is padding.", "Set the requested inner spacing to 10 pixels and end the declaration with a semicolon."]}],
+	"markup_flexbox": [{"id":"display", "title":"Enable flexible layout", "description":"Turn the container into a flex layout.", "trigger":"code_contains", "validator_value":"display\\s*:\\s*flex\\s*;", "hints":["Flexbox is enabled on the parent container.", "Look for the CSS display property.", "Set display to the layout mode named flex."]}, {"id":"align", "title":"Center along the main axis", "description":"Place the items in the center of the container along its main axis.", "trigger":"code_contains", "validator_value":"justify-content\\s*:\\s*center\\s*;", "hints":["Flexbox has a property for distributing items along its main axis.", "Use the property that begins with justify-.", "Choose the value that places the items in the middle."]}],
+	"markup_responsive": [{"id":"media", "title":"Target small screens", "description":"Create a media query that applies when the viewport is 600px wide or narrower.", "trigger":"code_contains", "validator_value":"@media\\s*\\(\\s*max-width\\s*:\\s*600px\\s*\\)\\s*\\{", "hints":["A media query starts with @media and a condition in parentheses.", "Use the max-width condition so the rule applies below a threshold.", "The requested threshold is 600px; include the braces for the rule block."]}]
+}
+
 func _make_challenge(id: String, title: String, topic: String, file_name: String,
 	code_lines: Array, mission_steps: Array, placeholder: String,
 	expected_answers: Array, correct_output: String, error_output: String,
@@ -1222,6 +1230,7 @@ func _make_challenge(id: String, title: String, topic: String, file_name: String
 		"file_name": file_name,
 		"code_lines": code_lines,
 		"mission_steps": mission_steps,
+		"interactive_steps": GUIDED_CHALLENGE_STEPS.get(id, []),
 		"placeholder": placeholder,
 		"expected_answers": expected_answers,
 		"correct_output": correct_output,

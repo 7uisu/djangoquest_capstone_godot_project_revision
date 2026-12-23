@@ -327,11 +327,16 @@ visible = false
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="PromptLabel" type="Label" parent="SlideCard/OuterVBox/BodyMargin/BodyVBox/ContentSplit/CodePanel/CodeVBox/FillBlankBox"]
+[node name="PromptLabel" type="RichTextLabel" parent="SlideCard/OuterVBox/BodyMargin/BodyVBox/ContentSplit/CodePanel/CodeVBox/FillBlankBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.78, 0.38, 1)
-theme_override_fonts/font = ExtResource("2_font_body")
-theme_override_font_sizes/font_size = 11
+theme_override_colors/default_color = Color(0.96, 0.78, 0.38, 1)
+theme_override_fonts/normal_font = ExtResource("2_font_body")
+theme_override_fonts/bold_font = ExtResource("2_font_body")
+theme_override_font_sizes/normal_font_size = 11
+theme_override_font_sizes/bold_font_size = 11
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
 text = "🧩 Click the missing keyword chip below to reveal the code:"
 
 [node name="ChipRow" type="HBoxContainer" parent="SlideCard/OuterVBox/BodyMargin/BodyVBox/ContentSplit/CodePanel/CodeVBox/FillBlankBox"]
@@ -410,11 +415,16 @@ theme_override_fonts/font = ExtResource("2_font_body")
 theme_override_font_sizes/font_size = 11
 text = "Click the correct answer below to continue."
 
-[node name="QuestionLabel" type="Label" parent="QuickCheckOverlay/Center/QuickCheckBox/Margin/VBox"]
+[node name="QuestionLabel" type="RichTextLabel" parent="QuickCheckOverlay/Center/QuickCheckBox/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.94, 0.97, 1, 1)
-theme_override_fonts/font = ExtResource("2_font_body")
-theme_override_font_sizes/font_size = 14
+theme_override_colors/default_color = Color(0.94, 0.97, 1, 1)
+theme_override_fonts/normal_font = ExtResource("2_font_body")
+theme_override_fonts/bold_font = ExtResource("2_font_body")
+theme_override_font_sizes/normal_font_size = 14
+theme_override_font_sizes/bold_font_size = 14
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
 text = "Quick check question?"
 autowrap_mode = 3
 

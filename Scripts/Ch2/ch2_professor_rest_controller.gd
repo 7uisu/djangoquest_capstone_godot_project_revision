@@ -438,7 +438,7 @@ func _play_module_1_apis_json(skip_ide: bool):
 			"Define which [b]fields[/b] to expose in the [b]Meta[/b] class.",
 			"Think of it as a translator between Python and JSON."
 		],
-		"code": "from rest_framework import serializers\nfrom .models import Post\n\nclass PostSerializer(serializers.ModelSerializer):\n    class Meta:\n        model = Post\n        fields = ['id', 'title', 'content']",
+		"code": "from rest_framework import serializers\nfrom .models import Post\n\nclass PostSerializer(serializers.ModelSerializer):\n    class Meta:\n        model = Post\n        fields = [...]  # Choose the public fields for this API",
 		"snippet_preview": {
 			"lang": "serializers.py",
 			"preview_title": "JSON Output",
@@ -467,7 +467,7 @@ func _play_module_1_apis_json(skip_ide: bool):
 	await get_tree().create_timer(0.3).timeout
 	
 	await _run_slide_quick_check(
-		"What is the main job of a DRF ModelSerializer?",
+		"What is the main job of a DRF [b]ModelSerializer[/b] when working with [b]model instances[/b] and [b]JSON[/b]?",
 		["Render HTML templates", "Convert model instances to/from JSON", "Run database migrations"],
 		1,
 		"Serializers translate Django model instances into JSON and validate incoming JSON."
@@ -482,24 +482,20 @@ func _play_module_1_apis_json(skip_ide: bool):
 	var ui = await _ensure_challenge_ui()
 	var ch_data = _make_challenge(
 		"rest_serializer", "Create a ModelSerializer", "python", "serializers.py",
-		["from rest_framework import serializers", "from .models import Post", "", "class PostSerializer(serializers.ModelSerializer):", "    class Meta:", "        model = Post", "        "],
-		["Write: fields = ['id', 'title', 'content']", "Why: Serializers translate complex database models into simple formats like JSON, making the data ready to be transmitted over an API."],
-		"Type your code here...",
-		[
-			"fields = ['id', 'title', 'content']",
-			"fields=['id', 'title', 'content']",
-			"fields = ['id','title','content']",
-			"fields = [\"id\", \"title\", \"content\"]"
-		],
+		["from rest_framework import serializers", "from .models import Post", "", "class PostSerializer(serializers.ModelSerializer):", "    class Meta:", "        model = Post", "        # Add the public fields this API should expose", "        "],
+		["In [b]serializers.py[/b], choose which [b]Post[/b] data the API is allowed to expose.", "Why: API clients should receive only the model fields the endpoint intends to make public."],
+		"Type your code here...", [],
 		"✅ Serializer created successfully!\n  PostSerializer → Post model\n  Fields: id, title, content\n  Output: {\"id\": 1, \"title\": \"Hello\", \"content\": \"World\"}",
-		"SerializerError: Invalid field definition — check your fields list!",
+		"serializers.py: Check the nested Meta configuration and public field allowlist.",
 		[
 			"The format is 'fields = [\"field1\", \"field2\", \"field3\"]'.",
 			"Define the fields variable as a list of strings.",
-			"The list should contain 'id', 'title', and 'content'."
-		]
-	)
+			"Include only the public fields named in the Step, represented as strings in the allowlist."
+		])
 	
+	ch_data["interactive_steps"] = [{"title": "Choose the public data", "description": "Configure the serializer metadata to expose the [b]Post[/b] fields [b]id[/b], [b]title[/b], and [b]content[/b].", "trigger": "code_contains", "validator_value": "(?m)fields\\s*=\\s*\\[[^\\]]*id[^\\]]*title[^\\]]*content[^\\]]*\\]", "hints": ["Check the nested serializer metadata.", "The fields setting is an allowlist.", "Keep only the public fields requested by the task."]}]
+	ch_data["validation_mode"] = "server_ast"
+	ch_data["solution_code"] = "from rest_framework import serializers\nfrom .models import Post\n\nclass PostSerializer(serializers.ModelSerializer):\n    class Meta:\n        model = Post\n        fields = ['id', 'title', 'content']"
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "serializers.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
 	_show_challenge_canvas()
@@ -509,9 +505,8 @@ func _play_module_1_apis_json(skip_ide: bool):
 	
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
-			{ "name": "Professor REST", "text": "Use the format [color=#f0c674]fields = ['a', 'b', 'c'][/color]." },
-			{ "name": "Professor REST", "text": "Include [color=#f0c674]id[/color], [color=#f0c674]title[/color], and [color=#f0c674]content[/color]." },
-			{ "name": "Professor REST", "text": "Set them as strings inside a Python list." }
+			{ "name": "Professor REST", "text": "Decide which parts of a Post should be visible to an API client." },
+			{ "name": "Professor REST", "text": "Use the serializer metadata to limit the representation to the fields the task requires." }
 		])
 		await dialogue_box.dialogue_finished
 	
@@ -590,7 +585,7 @@ func _play_module_2_token_auth(skip_ide: bool):
 			{ "name": "Student", "text": "So how does the server know who's asking?" },
 			{ "name": "Professor REST", "text": "[color=#f0c674]Tokens[/color]. The client sends a unique token with every request." },
 			{ "name": "Professor REST", "text": "Think of it like an access badge. Show it at the door. If it's valid, you get in." },
-			{ "name": "Professor REST", "text": "Django REST Framework handles all of this with [color=#f0c674]TokenAuthentication[/color]." }
+			{ "name": "Professor REST", "text": "Choose a backend that can read the credentials clients send with their requests." }
 		])
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.2).timeout
@@ -601,12 +596,12 @@ func _play_module_2_token_auth(skip_ide: bool):
 		"title": "Configuring DRF Auth",
 		"subtitle": "settings.py setup",
 		"bullets": [
-			"Add [b]TokenAuthentication[/b] to DRF's settings.",
-			"Set it in [b]DEFAULT_AUTHENTICATION_CLASSES[/b].",
+			"Choose an authentication backend appropriate for API clients.",
+			"Place it in DRF's default authentication configuration.",
 			"This tells DRF: 'check for tokens on every request'.",
 			"Clients must include the token in their [b]Authorization[/b] header."
 		],
-		"code": "REST_FRAMEWORK = {\n    'DEFAULT_AUTHENTICATION_CLASSES': [\n        'rest_framework.authentication.TokenAuthentication',\n    ]\n}",
+		"code": "REST_FRAMEWORK = {\n    # Configure DRF authentication here\n}",
 		"snippet_preview": {
 			"lang": "settings.py",
 			"preview_title": "API Request Header",
@@ -625,7 +620,7 @@ func _play_module_2_token_auth(skip_ide: bool):
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
 			{ "name": "Professor REST", "text": "To enable token auth, you configure it in [color=#f0c674]settings.py[/color]." },
-			{ "name": "Professor REST", "text": "Add [color=#f0c674]TokenAuthentication[/color] to the default authentication classes." },
+			{ "name": "Professor REST", "text": "Register an API authentication backend in the project settings." },
 			{ "name": "Student", "text": "And that's all it takes?" },
 			{ "name": "Professor REST", "text": "For the config — yes. DRF handles the rest. Token generation, validation, everything." },
 			{ "name": "Professor REST", "text": "Now write the configuration." }
@@ -633,12 +628,11 @@ func _play_module_2_token_auth(skip_ide: bool):
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
 	
-	await _run_slide_fill_blank(
-		"'DEFAULT_AUTHENTICATION_CLASSES': [\n    'rest_framework.authentication.[ ____ ]'\n]",
-		"'DEFAULT_AUTHENTICATION_CLASSES': [\n    'rest_framework.authentication.TokenAuthentication'\n]",
-		["TokenAuthentication", "ModelSerializer", "DefaultRouter"],
+	await _run_slide_quick_check(
+		"Which DRF setting contains the [b]authentication backends[/b] used for API requests?",
+		["DEFAULT_AUTHENTICATION_CLASSES", "INSTALLED_APPS", "ALLOWED_HOSTS"],
 		0,
-		"Goal: Require API Token authentication for DRF endpoints"
+		"DRF reads configured authentication backends from its default authentication setting."
 	)
 
 	await _transition_from_teaching_to_ide(skip_ide)
@@ -650,23 +644,18 @@ func _play_module_2_token_auth(skip_ide: bool):
 	var ui = await _ensure_challenge_ui()
 	var ch_data = _make_challenge(
 		"rest_token_auth", "Configure Token Authentication", "python", "settings.py",
-		["REST_FRAMEWORK = {", "    'DEFAULT_AUTHENTICATION_CLASSES': [", "        "],
-		["Write: 'rest_framework.authentication.TokenAuthentication',", "Why: Adding this to DRF settings tells the API to expect and validate token-based authentication headers from clients."],
-		"Type your code here...",
-		[
-			"'rest_framework.authentication.TokenAuthentication',",
-			"\"rest_framework.authentication.TokenAuthentication\",",
-			"'rest_framework.authentication.TokenAuthentication'"
-		],
+		["REST_FRAMEWORK = {", "    'DEFAULT_AUTHENTICATION_CLASSES': [", "        # Add the token authentication class", "    ]", "}"],
+		["In [b]settings.py[/b], configure DRF to check API requests using [b]token authentication[/b].", "Why: DRF must know which authentication backend to use, and the settings structure must remain valid Python."],
+		"Type your code here...", [],
 		"✅ Token Authentication configured!\n  DRF Settings Updated\n  Auth Class: TokenAuthentication\n  All API endpoints now require a valid token.",
-		"ConfigurationError: Invalid auth class — check the path to TokenAuthentication!",
+		"settings.py: Check the authentication list, token backend entry, and matching closing brackets.",
 		[
 			"The format is '\"module.path.ClassName\",'.",
-			"Add the string 'rest_framework.authentication.TokenAuthentication' to the list.",
-			"Don't forget the quotes and comma."
-		]
-	)
+			"Find the token authentication backend in DRF's authentication module and add its dotted class path.",
+			"Keep the class path as a string and preserve the list's punctuation."
+		])
 	
+	ch_data["interactive_steps"] = [{"title": "Configure token authentication", "description": "Add the token backend to DRF default authentication settings and keep the Python structure complete.", "trigger": "code_contains", "validator_value": "(?s)REST_FRAMEWORK\\s*=\\s*\\{[\\s\\S]*?DEFAULT_AUTHENTICATION_CLASSES[\\s\\S]*?TokenAuthentication[\\s\\S]*?\\]\\s*\\}", "hints": ["Check project DRF settings.", "The class belongs in the default authentication list.", "Keep the list and outer settings dictionary closed."]}]
 	ch_data["project_tree"] = {"venv": {}, "mysite": {"__init__.py": "file", "asgi.py": "file", "settings.py": "file", "urls.py": "file", "wsgi.py": "file"}, "blog": {"__init__.py": "file", "admin.py": "file", "apps.py": "file", "models.py": "file", "tests.py": "file", "views.py": "file", "serializers.py": "file"}, "manage.py": "file"}
 	ui.load_challenge(ch_data)
 	_show_challenge_canvas()
@@ -676,9 +665,8 @@ func _play_module_2_token_auth(skip_ide: bool):
 	
 	if dialogue_box:
 		_show_dialogue_with_log(dialogue_box, [
-			{ "name": "Professor REST", "text": "Use the format [color=#f0c674]'module.path.ClassName',[/color] inside the list." },
-			{ "name": "Professor REST", "text": "The path is: [color=#f0c674]rest_framework.authentication.TokenAuthentication[/color]" },
-			{ "name": "Professor REST", "text": "Make sure to include the quotes." }
+			{ "name": "Professor REST", "text": "DRF reads its authentication backends from the project setting." },
+			{ "name": "Professor REST", "text": "Use the built-in token backend so requests can be authenticated by their credentials." }
 		])
 		await dialogue_box.dialogue_finished
 	
@@ -743,7 +731,7 @@ func _play_module_3_viewsets_routers(skip_ide: bool):
 		await dialogue_box.dialogue_finished
 	await get_tree().create_timer(0.3).timeout
 	await _run_slide_quick_check(
-		"What does a DRF DefaultRouter automatically generate for a ViewSet?",
+		"What [b]CRUD routes[/b] does a DRF DefaultRouter automatically generate for a ViewSet ([b]list, detail, create, update, delete[/b])?",
 		["CSS stylesheets", "All CRUD URL routes (list, detail, create, update, delete)", "SQLite database files"],
 		1,
 		"DefaultRouter wires all standard REST endpoints to your ViewSet automatically."
@@ -757,17 +745,16 @@ func _play_module_3_viewsets_routers(skip_ide: bool):
 		var ch_data = _make_challenge(
 			"rest_viewset", "Build a ViewSet & Router", "django", "views.py",
 			[],
-			["Create a ModelViewSet with queryset and serializer_class, then register it with a Router.", "Why: ViewSets eliminate the need to write individual API views for each CRUD operation. One class handles list, create, retrieve, update, and delete."],
+		["In [b]views.py[/b], connect the Post data and serializer in a ViewSet. In [b]urls.py[/b], make it available under the [b]posts[/b] API route.", "Why: The ViewSet defines the resource behavior; the router connects that behavior to URL patterns."],
 			"Type the ViewSet and Router...",
 			[],
 			"✅ Full REST API generated!\n  GET    /api/posts/      → List\n  POST   /api/posts/      → Create\n  GET    /api/posts/{id}/  → Retrieve\n  PUT    /api/posts/{id}/  → Update\n  DELETE /api/posts/{id}/  → Delete",
-			"Error: Ensure queryset and serializer_class are set, and the router registers the viewset.",
-			[
-				"In views.py format: 'queryset = Model.objects.all()' and 'serializer_class = ModelSerializer'.",
-				"In urls.py format: 'router.register(\"prefix\", ViewSet)'.",
-				"Register 'posts' to PostViewSet."
-			]
-		)
+			"views.py or urls.py: The output identifies the file whose ViewSet or route requirement is incomplete.",
+		[
+			"The viewset needs a collection of Post records and the serializer that represents them.",
+			"In the URL file, connect the router to the provided viewset using the route prefix requested by the task.",
+			"Check that the API route uses the posts prefix and that both files reference the supplied classes."
+		])
 		ch_data["files"] = {
 			"views.py": "from rest_framework.viewsets import ModelViewSet\nfrom .models import Post\nfrom .serializers import PostSerializer\n\nclass PostViewSet(ModelViewSet):\n    # TODO: Set the queryset to all Post objects\n    queryset = \n    # TODO: Set the serializer class\n    serializer_class = \n",
 			"urls.py": "from rest_framework.routers import DefaultRouter\nfrom .views import PostViewSet\n\nrouter = DefaultRouter()\n# TODO: Register the PostViewSet with the prefix 'posts'\n\n\nurlpatterns = router.urls\n"
@@ -775,14 +762,15 @@ func _play_module_3_viewsets_routers(skip_ide: bool):
 		ch_data["project_tree"] = {"venv": {}, "mysite": {"settings.py": "file", "urls.py": "file"}, "blog": {"__init__.py": "file", "models.py": "file", "serializers.py": "file", "views.py": "file", "urls.py": "file"}, "manage.py": "file"}
 		ch_data["active_file"] = "views.py"
 		ch_data["expected_answers"] = {
-			"views.py": [
-				"    queryset = Post.objects.all()\n    # TODO: Set the serializer class\n    serializer_class = PostSerializer"
-			],
-			"urls.py": [
-				"router.register('posts', PostViewSet)",
-				"router.register(\"posts\", PostViewSet)"
-			]
+			"views.py": ["queryset = Post.objects.all()\nserializer_class = PostSerializer"],
+			"urls.py": ["router.register('posts', PostViewSet)", "router.register(\"posts\", PostViewSet)"]
 		}
+		ch_data["validation_mode"] = "server_ast"
+		ch_data["solution_files"] = {
+			"views.py": "from rest_framework.viewsets import ModelViewSet\nfrom .models import Post\nfrom .serializers import PostSerializer\n\nclass PostViewSet(ModelViewSet):\n    queryset = Post.objects.all()\n    serializer_class = PostSerializer",
+			"urls.py": "from rest_framework.routers import DefaultRouter\nfrom .views import PostViewSet\n\nrouter = DefaultRouter()\nrouter.register('posts', PostViewSet)\n\nurlpatterns = router.urls"
+		}
+		ch_data["interactive_steps"] = [{"title": "Configure the ViewSet", "description": "Connect the [b]Post[/b] records and their serializer to PostViewSet in [b]views.py[/b].", "trigger": "code_contains", "validator_value": "(?sm)^class\\s+PostViewSet\\s*\\(\\s*ModelViewSet\\s*\\)\\s*:[\\s\\S]*?^[ \\t]+queryset\\s*=\\s*Post\\.objects\\.all\\s*\\(\\s*\\)[\\s\\S]*?^[ \\t]+serializer_class\\s*=\\s*PostSerializer", "validator_file": "views.py", "hints": ["The ViewSet needs a source of Post records.", "Use the imported model manager to describe the collection.", "The class and its two settings must be correctly nested in views.py."]}, {"title": "Register the API route", "description": "Connect the router's posts endpoint to PostViewSet in [b]urls.py[/b].", "trigger": "code_contains", "validator_value": "(?m)^router\\.register\\s*\\(\\s*.posts.\\s*,\\s*PostViewSet\\s*\\)", "validator_file": "urls.py", "hints": ["The URL wiring belongs in urls.py.", "Use the router and imported ViewSet provided in the starter.", "Connect the endpoint prefix required by this task to the Post ViewSet."]}]
 		ui.load_challenge(ch_data)
 		if ui.has_method("is_intro_active") and ui.is_intro_active():
 			await ui.intro_dismissed
@@ -791,8 +779,8 @@ func _play_module_3_viewsets_routers(skip_ide: bool):
 
 		if dialogue_box:
 			_show_dialogue_with_log(dialogue_box, [
-				{ "name": "Professor REST", "text": "In views: [color=#f0c674]queryset = Model.objects.all()[/color] and [color=#f0c674]serializer_class = ModelSerializer[/color]." },
-				{ "name": "Professor REST", "text": "In urls: use [color=#f0c674]router.register('prefix', ViewSet)[/color] to route [color=#f0c674]posts[/color]." }
+				{ "name": "Professor REST", "text": "One file describes the records and serializer. The other connects a URL prefix to the ViewSet." },
+				{ "name": "Professor REST", "text": "Check both tabs before running the challenge; each file completes a different part of the API." }
 			])
 			await dialogue_box.dialogue_finished
 

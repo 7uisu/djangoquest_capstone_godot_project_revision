@@ -89,11 +89,11 @@ func _on_cloud_save_checked_for_login(has_cloud: bool):
 	var has_guest = sm.has_guest_save() if sm and sm.has_method("has_guest_save") else false
 	var has_local_account = sm.has_local_account_save() if sm and sm.has_method("has_local_account_save") else false
 	
-	if has_guest and has_cloud:
+	if has_guest and (has_cloud or has_local_account):
 		_hide_loading()
 		CustomConfirm.prompt(
-			"Use Account Save?",
-			"This account already has an online save. Use the account save now? Your guest save will stay on this laptop.",
+			"Choose a Save",
+			"An account save is available%s. Use it now? Your guest save will stay on this laptop." % (" online" if has_cloud else " on this device"),
 			_confirm_use_account_save,
 			_keep_playing_as_guest
 		)
@@ -148,6 +148,10 @@ func _hide_loading() -> void:
 	_loading_overlay = null
 
 func _on_guest_pressed():
+	var sm = get_node_or_null("/root/SaveManager")
+	if sm and sm.has_method("clear_account_save"):
+		sm.clear_account_save()
+	ApiManager.logout()
 	CharacterData.api_username = ""
 	get_tree().change_scene_to_file("res://Scenes/UI/main_menu.tscn")
 

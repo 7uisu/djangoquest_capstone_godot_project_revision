@@ -731,7 +731,7 @@ func _chapter_10_evaluation(npc: Node2D) -> void:
 	])
 
 	# — Defense Question 1: Auth separation —
-	var q1_text := "Question one. Why do we separate user authentication from the student profile model? What breaks if they're in the same table?"
+	var q1_text := "Question one. Why do we separate [b]user authentication[/b] from the [b]student profile model[/b]? What breaks if they're in the same table?"
 	await _play_dialogue([{"name": "Ivana Daniela Gabani", "text": q1_text}])
 	accountability_choice_ui.call("show_choices", [
 		"Because the auth user handles login security; the student profile holds academic data. Mixing them violates single responsibility and makes future role changes or multi-tenant schools impossible to manage cleanly.",
@@ -748,7 +748,7 @@ func _chapter_10_evaluation(npc: Node2D) -> void:
 		await _play_dialogue([{"name": "Ivana Daniela Gabani", "text": "Incorrect. The separation protects login security from academic data leaks and makes multi-tenant scaling possible. Remember that."}])
 
 	# — Defense Question 2: N+1 queries —
-	var q2_text := "Question two. Our student list view was loading 200 enrollment records. How do you prevent it from hitting the database 201 times?"
+	var q2_text := "Question two. Our student list view was loading [b]200 enrollment records[/b]. How do you prevent it from hitting the database [b]201 times[/b]?"
 	await _play_dialogue([{"name": "Ivana Daniela Gabani", "text": q2_text}])
 	accountability_choice_ui.call("show_choices", [
 		"Use select_related() for ForeignKey fields and prefetch_related() for ManyToMany—this tells Django to JOIN or batch the lookup in one query instead of one per record.",
@@ -765,7 +765,7 @@ func _chapter_10_evaluation(npc: Node2D) -> void:
 		await _play_dialogue([{"name": "Ivana Daniela Gabani", "text": "Indexes help, but they don't solve N+1. select_related and prefetch_related collapse the round trips at the ORM level first."}])
 
 	# — Defense Question 3: Malicious UUID —
-	var q3_text := "Question three. An unauthenticated user sends a POST to /api/students/{uuid}/grade/ with a forged UUID. What stops them?"
+	var q3_text := "Question three. An [b]unauthenticated user[/b] sends a POST to /api/students/{uuid}/grade/ with a [b]forged UUID[/b]. What stops them?"
 	await _play_dialogue([{"name": "Ivana Daniela Gabani", "text": q3_text}])
 	accountability_choice_ui.call("show_choices", [
 		"The view must check request.user.is_authenticated and verify the requesting user owns that student record before the queryset even executes. Server-side authorization, every time.",
@@ -1295,19 +1295,19 @@ func _chapter_12_code_review(npc: Node2D) -> void:
 		mario.visible = false
 		_sync_npc_collision_tree(mario, false)
 	await _play_bubble(npc, [
-		{"name": "Ivana Daniela Gabani", "text": "Review this progress endpoint."},
-		{"name": "Ivana Daniela Gabani", "text": "Does it prove the current user is allowed to see the requested student's data?"},
+		{"name": "Ivana Daniela Gabani", "text": "Review this [b]progress endpoint[/b]."},
+		{"name": "Ivana Daniela Gabani", "text": "Does it prove the [b]current user[/b] is allowed to see the requested student's [b]private progress data[/b]?"},
 		{"name": "Narration", "text": "The pull request queries StudentProgress by student_id."},
-		{"name": "Narration", "text": "But it never checks ownership or authorization."}
+		{"name": "Narration", "text": "But it never checks [b]ownership or authorization[/b]."}
 	])
-	await _play_dialogue([{"name": "Ivana Daniela Gabani", "text": "Open the pull request and leave a review comment. Trace the access path and decide whether the endpoint proves the current user may see these records."}])
+	await _play_dialogue([{"name": "Ivana Daniela Gabani", "text": "Open the pull request and leave a review comment. Trace the access path and decide whether the endpoint proves the [b]current user[/b] may see these records."}])
 	var review_result := await _open_pull_request_review(_pr_43_review_data())
 	if bool(review_result.get("dismissed", false)):
 		sequence_running = false
 		_restore_walk_hud()
 		return
 	while bool(review_result.get("approved", false)):
-		await _play_bubble(npc, [{"name": "Ivana Daniela Gabani", "text": "Look closer at authorization. Does this prove request.user is allowed to access the requested student's private progress data?"}])
+		await _play_bubble(npc, [{"name": "Ivana Daniela Gabani", "text": "Look closer at [b]authorization[/b]. Does this prove request.user is allowed to access the requested student's [b]private progress data[/b]?"}])
 		review_result = await _open_pull_request_review(_pr_43_review_data())
 		if bool(review_result.get("dismissed", false)):
 			sequence_running = false
@@ -1853,11 +1853,16 @@ func _run_ch12_secrets_audit_minigame() -> void:
 	code_rtl.text = "[color=#7dacf0]# settings.py (EXPOSED!)[/color]\n[color=#ff7b72]AWS_SECRET_KEY = \"AKIA-EXPOSED-9942-SECRET\"[/color]\n\n[color=#7dacf0]# .env (gitignored)[/color]\n[color=#8b949e]# empty[/color]"
 	code_box.add_child(code_rtl)
 
-	var prompt_lbl := Label.new()
-	prompt_lbl.text = "Select the secure fix to rotate & isolate the secret:"
-	prompt_lbl.add_theme_font_override("font", pixel_font)
-	prompt_lbl.add_theme_font_size_override("font_size", 13)
-	prompt_lbl.add_theme_color_override("font_color", Color(0.84, 0.9, 1.0))
+	var prompt_lbl := RichTextLabel.new()
+	prompt_lbl.bbcode_enabled = true
+	prompt_lbl.fit_content = true
+	prompt_lbl.scroll_active = false
+	prompt_lbl.text = "Choose how to secure the exposed [b]AWS_SECRET_KEY[/b] credential:"
+	prompt_lbl.add_theme_font_override("normal_font", pixel_font)
+	prompt_lbl.add_theme_font_override("bold_font", pixel_font)
+	prompt_lbl.add_theme_font_size_override("normal_font_size", 13)
+	prompt_lbl.add_theme_font_size_override("bold_font_size", 13)
+	prompt_lbl.add_theme_color_override("default_color", Color(0.84, 0.9, 1.0))
 	vbox.add_child(prompt_lbl)
 
 	var options_box := VBoxContainer.new()

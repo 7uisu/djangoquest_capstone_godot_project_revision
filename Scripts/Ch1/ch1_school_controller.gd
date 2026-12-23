@@ -153,6 +153,8 @@ func _setup_initial_state():
 # -----------------------------------------------------------------------
 
 func _enter_phase_1():
+	_set_friend_chairs_reserved(true)
+
 	# Position best friends at their chair positions (seated)
 	if male_bf:
 		male_bf.position = MALE_BF_CHAIR_POS + CHAIR_SEAT_OFFSET
@@ -324,7 +326,7 @@ func _play_teaching_sequence():
 		dialogue_box.choice_selected.connect(_on_hand_choice, CONNECT_ONE_SHOT)
 		_show_dialogue_with_log(dialogue_box, [{
 			"name": pname,
-			"text": "I want to raise my hand and ask a question...",
+			"text": "I want to [b]raise my hand[/b] and ask a question...",
 			"choices": ["Is Python named after the snake?", "Why did Guido move on from ABC?"]
 		}])
 		await dialogue_box.dialogue_finished
@@ -402,7 +404,7 @@ func _play_teaching_sequence():
 	
 	# Mid-Lecture QuickCheck 1 — Why the Name Python?
 	await _run_shs_quick_check(
-		"Where did the name 'Python' actually come from?",
+		"Where did the name [b]Python[/b] actually come from?",
 		[
 			"A species of Burmese snake",
 			"Monty Python's Flying Circus",
@@ -480,7 +482,7 @@ func _play_teaching_sequence():
 	
 	# Mid-Lecture QuickCheck 2 — Python Today
 	await _run_shs_quick_check(
-		"Which Python web framework will we be learning to build web apps?",
+		"Which [b]Python web framework[/b] will we be learning to build web apps?",
 		[
 			"Django",
 			"React",
@@ -920,6 +922,17 @@ func _bfs_walk_away():
 		if npc:
 			npc.visible = false
 			npc.process_mode = Node.PROCESS_MODE_DISABLED
+	_set_friend_chairs_reserved(false)
+
+
+func _set_friend_chairs_reserved(reserved: bool) -> void:
+	var root := get_parent()
+	if not root:
+		return
+	for chair_name in ["SchoolChairFacingUp22", "SchoolChairFacingUp23"]:
+		var chair := root.find_child(chair_name, true, false)
+		if chair and chair.has_method("set_reserved_by_npc"):
+			chair.set_reserved_by_npc(reserved)
 
 func _walk_bf_away_one(npc: Node2D, up_animation: String, walk_duration: float, walk_distance: float) -> void:
 	if not npc:
@@ -1217,12 +1230,17 @@ func _run_shs_quick_check(question: String, options: Array, correct_index: int, 
 	badge_lbl.add_theme_color_override("font_color", Color(0.55, 0.78, 1.0))
 	vbox.add_child(badge_lbl)
 
-	var q_lbl := Label.new()
-	q_lbl.text = question
+	var q_lbl := RichTextLabel.new()
+	q_lbl.bbcode_enabled = true
+	q_lbl.fit_content = true
+	q_lbl.scroll_active = false
 	q_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	q_lbl.add_theme_font_override("font", pixel_font)
-	q_lbl.add_theme_font_size_override("font_size", 16)
-	q_lbl.add_theme_color_override("font_color", Color(0.94, 0.97, 1.0))
+	q_lbl.text = question
+	q_lbl.add_theme_font_override("normal_font", pixel_font)
+	q_lbl.add_theme_font_override("bold_font", pixel_font)
+	q_lbl.add_theme_font_size_override("normal_font_size", 16)
+	q_lbl.add_theme_font_size_override("bold_font_size", 16)
+	q_lbl.add_theme_color_override("default_color", Color(0.94, 0.97, 1.0))
 	vbox.add_child(q_lbl)
 
 	var options_box := VBoxContainer.new()

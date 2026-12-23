@@ -10,7 +10,7 @@ const PIXEL_FONT := preload("res://Textures/Fonts/Pixelify_Sans/PixelifySans-Var
 @onready var panel: PanelContainer = $CenterContainer/ChoicePanel
 @onready var choices_box: VBoxContainer = $CenterContainer/ChoicePanel/MarginContainer/ChoicesBox
 @onready var timer_label: Label = $CenterContainer/ChoicePanel/MarginContainer/ChoicesBox/TimerLabel
-@onready var question_label: Label = $CenterContainer/ChoicePanel/MarginContainer/ChoicesBox/QuestionLabel
+@onready var question_label: RichTextLabel = $CenterContainer/ChoicePanel/MarginContainer/ChoicesBox/QuestionLabel
 @onready var buttons_box: VBoxContainer = $CenterContainer/ChoicePanel/MarginContainer/ChoicesBox/Buttons
 
 var _active := false

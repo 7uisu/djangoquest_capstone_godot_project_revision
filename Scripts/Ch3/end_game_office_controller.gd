@@ -207,17 +207,32 @@ func _on_ch3_narrative_interacted(npc: Node) -> void:
 	_set_player_can_move(true)
 	_busy = false
 
-func _ask_choice(speaker: String, prompt: String, choices: Array) -> int:
+func _ask_choice(speaker: String, prompt: String, choices: Array, hints: Array = [], steps_text: String = "") -> int:
 	if not _dialogue_box:
 		return -1
-	var picked := {"idx": -1}
-	var cb := func(idx: int): picked["idx"] = idx
-	_dialogue_box.choice_selected.connect(cb, CONNECT_ONE_SHOT)
-	_dialogue_box.start([{"name": speaker, "text": prompt, "choices": choices}])
-	await _dialogue_box.dialogue_finished
-	if _dialogue_box.choice_selected.is_connected(cb):
-		_dialogue_box.choice_selected.disconnect(cb)
-	return picked["idx"]
+	var hint_index := 0
+	while true:
+		var visible_choices: Array = choices.duplicate()
+		var has_hint_option := hint_index < hints.size()
+		if has_hint_option:
+			visible_choices.append("Show Hint")
+		var picked := {"idx": -1}
+		var cb := func(idx: int): picked["idx"] = idx
+		_dialogue_box.choice_selected.connect(cb, CONNECT_ONE_SHOT)
+		var lines: Array = []
+		if not steps_text.is_empty():
+			lines.append({"name": speaker, "text": steps_text})
+		lines.append({"name": speaker, "text": prompt, "choices": visible_choices})
+		_dialogue_box.start(lines)
+		await _dialogue_box.dialogue_finished
+		if _dialogue_box.choice_selected.is_connected(cb):
+			_dialogue_box.choice_selected.disconnect(cb)
+		if has_hint_option and picked["idx"] == choices.size():
+			await _say(speaker, "Hint %d: %s" % [hint_index + 1, str(hints[hint_index])])
+			hint_index += 1
+			continue
+		return int(picked["idx"])
+	return -1
 
 func _say(speaker: String, text: String) -> void:
 	if not _dialogue_box:
@@ -311,7 +326,7 @@ func _handle_alexa_traceback_warmup() -> void:
 		await _say("Alexa Apuyan · QA", "Nice job on today's traceback warm-up! Come back after your next Shift.")
 		return
 	var q: Dictionary = DlcOfficeData.TRACEBACK_WARMUPS[cd.endgame_shift_day % DlcOfficeData.TRACEBACK_WARMUPS.size()]
-	var picked := await _ask_choice("Alexa Apuyan · QA Warm-Up", str(q["prompt"]), q["choices"])
+	var picked := await _ask_choice("Alexa Apuyan · QA Warm-Up", str(q["prompt"]), q["choices"], q.get("hints", []), str(q.get("steps", "")))
 	if picked == int(q["correct"]):
 		cd.endgame_last_warmup_day = cd.endgame_shift_day
 		cd.add_credits(15)
@@ -320,7 +335,7 @@ func _handle_alexa_traceback_warmup() -> void:
 			sm.save_junior_dev_state()
 		await _say("Alexa Apuyan", "Correct! %s (+15 Credits)" % str(q["explain"]))
 	elif picked >= 0:
-		await _say("Alexa Apuyan", "Not quite! %s" % str(q["explain"]))
+		await _say("Alexa Apuyan", "Not quite. %s" % str(q.get("feedback_fail", "Review the exception details and try again next time.")))
 
 # ─── 6. Luka: Pull Request Review ────────────────────────────────────────────
 
@@ -341,6 +356,9 @@ func _handle_luka_pr_review() -> void:
 	pr_ui.set("description", str(pr["description"]))
 	pr_ui.set("checklist", PackedStringArray(pr["checklist"]))
 	pr_ui.set("diff_content", str(pr["diff_content"]))
+	pr_ui.set("review_steps_text", str(pr.get("review_steps", "Review the overview and diff before submitting.")))
+	pr_ui.set("review_hints", PackedStringArray(pr.get("review_hints", [])))
+	pr_ui.set("require_diff_review", true)
 	var res := {"done": false, "approved": false}
 	pr_ui.connect("pr_reviewed", func(approved: bool, _num: int, _comment: String):
 		res["done"] = true
@@ -398,9 +416,12 @@ func _handle_ivana_promotion_exam() -> void:
 		return
 	var score := 0
 	for q in DlcOfficeData.PROMOTION_EXAM:
-		var picked := await _ask_choice("Promotion Defense", str(q["prompt"]), q["choices"])
+		var picked := await _ask_choice("Promotion Defense", str(q["prompt"]), q["choices"], q.get("hints", []), str(q.get("steps", "")))
 		if picked == int(q["correct"]):
 			score += 1
+			await _say("Promotion Defense", "Correct. %s" % str(q.get("explain", "")))
+		elif picked >= 0:
+			await _say("Promotion Defense", "Not quite. %s" % str(q.get("feedback_fail", "Review this Django concept before your next attempt.")))
 	if score == DlcOfficeData.PROMOTION_EXAM.size():
 		cd.endgame_promotion_rank = target_rank
 		cd.add_credits(100)

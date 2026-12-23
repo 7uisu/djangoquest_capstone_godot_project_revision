@@ -26,11 +26,13 @@ class_name GetHubTicket
 
 @export_category("IDE Challenge")
 @export var challenge_title: String = "Fix the mobile card layout"
+@export var challenge_id_override: String = ""
 @export_enum("css", "python", "django", "javascript", "typescript") var challenge_topic: String = "css"
 @export_enum("free_type", "terminal") var challenge_type: String = "free_type"
 @export_enum("browser", "terminal") var challenge_output_type: String = "browser"
 @export var file_name: String = "responsive.css"
 @export_multiline var starter_code: String = ".portal-cards {\n    display: flex;\n    gap: 12px;\n}"
+@export var replaceable_scaffold_lines: PackedStringArray = []
 @export_category("IDE Project Explorer")
 @export var project_tree: Dictionary = {
 	"student_portal": {
@@ -43,6 +45,9 @@ class_name GetHubTicket
 }
 @export var expected_code: String = "flex-wrap: wrap;"
 @export var extra_expected_answers: PackedStringArray = []
+@export var validation_mode: String = ""
+@export_multiline var solution_code: String = ""
+@export var solution_files: Dictionary = {}
 @export var source: String = ""
 @export_multiline var hint: String = "The container is already a flex row. Which flex property allows its children to move onto another line when there is not enough room?"
 @export_multiline var correct_output: String = "PASS  Mobile cards stay within the viewport.\nPASS  Desktop row layout is preserved.\nHTTP 200 OK — ready for QA review."
@@ -69,7 +74,7 @@ class_name GetHubTicket
 
 
 func build_challenge() -> Dictionary:
-	var ticket_id := "office_gethub_%d" % issue_number
+	var ticket_id := challenge_id_override if not challenge_id_override.is_empty() else "office_gethub_%d" % issue_number
 	var answers: Array = [expected_code]
 	for extra in extra_expected_answers:
 		if not extra.is_empty() and not answers.has(extra):
@@ -84,8 +89,12 @@ func build_challenge() -> Dictionary:
 		"file_name": file_name,
 		"active_file": file_name,
 		"files": {file_name: starter_code},
+		"replaceable_scaffold_lines": replaceable_scaffold_lines,
 		"project_tree": project_tree,
 		"expected_answers": answers,
+		"validation_mode": validation_mode,
+		"solution_code": solution_code,
+		"solution_files": solution_files,
 		"mission_steps": mission_steps,
 		"interactive_steps": interactive_steps,
 		"source": source,

@@ -6,7 +6,7 @@
 script = ExtResource("1_ticket")
 issue_number = 153
 title = "Serializer accepts out-of-range progress_percentage"
-reporter_name = "Abel Abendaño"
+reporter_name = "Abel Abenda簽o"
 reporter_role = "Frontend Developer"
 priority = "High"
 initial_status = "Open"
@@ -14,22 +14,29 @@ labels = PackedStringArray("bug", "backend", "api", "drf", "validation")
 description = "Follow-up to Tickets #151 and #152. The Student Learning Portal progress serializer accepts invalid incoming progress_percentage values (such as -10 or 150). Add DRF field-level validation in ProgressResponseSerializer so only integers between 0 and 100 are accepted."
 reproduction_steps = PackedStringArray("Send an API payload with progress_percentage = 50 and observe it succeeds.", "Send a payload with progress_percentage = -5 or 120.", "Observe that ProgressResponseSerializer accepts the out-of-range percentage without raising a ValidationError.")
 acceptance_criteria = PackedStringArray("Implement validate_progress_percentage(self, value) on ProgressResponseSerializer.", "Raise serializers.ValidationError when value is outside 0 to 100.", "Return value when it is valid (0 <= value <= 100).")
-attachment_heading = "DRF serializer validation · ProgressResponseSerializer"
+attachment_heading = "DRF serializer validation 繚 ProgressResponseSerializer"
 attachment_caption = "Field contract: progress_percentage must be an integer between 0 and 100 inclusive; invalid payloads must raise serializers.ValidationError."
 challenge_title = "Validate progress_percentage in DRF Serializer"
 challenge_topic = "python"
 challenge_type = "free_type"
 challenge_output_type = "terminal"
 file_name = "serializers.py"
-starter_code = "from rest_framework import serializers\n\nclass ProgressResponseSerializer(serializers.Serializer):\n    teacher_name = serializers.CharField(max_length=100)\n    progress_percentage = serializers.IntegerField()\n\n    def validate_progress_percentage(self, value):\n        # TODO: Ensure progress_percentage is between 0 and 100\n        pass"
+starter_code = "from rest_framework import serializers\n\nclass ProgressResponseSerializer(serializers.Serializer):\n    teacher_name = serializers.CharField(max_length=100)\n    progress_percentage = serializers.IntegerField()\n\n    def validate_progress_percentage(self, value):\n        # TODO: Reject progress values below 0 or above 100 with a clear validation error.\n        pass"
 project_tree = {"student_portal": {"manage.py": "", "portal": {"models.py": "", "serializers.py": "", "views.py": "", "urls.py": ""}}}
 expected_code = "    def validate_progress_percentage(self, value):\n        if not (0 <= value <= 100):\n            raise serializers.ValidationError(\"Percentage must be between 0 and 100.\")\n        return value"
-hint = "In Django REST Framework, validate_<field_name>(self, value) validates a single serializer field. Raise serializers.ValidationError if the value is out of range, and return value otherwise."
+validation_mode = "server_ast"
+solution_code = "from rest_framework import serializers\n\nclass ProgressResponseSerializer(serializers.Serializer):\n    teacher_name = serializers.CharField(max_length=100)\n    progress_percentage = serializers.IntegerField()\n\n    def validate_progress_percentage(self, value):\n        if not (0 <= value <= 100):\n            raise serializers.ValidationError(\"Percentage must be between 0 and 100.\")\n        return value"
+hint = "Use the serializer's field-validation hook to define which progress values are accepted."
 mentor_name = "Abel"
-mentor_hint = "Use DRF's field-level validation hook validate_progress_percentage(self, value). Check 0 <= value <= 100, raise serializers.ValidationError when invalid, and return value when valid."
-correct_output = "Serializer validation passed — valid percentages (0-100) accepted and out-of-range payloads rejected with 400 Bad Request."
-error_output = "ValidationError missing: Ensure validate_progress_percentage checks 0 <= value <= 100, raises serializers.ValidationError, and returns value."
-mission_steps = PackedStringArray("Inspect ProgressResponseSerializer in serializers.py.", "Implement validate_progress_percentage(self, value) to reject values outside 0..100 with serializers.ValidationError.", "Return value for valid percentages and run the validation checks.")
-interactive_steps = Array[Dictionary]([{"id":"inspect","title":"Inspect the serializer","description":"Review teacher_name and progress_percentage in serializers.py.","trigger":"file_opened","validator_value":"serializers.py","hint":"Open serializers.py to inspect ProgressResponseSerializer."},{"id":"raise_err","title":"Reject out-of-range values","description":"Check that 0 <= value <= 100 and raise serializers.ValidationError when invalid.","trigger":"code_contains","validator_value":"raise\\s+serializers\\.ValidationError","validator_file":"serializers.py","hint":"Raise serializers.ValidationError(\"Percentage must be between 0 and 100.\") if not (0 <= value <= 100)."},{"id":"return_val","title":"Return valid value","description":"Return value at the end of validate_progress_percentage.","trigger":"code_contains","validator_value":"return\\s+value","validator_file":"serializers.py","hint":"DRF field validators must return the validated value."},{"id":"verify","title":"Run the validation checks","description":"Run the challenge and confirm out-of-range payloads are rejected.","trigger":"run_executed","validator_value":"success","hint":"The passing check confirms valid percentages pass and invalid ones raise ValidationError."}])
+mentor_hint = "Trace one in-range value and one out-of-range value through the validator. Consider what DRF expects the method to do in each case."
+correct_output = "Serializer validation passed ??valid percentages (0-100) accepted and out-of-range payloads rejected with 400 Bad Request."
+error_output = "serializers.py: Check the field validator's inclusive range, rejection branch, return path, and Python indentation."
+mission_steps = PackedStringArray("Inspect the serializer fields and locate the field-specific validator.", "The API must accept percentage values from [b]0[/b] through [b]100[/b] and reject values outside that range.", "Return a clear DRF validation error for invalid input and preserve the valid value.", "Run the simulated validation check and review its result.")
+interactive_steps = Array[Dictionary]([
+{"id":"inspect","title":"Inspect the serializer","description":"Inspect the serializer fields and locate the field-specific validator.","trigger":"file_opened","validator_value":"serializers.py"},
+{"id":"guard","title":"Define the accepted range","description":"The API must accept percentage values from [b]0[/b] through [b]100[/b] and reject values outside that range.","trigger":"code_contains","validator_value":"if","validator_file":"serializers.py"},
+{"id":"validate","title":"Handle invalid and valid values","description":"Return a clear DRF validation error for invalid input and preserve the valid value.","trigger":"code_contains","validator_value":"serializers.ValidationError","validator_file":"serializers.py"},
+{"id":"verify","title":"Run the simulated validation check","description":"Run the simulated validation check and review its result.","trigger":"run_executed","validator_value":"success"}
+])
 
 source = "Django 6.1 Docs (Ch. 3.21, pp. 758-772) | https://www.django-rest-framework.org/api-guide/serializers/#field-level-validation"
