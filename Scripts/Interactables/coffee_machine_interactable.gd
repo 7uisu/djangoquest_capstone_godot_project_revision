@@ -61,6 +61,9 @@ func interact() -> void:
 	is_brewing = false
 	if anim_sprite and anim_sprite.sprite_frames and anim_sprite.sprite_frames.has_animation("idle"):
 		anim_sprite.play("idle")
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if audio_manager and audio_manager.has_method("play_sfx"):
+		audio_manager.play_sfx("coffee_mug", -6.0)
 
 	# The popup adds the item itself; use the complete signature to avoid duplicates.
 	var item_popup = get_node_or_null("/root/ItemPopup")

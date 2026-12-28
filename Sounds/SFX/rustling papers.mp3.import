@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cwj0rssu0nwjr"
+path="res://.godot/imported/rustling papers.mp3-3a5f8ec3ae6c9abf797439f2d078d544.mp3str"
+
+[deps]
+
+source_file="res://Sounds/SFX/rustling papers.mp3"
+dest_files=["res://.godot/imported/rustling papers.mp3-3a5f8ec3ae6c9abf797439f2d078d544.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

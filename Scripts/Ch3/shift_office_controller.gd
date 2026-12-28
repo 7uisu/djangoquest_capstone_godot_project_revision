@@ -427,6 +427,7 @@ func _run_coding_challenge(data: Dictionary) -> bool:
 
 	var ui := CODING_UI_SCENE.instantiate()
 	layer.add_child(ui)
+	ui.activity_mode = "dlc"
 	ui.load_challenge(data)
 	if ui.has_method("is_intro_active") and ui.is_intro_active():
 		await ui.intro_dismissed

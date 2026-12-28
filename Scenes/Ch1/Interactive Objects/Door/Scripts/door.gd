@@ -68,6 +68,9 @@ func interact():
 
 	is_animating = true
 	has_interacted = true
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if audio_manager and audio_manager.has_method("play_sfx"):
+		audio_manager.play_sfx("classic_door_close" if is_door_open else "classic_door_open", -5.0)
 
 	if is_door_open:
 		anim_sprite.play("close_animation")

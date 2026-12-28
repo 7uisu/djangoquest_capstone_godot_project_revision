@@ -9,6 +9,7 @@ const JUNIOR_DEV_GUEST_FILE: String = "user://junior_dev_save.json"
 signal save_completed(success: bool, message: String)
 signal load_completed(success: bool)
 signal cloud_save_checked(has_cloud_save: bool)
+signal cloud_sync_status_changed(pending: bool)
 
 # Set to true while a cloud download is in progress (used by main menu)
 var _cloud_check_in_progress: bool = false
@@ -19,7 +20,7 @@ var _blocking_save_previous_pause: bool = false
 
 # ─── Public API ──────────────────────────────────────────────────────────────
 
-func save_game(block_player: bool = false, blocking_message: String = "Saving progress...") -> void:
+func save_game(block_player: bool = false, blocking_message: String = "Saving progress...", scene_path_override: String = "") -> void:
 	var cd = get_node_or_null("/root/CharacterData")
 	if not cd:
 		emit_signal("save_completed", false, "CharacterData not found.")
@@ -30,13 +31,16 @@ func save_game(block_player: bool = false, blocking_message: String = "Saving pr
 		return
 
 	var save_data: Dictionary = cd.to_save_dict()
+	save_data["cloud_sync_pending"] = ApiManager.is_logged_in()
 	if ApiManager.is_logged_in():
 		save_data["api_username"] = ApiManager.get_username()
 	else:
 		save_data["api_username"] = ""
 	# Add scene path so we can restore position
 	var current = get_tree().current_scene
-	if current:
+	if not scene_path_override.is_empty():
+		save_data["current_scene_path"] = scene_path_override
+	elif current:
 		save_data["current_scene_path"] = current.scene_file_path
 	else:
 		save_data["current_scene_path"] = save_data.get("current_scene_path", "res://Scenes/Ch1/school_map.tscn")
@@ -78,6 +82,8 @@ func save_game(block_player: bool = false, blocking_message: String = "Saving pr
 	if not ok:
 		emit_signal("save_completed", false, "Failed to write save file.")
 		return
+	if ApiManager.is_logged_in():
+		emit_signal("cloud_sync_status_changed", true)
 
 	# If logged in, also upload to the cloud
 	if ApiManager.is_logged_in():
@@ -106,7 +112,7 @@ func load_game() -> bool:
 		var local_data = _read_json(file_path)
 		var local_ts = float(local_data.get("timestamp", 0)) if not local_data.is_empty() else 0.0
 
-		if cloud_ts > local_ts:
+		if cloud_ts > local_ts and not bool(local_data.get("cloud_sync_pending", false)):
 			print("SaveManager: Using newer cloud save.")
 			_apply_save(_cloud_save_data)
 			# Also update local copy
@@ -137,6 +143,10 @@ func has_save() -> bool:
 	return false
 
 
+func has_confirmed_cloud_save() -> bool:
+	return not _cloud_save_data.is_empty()
+
+
 func get_save_summary() -> Dictionary:
 	"""Return a brief summary for the main menu (player name + timestamp)."""
 	var data = _read_json(_get_save_path())
@@ -144,7 +154,7 @@ func get_save_summary() -> Dictionary:
 	if ApiManager.is_logged_in() and not _cloud_save_data.is_empty():
 		var cloud_ts = float(_cloud_save_data.get("timestamp", 0))
 		var local_ts = float(data.get("timestamp", 0)) if not data.is_empty() else 0.0
-		if cloud_ts > local_ts:
+		if cloud_ts > local_ts and not bool(data.get("cloud_sync_pending", false)):
 			data = _cloud_save_data
 
 	if data.is_empty():
@@ -181,7 +191,9 @@ func promote_guest_to_account() -> void:
 	var guest_data = _read_json(GUEST_SAVE_FILE)
 	if not guest_data.is_empty():
 		guest_data["api_username"] = ApiManager.get_username()
+		guest_data["cloud_sync_pending"] = true
 		_write_json(_get_account_save_path(), guest_data)
+		emit_signal("cloud_sync_status_changed", true)
 
 		# Restore CharacterData from the guest save WITHOUT changing scenes.
 		# The login screen will navigate to main_menu on its own.
@@ -250,20 +262,45 @@ func _on_save_downloaded(success: bool, data: Dictionary):
 		print("SaveManager: Cloud save found (timestamp: %s)" % _cloud_save_data.get("timestamp", "?"))
 	else:
 		_cloud_save_data = {}
+	var local_data := _read_json(_get_save_path())
+	if ApiManager.is_logged_in() and bool(local_data.get("cloud_sync_pending", false)):
+		ApiManager.upload_save(local_data)
 	emit_signal("cloud_save_checked", not _cloud_save_data.is_empty())
 
 func _on_save_uploaded(success: bool, message: String) -> void:
 	_finish_blocking_save_overlay()
 	if success:
 		print("SaveManager: Cloud sync completed.")
+		_set_local_cloud_sync_pending(false)
 		if _waiting_for_save_upload:
 			_waiting_for_save_upload = false
 			emit_signal("save_completed", true, "Game saved!")
 	else:
 		push_warning("SaveManager: Local save completed, but cloud sync failed: " + message)
+		if ApiManager.is_logged_in():
+			_set_local_cloud_sync_pending(true)
 		if _waiting_for_save_upload:
 			_waiting_for_save_upload = false
 			emit_signal("save_completed", false, "Game saved on this device, but online progress did not update. " + message)
+
+
+func has_pending_cloud_sync() -> bool:
+	if not ApiManager.is_logged_in():
+		return false
+	var data := _read_json(_get_save_path())
+	return bool(data.get("cloud_sync_pending", false))
+
+
+func _set_local_cloud_sync_pending(pending: bool) -> void:
+	if not ApiManager.is_logged_in():
+		return
+	var path := _get_save_path()
+	var data := _read_json(path)
+	if data.is_empty():
+		return
+	data["cloud_sync_pending"] = pending
+	_write_json(path, data)
+	emit_signal("cloud_sync_status_changed", pending)
 
 func _show_blocking_save_overlay(message: String) -> void:
 	if _blocking_save_overlay and is_instance_valid(_blocking_save_overlay):
@@ -501,9 +538,26 @@ func save_junior_dev_state() -> void:
 		"endgame_last_pr_day": cd.endgame_last_pr_day,
 		"endgame_last_warmup_day": cd.endgame_last_warmup_day,
 		"endgame_espresso_active": cd.endgame_espresso_active,
+		"activity_summaries": cd.activity_summaries.duplicate(true),
 		"inventory": inv_items
 	}
 	_write_json(_get_junior_dev_save_path(), payload)
+	# Keep the DLC activity summary synced without changing the main-story scene save.
+	if ApiManager.is_logged_in():
+		var cloud_payload := _read_json(_get_save_path())
+		if not cloud_payload.is_empty():
+			cloud_payload["activity_summaries"] = cd.activity_summaries.duplicate(true)
+			cloud_payload["dlc_progress"] = {
+				"shifts_completed": cd.endgame_shifts_completed,
+				"modules_cleared": cd.endgame_modules_cleared.duplicate(),
+				"promotion_rank": cd.endgame_promotion_rank,
+				"shift_day": cd.endgame_shift_day,
+			}
+			cloud_payload["timestamp"] = Time.get_unix_time_from_system()
+			cloud_payload["cloud_sync_pending"] = true
+			_write_json(_get_save_path(), cloud_payload)
+			emit_signal("cloud_sync_status_changed", true)
+			ApiManager.upload_save(cloud_payload)
 
 func load_junior_dev_session() -> bool:
 	var cd := get_node_or_null("/root/CharacterData")
@@ -535,6 +589,9 @@ func load_junior_dev_session() -> bool:
 		cd.endgame_last_pr_day = int(data.get("endgame_last_pr_day", 0))
 		cd.endgame_last_warmup_day = int(data.get("endgame_last_warmup_day", 0))
 		cd.endgame_espresso_active = bool(data.get("endgame_espresso_active", false))
+		var saved_activities = data.get("activity_summaries", [])
+		if saved_activities is Array and cd.has_method("merge_activity_summaries"):
+			cd.merge_activity_summaries(saved_activities)
 	var inv := get_node_or_null("/root/InventoryManager")
 	if inv and inv.has_method("clear"):
 		inv.clear()

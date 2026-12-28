@@ -18,6 +18,9 @@ func interact():
 	# Play door open animation
 	is_animating = true
 	has_interacted = true
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if audio_manager and audio_manager.has_method("play_sfx"):
+		audio_manager.play_sfx("classic_door_open", -5.0)
 	anim_sprite.play("open_animation")
 
 	# Wait for the animation to finish (one loop)
@@ -42,6 +45,8 @@ func interact():
 
 	# Trigger the scene transition
 	if target_scene != "":
+		if audio_manager and target_scene.contains("internet_cafe_map_cutscene.tscn"):
+			audio_manager.play_sfx("door_chime", -6.0)
 		var scene_transition = get_node("/root/SceneTransition")
 		if scene_transition:
 			scene_transition.transition_to_scene(target_scene, spawn_position, entry_direction)

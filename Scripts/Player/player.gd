@@ -23,6 +23,7 @@ var can_interact: bool = false
 var can_move: bool = true
 var is_sitting: bool = false
 var block_ui_input: bool = false  # Set true during IDE/teaching to block E (inventory) and X (laptop)
+var _active_footstep_key: String = ""
 
 func _ready():
 	add_to_group("player")
@@ -52,10 +53,12 @@ func _ready():
 func _physics_process(delta):
 	# When sitting, freeze completely — no movement, no animation changes
 	if is_sitting:
+		_set_footsteps_playing(false)
 		velocity = Vector2.ZERO
 		return
 
 	if not can_move:
+		_set_footsteps_playing(false)
 		velocity = velocity.lerp(Vector2.ZERO, DECELERATION * delta)
 		move_and_slide()
 		play_idle_animation(current_dir)
@@ -107,9 +110,28 @@ func _physics_process(delta):
 	# --- Move and animate ---
 	move_and_slide()
 	if velocity.length() < 5.0:
+		_set_footsteps_playing(false)
 		play_idle_animation(current_dir)
 	else:
 		play_walk_animation(current_dir)
+		var scene_path := String(get_tree().current_scene.scene_file_path) if get_tree().current_scene else ""
+		var footstep_key := "footstep_tiles" if scene_path.contains("/Ch3/") else "walking"
+		if _active_footstep_key != footstep_key:
+			_set_footsteps_playing(false)
+			_active_footstep_key = footstep_key
+		_set_footsteps_playing(true)
+
+func _set_footsteps_playing(playing: bool) -> void:
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if audio_manager == null or not audio_manager.has_method("set_loop_sfx"):
+		return
+	if _active_footstep_key != "":
+		audio_manager.set_loop_sfx(_active_footstep_key, playing, -8.0)
+	if not playing:
+		_active_footstep_key = ""
+
+func _exit_tree() -> void:
+	_set_footsteps_playing(false)
 
 # Map diagonal directions to cardinal directions for animation
 func get_animation_direction(direction: String) -> String:

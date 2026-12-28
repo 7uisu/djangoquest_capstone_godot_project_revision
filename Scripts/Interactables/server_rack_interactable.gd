@@ -54,6 +54,9 @@ func interact() -> void:
 		return
 
 	server_console_interacted.emit(is_in_emergency)
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if is_in_emergency and not is_resolved and audio_manager and audio_manager.has_method("play_sfx"):
+		audio_manager.play_sfx("emergency_beep", -5.0, 1.0, 1.0)
 
 	if anim_sprite and anim_sprite.sprite_frames:
 		if is_in_emergency and not is_resolved:
@@ -65,12 +68,20 @@ func interact() -> void:
 
 
 func trigger_emergency_state(emergency: bool) -> void:
+	var was_in_emergency := is_in_emergency and not is_resolved
 	is_in_emergency = emergency
 	is_resolved = not emergency
 	_update_animation_state()
 	if emergency:
+		if not was_in_emergency:
+			var audio_manager := get_node_or_null("/root/AudioManager")
+			if audio_manager and audio_manager.has_method("set_loop_sfx"):
+				audio_manager.set_loop_sfx("alarm_pulse", true, -10.0)
 		interaction_text = "[F] Triage Critical Error!"
 	else:
+		var audio_manager := get_node_or_null("/root/AudioManager")
+		if audio_manager and audio_manager.has_method("set_loop_sfx"):
+			audio_manager.set_loop_sfx("alarm_pulse", false)
 		interaction_text = "[F] Access Server Console"
 	if player_is_inside:
 		_show_label()
@@ -79,10 +90,19 @@ func trigger_emergency_state(emergency: bool) -> void:
 func resolve_emergency() -> void:
 	is_in_emergency = false
 	is_resolved = true
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if audio_manager and audio_manager.has_method("set_loop_sfx"):
+		audio_manager.set_loop_sfx("alarm_pulse", false)
 	_update_animation_state()
 	migration_executed.emit()
 	interaction_text = "[F] Check Server Health (200 OK)"
 	_show_feedback("HTTP 200 OK — Production Restored", Color(0.4, 1.0, 0.5, 1.0))
+
+
+func _exit_tree() -> void:
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if audio_manager and audio_manager.has_method("set_loop_sfx"):
+		audio_manager.set_loop_sfx("alarm_pulse", false)
 
 
 func _update_animation_state() -> void:

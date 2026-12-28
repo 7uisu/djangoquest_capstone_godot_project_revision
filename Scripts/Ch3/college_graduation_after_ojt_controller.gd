@@ -319,6 +319,9 @@ func _run_ceremony() -> void:
 		{"name": "Professor Elena", "text": "Alright, everyone look here and smile! Three... two... one..."},
 		{"name": "Professor Elena", "text": "Cheese!"},
 	])
+	var celebration_audio := get_node_or_null("/root/AudioManager")
+	if celebration_audio and celebration_audio.has_method("play_sfx"):
+		celebration_audio.play_sfx("high_five", -7.0)
 
 	# --- PHASE 9: Group photo placeholder cutscene (uses dialogue_box) ---
 	await _fade_to_black(0.5)
@@ -329,6 +332,9 @@ func _run_ceremony() -> void:
 	_overlay_title.modulate.a = 1.0
 	_overlay_body.modulate.a  = 1.0
 	_overlay_layer.visible = true
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if audio_manager and audio_manager.has_method("play_sfx"):
+		audio_manager.play_sfx("credits_swell", -12.0, 1.0, 0.0, 9.0)
 
 	# Fade in to placeholder card (eliminates black screen)
 	await _fade_from_black(0.5)

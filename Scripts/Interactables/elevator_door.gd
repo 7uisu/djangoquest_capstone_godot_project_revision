@@ -92,6 +92,9 @@ func interact():
 
 	# Play door open animation
 	is_animating = true
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if audio_manager and audio_manager.has_method("play_sfx"):
+		audio_manager.play_sfx("door_slide_open", -6.0)
 	anim_sprite.play("open_animation")
 
 	# Wait for the animation to finish (one loop)
@@ -154,6 +157,9 @@ func _on_cancelled():
 	# Close the door back
 	if is_door_open:
 		is_animating = true
+		var audio_manager := get_node_or_null("/root/AudioManager")
+		if audio_manager and audio_manager.has_method("play_sfx"):
+			audio_manager.play_sfx("door_close", -6.0)
 		anim_sprite.play("close_animation")
 		await anim_sprite.animation_looped
 		is_animating = false

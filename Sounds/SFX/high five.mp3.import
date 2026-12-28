@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://tllwc8c32m2r"
+path="res://.godot/imported/high five.mp3-c6762a6b5577473331cd0c083dda4c89.mp3str"
+
+[deps]
+
+source_file="res://Sounds/SFX/high five.mp3"
+dest_files=["res://.godot/imported/high five.mp3-c6762a6b5577473331cd0c083dda4c89.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

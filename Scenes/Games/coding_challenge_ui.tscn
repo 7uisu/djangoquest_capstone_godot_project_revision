@@ -4,6 +4,7 @@
 [ext_resource type="AudioStream" path="res://Sounds/UI SFX/UIClick_BLEEOOP_Keypad_Click.wav" id="2_keypad_sfx"]
 [ext_resource type="AudioStream" path="res://Sounds/UI SFX/UIClick_BLEEOOP_Mouse_Click.wav" id="3_mouse_sfx"]
 [ext_resource type="FontFile" path="res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf" id="4_font"]
+[ext_resource type="AudioStream" path="res://Sounds/SFX/computer error alert.mp3" id="5_error_sfx"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mission_panel"]
 content_margin_left = 12.0
@@ -699,6 +700,8 @@ text = "Continue"
 [node name="CorrectSFX" type="AudioStreamPlayer" parent="." unique_id=2048610809]
 
 [node name="WrongSFX" type="AudioStreamPlayer" parent="." unique_id=1732516016]
+stream = ExtResource("5_error_sfx")
+volume_db = -5.0
 
 [node name="KeypadSFX" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("2_keypad_sfx")

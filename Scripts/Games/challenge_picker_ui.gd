@@ -185,6 +185,7 @@ func _launch_challenge(challenge: Dictionary):
 	# Hide picker, show IDE
 	visible = false
 	var ide = ChallengeScene.instantiate()
+	ide.activity_mode = "learning"
 	ide.music_track_override = _get_topic_music_track(current_topic, challenge)
 	ide.challenge_completed.connect(_on_challenge_done)
 	get_tree().root.add_child(ide)

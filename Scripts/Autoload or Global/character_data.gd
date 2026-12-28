@@ -56,6 +56,8 @@ var ch3_receptionist_talked: bool = false
 var ch3_interview_passed: bool = false
 var ch3_has_green_badge: bool = false
 var ch3_has_blue_badge: bool = false
+var story_mode_completed: bool = false
+var story_mode_completed_at: String = ""
 
 # ─── Student Application Sequence Tracking ───────────────────────────────────
 # Per-professor: how many of the 5 students (4 regular + 1 mini-boss) are done
@@ -231,6 +233,7 @@ var picked_up_items: Array = []
 
 # Achievements unlocked (list of achievement key strings, synced from server)
 var unlocked_achievements: Array = []
+var activity_summaries: Array[Dictionary] = []
 
 # Runtime-only Developer Mode toggles (unlocked via Ctrl+Shift+D on Main Menu)
 var dev_mode_unlocked: bool = false
@@ -380,6 +383,8 @@ func reset_data():
 	ch3_interview_passed = false
 	ch3_has_green_badge = false
 	ch3_has_blue_badge = false
+	story_mode_completed = false
+	story_mode_completed_at = ""
 	# Grade / Retake tracking reset
 	for prefix in ["y1s1", "y1s2", "y2s1", "y2s2", "y3s1", "y3s2", "y3mid"]:
 		set("ch2_%s_retake_count" % prefix, 0)
@@ -405,6 +410,7 @@ func reset_data():
 	student_seq_names = []
 	student_seq_completed_indices = []
 	student_retakes = {}
+	activity_summaries = []
 	used_item_in_college = false
 	# Thesis Defense reset
 	thesis_panelist_progress = 0
@@ -424,6 +430,62 @@ func set_all_data(name: String, gender: String, ul1: bool, ul2: bool, ul3: bool,
 	selected_gender = gender
 	unlocked_levels = [ul1, ul2, ul3, ul4]
 	unlocked_books_and_minigames = [ubam1, ubam2, ubam3, ubam4]
+
+func record_activity_summary(activity_id: String, mode: String, outcome: String, attempts: int, hints: int) -> void:
+	if activity_id.is_empty() or mode not in ["story", "learning", "dlc"] or outcome not in ["completed", "failed", "abandoned"]:
+		return
+	var index := -1
+	for i in range(activity_summaries.size()):
+		var existing: Dictionary = activity_summaries[i]
+		if str(existing.get("activity_id", "")) == activity_id and str(existing.get("mode", "")) == mode:
+			index = i
+			break
+	var old: Dictionary = activity_summaries[index] if index >= 0 else {}
+	var now := Time.get_datetime_string_from_system(true)
+	var entry := {
+		"activity_id": activity_id,
+		"mode": mode,
+		"status": ("completed" if str(old.get("status", "")) == "completed" or outcome == "completed" else outcome),
+		"attempt_count": int(old.get("attempt_count", 0)) + max(0, attempts),
+		"hints_requested": int(old.get("hints_requested", 0)) + max(0, hints),
+		"updated_at": now,
+		"completed_at": (now if outcome == "completed" else str(old.get("completed_at", ""))),
+	}
+	if index >= 0:
+		activity_summaries[index] = entry
+	else:
+		activity_summaries.append(entry)
+	while activity_summaries.size() > 200:
+		activity_summaries.pop_front()
+
+func merge_activity_summaries(saved_entries: Array) -> void:
+	for saved in saved_entries:
+		if not saved is Dictionary:
+			continue
+		var match_index := -1
+		for i in range(activity_summaries.size()):
+			var current: Dictionary = activity_summaries[i]
+			if current.get("activity_id", "") == saved.get("activity_id", "") and current.get("mode", "") == saved.get("mode", ""):
+				match_index = i
+				break
+		if match_index < 0:
+			activity_summaries.append(saved.duplicate(true))
+			continue
+		var merged: Dictionary = activity_summaries[match_index].duplicate(true)
+		var saved_updated := str(saved.get("updated_at", ""))
+		var current_updated := str(merged.get("updated_at", ""))
+		if saved_updated >= current_updated:
+			merged["status"] = saved.get("status", merged.get("status", "abandoned"))
+			merged["updated_at"] = saved_updated
+		merged["attempt_count"] = max(int(merged.get("attempt_count", 0)), int(saved.get("attempt_count", 0)))
+		merged["hints_requested"] = max(int(merged.get("hints_requested", 0)), int(saved.get("hints_requested", 0)))
+		if str(merged.get("status", "")) == "completed" or str(saved.get("status", "")) == "completed":
+			merged["status"] = "completed"
+			if str(saved.get("completed_at", "")) != "":
+				merged["completed_at"] = saved.get("completed_at")
+		activity_summaries[match_index] = merged
+	while activity_summaries.size() > 200:
+		activity_summaries.pop_front()
 
 # ─── Save / Load helpers ────────────────────────────────────────────────────
 
@@ -480,6 +542,15 @@ func to_save_dict() -> Dictionary:
 		"ch3_interview_passed": ch3_interview_passed,
 		"ch3_has_green_badge": ch3_has_green_badge,
 		"ch3_has_blue_badge": ch3_has_blue_badge,
+		"story_mode_completed": story_mode_completed,
+		"story_mode_completed_at": story_mode_completed_at,
+		"activity_summaries": activity_summaries,
+		"dlc_progress": {
+			"shifts_completed": endgame_shifts_completed,
+			"modules_cleared": endgame_modules_cleared.duplicate(),
+			"promotion_rank": endgame_promotion_rank,
+			"shift_day": endgame_shift_day,
+		},
 	}
 	for prefix in ["y1s1", "y1s2", "y2s1", "y2s2", "y3s1", "y3s2", "y3mid"]:
 		for suffix in ["retake_count", "wrong_attempts", "hints_used", "final_grade",
@@ -548,6 +619,22 @@ func from_save_dict(data: Dictionary):
 	player_name = data.get("player_name", "")
 	selected_gender = data.get("selected_gender", "")
 	api_username = data.get("api_username", "")
+	activity_summaries.clear()
+	var saved_activities = data.get("activity_summaries", [])
+	if saved_activities is Array:
+		for item in saved_activities:
+			if item is Dictionary:
+				activity_summaries.append(item.duplicate(true))
+	while activity_summaries.size() > 200:
+		activity_summaries.pop_front()
+	var dlc_progress = data.get("dlc_progress", {})
+	if dlc_progress is Dictionary:
+		endgame_shifts_completed = int(dlc_progress.get("shifts_completed", endgame_shifts_completed))
+		var loaded_modules = dlc_progress.get("modules_cleared", endgame_modules_cleared)
+		if loaded_modules is Array:
+			endgame_modules_cleared = loaded_modules.duplicate()
+		endgame_promotion_rank = str(dlc_progress.get("promotion_rank", endgame_promotion_rank))
+		endgame_shift_day = int(dlc_progress.get("shift_day", endgame_shift_day))
 	has_seen_tutorial = data.get("has_seen_tutorial", false)
 	has_seen_learning_mode_intro = data.get("has_seen_learning_mode_intro", false)
 	has_seen_controls_tutorial = data.get("has_seen_controls_tutorial", false)
@@ -595,6 +682,8 @@ func from_save_dict(data: Dictionary):
 	ch3_interview_passed = data.get("ch3_interview_passed", false)
 	ch3_has_green_badge = data.get("ch3_has_green_badge", false)
 	ch3_has_blue_badge = data.get("ch3_has_blue_badge", false)
+	story_mode_completed = data.get("story_mode_completed", false)
+	story_mode_completed_at = str(data.get("story_mode_completed_at", ""))
 	# Grade / Retake tracking
 	for prefix in ["y1s1", "y1s2", "y2s1", "y2s2", "y3s1", "y3s2", "y3mid"]:
 		set("ch2_%s_retake_count" % prefix, int(data.get("ch2_%s_retake_count" % prefix, 0)))

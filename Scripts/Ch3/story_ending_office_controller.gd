@@ -308,6 +308,9 @@ func _run_ending_sequence() -> void:
 	var kendra_pos := kendra.global_position if is_instance_valid(kendra) else Vector2(607.0, 297.0)
 	cam_pan.tween_property(cutscene_camera, "global_position", kendra_pos + Vector2(0.0, 20.0), 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if audio_manager and audio_manager.has_method("play_sfx"):
+		audio_manager.play_sfx("gentle_knock", -7.0)
 	_open_sliding_door(entrance_door)
 
 	# Parallel walk: Player to (695, 241) while New Recruit walks (607, 584) -> (607, 387)
@@ -417,7 +420,13 @@ func _run_ending_sequence() -> void:
 	var sm := get_node_or_null("/root/SaveManager")
 	if sm and sm.has_method("unlock_junior_dev_mode"):
 		sm.unlock_junior_dev_mode()
+	if c_data:
+		c_data.story_mode_completed = true
+		if c_data.story_mode_completed_at.is_empty():
+			c_data.story_mode_completed_at = Time.get_datetime_string_from_system(true)
 	var main_menu_path := "res://Scenes/UI/main_menu.tscn"
+	if sm and sm.has_method("save_game"):
+		sm.save_game(false, "Saving progress...", main_menu_path)
 	scene_trans = get_node_or_null("/root/SceneTransition")
 	if scene_trans and scene_trans.has_method("transition_to_scene"):
 		scene_trans.transition_to_scene(main_menu_path, Vector2.ZERO, "none", 0.8, 0.8)

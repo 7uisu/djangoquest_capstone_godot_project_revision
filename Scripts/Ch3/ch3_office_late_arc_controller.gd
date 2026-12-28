@@ -1589,6 +1589,9 @@ func _chapter_14_epilogue(npc: Node2D) -> void:
 	_hide_walk_hud()
 	if player:
 		player.can_move = false
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if audio_manager and audio_manager.has_method("play_sfx"):
+		audio_manager.play_sfx("papers_rustle", -9.0)
 
 	# Dialogue with Ivana debriefing in her office
 	await _play_bubble(npc, [
@@ -1600,6 +1603,8 @@ func _chapter_14_epilogue(npc: Node2D) -> void:
 	])
 
 	# Cutscene card transitioning from office debrief to graduation rites
+	if audio_manager and audio_manager.has_method("play_sfx"):
+		audio_manager.play_sfx("pen_signing", -11.0, 1.0, 0.0, 2.0)
 	await _show_story_cutscene("Chapter 14 — CUT_09A: Completion of OJT & University Exit",
 		"[ART PLACEHOLDER — OJT Completion Certificate & Offer]\n\nSetting: Lead's Office, sun streaming through floor-to-ceiling glass.\n\nIvana hands over the sealed certificate confirming 300 completed internship hours alongside an official Junior Developer employment offer from DJQ Corp.\n\nPlayer holds both documents. Outside, the campus auditorium prepares for commencement exercises.",
 		[
@@ -1608,6 +1613,8 @@ func _chapter_14_epilogue(npc: Node2D) -> void:
 			{"name": "Player", "text": "Understood. I'll finish graduation rites and report back ready to build."}
 		]
 	)
+	if audio_manager and audio_manager.has_method("play_sfx"):
+		audio_manager.play_sfx("seal_stamp", -8.0)
 
 	# Smooth transition to graduation ceremony scene
 	var graduation_scene_path := "res://Scenes/Ch3/Cutscenes/college_graduation_after_ojt_scene.tscn"

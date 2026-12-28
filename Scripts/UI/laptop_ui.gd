@@ -62,6 +62,9 @@ var _open_tween: Tween = null
 
 
 func open():
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if audio_manager and audio_manager.has_method("play_sfx"):
+		audio_manager.play_sfx("hard_drive_start", -8.0, 1.0, 0.0, 3.0)
 	is_open = true
 	visible = true
 	get_tree().paused = true
@@ -2788,6 +2791,7 @@ const ALL_ACHIEVEMENTS = [
 	{"key": "challenge_25", "name": "💎 Code Legend", "desc": "25+ challenges completed", "unlock": "Complete at least 25 coding challenges."},
 	{"key": "community_helper", "name": "🤝 Community Helper", "desc": "Helped 15+ students", "unlock": "Help at least 15 student NPCs."},
 	{"key": "full_clear", "name": "🏆 100% Complete", "desc": "100% story progress", "unlock": "Complete the main story, professor courses, students, thesis, and major progress goals."},
+	{"key": "dlc_all_modules", "name": "DLC Graduate", "desc": "Cleared all five DLC modules", "unlock": "Clear all five Junior Web Developer modules."},
 ]
 
 var _achievements_grid: GridContainer

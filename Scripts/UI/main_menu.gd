@@ -66,6 +66,8 @@ func _ready():
 	# ── Set up Continue button ────────────────────────────────────────
 	var sm = get_node_or_null("/root/SaveManager")
 	if sm:
+		if not sm.cloud_sync_status_changed.is_connected(_on_cloud_sync_status_changed):
+			sm.cloud_sync_status_changed.connect(_on_cloud_sync_status_changed)
 		# Check for cloud save (async) if logged in
 		if is_logged_in:
 			continue_button.text = "Checking Account Save..."
@@ -92,6 +94,7 @@ func _ready():
 func _on_cloud_save_checked(_has_cloud: bool):
 	_hide_loading()
 	var sm = get_node_or_null("/root/SaveManager")
+	_update_account_status_label(ApiManager.is_logged_in())
 	if sm and sm.has_save():
 		continue_button.disabled = false
 		var summary = sm.get_save_summary()
@@ -108,11 +111,18 @@ func _update_account_status_label(is_logged_in: bool) -> void:
 		var username = ApiManager.get_username()
 		if username == "":
 			username = "account"
-		account_status_label.text = "Signed in as %s | saves sync online" % username
-		account_status_label.add_theme_color_override("font_color", Color(0.62, 0.92, 0.72))
+		var sm = get_node_or_null("/root/SaveManager")
+		var pending = sm and sm.has_method("has_pending_cloud_sync") and sm.has_pending_cloud_sync()
+		var has_cloud_save = sm and sm.has_method("has_confirmed_cloud_save") and sm.has_confirmed_cloud_save()
+		var sync_summary = "progress waiting to sync" if pending else ("server save confirmed" if has_cloud_save else "cloud save status not confirmed")
+		account_status_label.text = "Signed in as %s | %s" % [username, sync_summary]
+		account_status_label.add_theme_color_override("font_color", Color(1.0, 0.78, 0.4) if pending else Color(0.62, 0.92, 0.72))
 	else:
 		account_status_label.text = "Guest mode | saves stay on this laptop"
 		account_status_label.add_theme_color_override("font_color", Color(0.72, 0.76, 0.88))
+
+func _on_cloud_sync_status_changed(_pending: bool) -> void:
+	_update_account_status_label(ApiManager.is_logged_in())
 
 func _show_loading(message: String) -> void:
 	if _loading_overlay and is_instance_valid(_loading_overlay):

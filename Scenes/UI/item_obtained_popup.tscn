@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/Autoload or Global/item_obtained_popup.gd" id="1_popup"]
-[ext_resource type="AudioStream" path="res://Sounds/UI SFX/UIClick_BLEEOOP_Keypad_Click.wav" id="2_fanfare"]
+[ext_resource type="AudioStream" path="res://Sounds/SFX/item fanfare.mp3" id="2_fanfare"]
 [ext_resource type="FontFile" uid="uid://d2st8v7vx3p07" path="res://Textures/Fonts/CyberpunkCraftpixPixel.otf" id="3_font_title"]
 [ext_resource type="FontFile" uid="uid://dywjttgy6mph5" path="res://Textures/Fonts/Pixelify_Sans/PixelifySans-VariableFont_wght.ttf" id="4_font_body"]
 

@@ -52,11 +52,17 @@ var hide_close_button: bool = false  # when true, prevent closing (NPC challenge
 var is_student_sequence: bool = false # explicitly for the rapid-fire NPC loop
 var office_gethub_enabled: bool = false
 var music_track_override: String = ""
+var activity_mode: String = "story"
 @export var show_pre_ide_intro: bool = true
 @export var show_laptop_transition: bool = true
 var skip_laptop_transition: bool = false
 
 var _attempts: int = 0  # tracks incorrect submissions
+var _activity_attempt_count: int = 0
+var _activity_hints_count: int = 0
+var _activity_recorded: bool = false
+var _activity_reported_attempts: int = 0
+var _activity_reported_hints: int = 0
 var _terminal_shell: PanelContainer = null
 var _terminal_history_rtl: RichTextLabel = null
 var _terminal_prompt_lbl: Label = null
@@ -84,6 +90,7 @@ var _guided_steps: Array[Dictionary] = []
 var _guided_step_rows: Array[Control] = []
 var _guided_completed: Array[bool] = []
 var _guided_action_history: Dictionary = {}
+var _typing_sfx_timer: Timer
 
 # ─── Node References ─────────────────────────────────────────────────────────
 # Screens
@@ -223,6 +230,12 @@ const CSS_PROPERTIES = ["color", "background-color", "font-size", "text-align",
 # ─── Lifecycle ───────────────────────────────────────────────────────────────
 
 func _ready():
+	_typing_sfx_timer = Timer.new()
+	_typing_sfx_timer.one_shot = true
+	_typing_sfx_timer.wait_time = 0.75
+	_typing_sfx_timer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_typing_sfx_timer)
+	_typing_sfx_timer.timeout.connect(_stop_typing_sfx)
 	# Apply custom pixel font
 	var custom_font = preload("res://Textures/Fonts/Pixelify_Sans/static/PixelifySans-Regular.ttf")
 	var custom_theme = Theme.new()
@@ -248,7 +261,7 @@ func _ready():
 
 	# Ensure SFX streams are loaded
 	keypad_sfx.stream = preload("res://Sounds/UI SFX/UIClick_BLEEOOP_Keypad_Click.wav")
-	mouse_click_sfx.stream = preload("res://Sounds/UI SFX/UIClick_BLEEOOP_Mouse_Click.wav")
+	mouse_click_sfx.stream = preload("res://Sounds/SFX/mouse clicking.mp3")
 	mouse_click_sfx.volume_db = -6.0
 	keypad_sfx.volume_db = -8.0
 
@@ -370,11 +383,19 @@ func load_challenge(challenge: Dictionary) -> void:
 	] or (_terminal_venv_active and challenge_data.get("topic", "") in ["python", "django"]):
 		challenge_data["venv_active"] = true
 	current_challenge = challenge_data
+	activity_mode = str(challenge_data.get("activity_mode", activity_mode))
+	if activity_mode not in ["story", "learning", "dlc"]:
+		activity_mode = "story"
 	_play_challenge_music(current_challenge)
 	is_completed = false
 	selected_option = -1
 	_attempts = 0
 	_free_hints_revealed = 0
+	_activity_attempt_count = 0
+	_activity_hints_count = 0
+	_activity_recorded = false
+	_activity_reported_attempts = 0
+	_activity_reported_hints = 0
 	MAX_FREE_HINTS = 3
 	var _cd = get_node_or_null("/root/CharacterData")
 	if _cd and bool(_cd.get("endgame_shift_active")):
@@ -739,6 +760,7 @@ func _show_next_guided_step_hint(button: Button, step_hints: Array) -> void:
 	hint_label.visible = true
 	revealed += 1
 	button.set_meta("revealed_hint_count", revealed)
+	_activity_hints_count += 1
 	hint_used.emit()
 	if revealed < step_hints.size():
 		button.text = "Show stronger hint (%d/%d)" % [revealed + 1, step_hints.size()]
@@ -1720,6 +1742,7 @@ func _on_run_pressed():
 
 	# Play mouse click
 	_play_click()
+	_activity_attempt_count += 1
 
 	# Handle free-type or terminal mode
 	if is_terminal:
@@ -1993,6 +2016,7 @@ func _on_reveal_hint_pressed():
 	var total = min(hints_array.size(), MAX_FREE_HINTS)
 	if _free_hints_revealed < total:
 		_free_hints_revealed += 1
+		_activity_hints_count += 1
 		emit_signal("hint_used")
 	_update_overflow_button_label()
 	_show_overflow_stack()
@@ -2048,18 +2072,35 @@ func _strip_code_comments(code: String, language: String) -> String:
 
 func _on_free_type_changed():
 	# Enable run button when player has typed something (legacy TextEdit)
+	_refresh_typing_sfx()
 	if (is_free_type or is_terminal) and not is_completed:
 		run_button.disabled = free_type_edit.text.strip_edges() == ""
 	_evaluate_active_step()
 
 func _on_code_edit_changed():
 	# Enable run button when player has typed something (CodeEdit)
+	_refresh_typing_sfx()
 	if (is_free_type or is_terminal) and not is_completed:
 		if _active_file_name != "":
 			_file_buffers[_active_file_name] = code_edit.text
 		run_button.disabled = code_edit.text.strip_edges() == ""
 		_refresh_custom_browser_preview()
 	_evaluate_active_step()
+
+func _refresh_typing_sfx() -> void:
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if audio_manager and audio_manager.has_method("set_loop_sfx"):
+		audio_manager.set_loop_sfx("keyboard_typing", true, -17.0)
+	if _typing_sfx_timer:
+		_typing_sfx_timer.start()
+
+func _stop_typing_sfx() -> void:
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if audio_manager and audio_manager.has_method("set_loop_sfx"):
+		audio_manager.set_loop_sfx("keyboard_typing", false)
+
+func _exit_tree() -> void:
+	_stop_typing_sfx()
 
 
 func _refresh_custom_browser_preview() -> void:
@@ -2074,7 +2115,9 @@ func _refresh_custom_browser_preview() -> void:
 	browser_preview.text = preview_text
 
 func _on_close_pressed():
+	_stop_typing_sfx()
 	_play_click()
+	_record_activity_summary("abandoned")
 	emit_signal("challenge_completed", false, current_challenge.get("id", ""))
 	queue_free()
 
@@ -2108,7 +2151,21 @@ func _on_continue_pressed():
 
 # ─── Results ─────────────────────────────────────────────────────────────────
 
+func _record_activity_summary(outcome: String) -> void:
+	if _activity_recorded and outcome == "abandoned":
+		return
+	_activity_recorded = outcome in ["completed", "abandoned"]
+	var data := get_node_or_null("/root/CharacterData")
+	if data and data.has_method("record_activity_summary"):
+		data.record_activity_summary(str(current_challenge.get("id", "")), activity_mode, outcome, _activity_attempt_count - _activity_reported_attempts, _activity_hints_count - _activity_reported_hints)
+		_activity_reported_attempts = _activity_attempt_count
+		_activity_reported_hints = _activity_hints_count
+		var save_manager := get_node_or_null("/root/SaveManager")
+		if save_manager and save_manager.has_method("save_game"):
+			save_manager.call_deferred("save_game")
+
 func _show_results(success: bool):
+	_record_activity_summary("completed" if success else "failed")
 	# Always show results on the IDE, never the browser
 	_switch_to_ide_instant()
 	if success and str(current_challenge.get("id", "")) == "view_activate_venv":

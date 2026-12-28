@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dg1aijp4dait5"
+path="res://.godot/imported/alarm pulse.mp3-a3b73e556edd5ef7faa10fcdbcdae7fb.mp3str"
+
+[deps]
+
+source_file="res://Sounds/SFX/alarm pulse.mp3"
+dest_files=["res://.godot/imported/alarm pulse.mp3-a3b73e556edd5ef7faa10fcdbcdae7fb.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

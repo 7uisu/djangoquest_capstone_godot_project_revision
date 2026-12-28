@@ -44,6 +44,8 @@ func logout():
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_load_saved_token()
+	if is_logged_in():
+		call_deferred("report_game_opened")
 
 # ─── Login ───────────────────────────────────────────────────────────────────
 
@@ -78,10 +80,38 @@ func _on_login_response(result: int, response_code: int, _headers: PackedStringA
 		_refresh_token = json.get("refresh", "")
 		_username = json.get("username", "")
 		_save_token()
+		report_game_opened()
 		emit_signal("login_completed", true, "Welcome, %s!" % _username)
 	else:
 		var detail = json.get("detail", "Login failed.")
 		emit_signal("login_completed", false, detail)
+
+func report_game_opened(allow_refresh: bool = true) -> void:
+	if not is_logged_in():
+		return
+	var http := HTTPRequest.new()
+	http.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(http)
+	http.request_completed.connect(_on_game_session_open_response.bind(http, allow_refresh))
+	var headers := ["Authorization: Bearer %s" % _access_token]
+	var error := http.request(BASE_URL + "/api/game/session-open/", headers, HTTPClient.METHOD_POST)
+	if error != OK:
+		http.queue_free()
+		print("ApiManager: Could not report game session start.")
+
+func _on_game_session_open_response(result: int, response_code: int, _headers: PackedStringArray, _body: PackedByteArray, http: HTTPRequest, allow_refresh: bool) -> void:
+	http.queue_free()
+	if result != HTTPRequest.RESULT_SUCCESS:
+		print("ApiManager: Game session start could not reach the server.")
+		return
+	if response_code == 401 and allow_refresh:
+		_refresh_access_token(func(success: bool):
+			if success:
+				report_game_opened(false)
+		)
+		return
+	if response_code == 200:
+		print("ApiManager: Game session start reported.")
 
 # ─── Enroll ──────────────────────────────────────────────────────────────────
 
@@ -212,6 +242,9 @@ func upload_save(save_data: Dictionary, allow_refresh: bool = true):
 
 	_upload_in_progress = true
 	var upload_data = save_data.duplicate(true)
+	# This flag is local-only; the website infers possible staleness from the
+	# server's last successful save timestamp instead of trusting client state.
+	upload_data.erase("cloud_sync_pending")
 
 	var http = HTTPRequest.new()
 	http.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -295,6 +328,11 @@ func _finish_upload_save(result: int, response_code: int, body: PackedByteArray,
 
 	if response_code == 200:
 		print("ApiManager: Save uploaded successfully.")
+		var save_response = JSON.parse_string(response_text)
+		var canonical_achievements = save_response.get("unlocked_achievements", []) if save_response is Dictionary else []
+		var character_data = get_node_or_null("/root/CharacterData")
+		if character_data and canonical_achievements is Array:
+			character_data.unlocked_achievements = canonical_achievements.duplicate()
 		if _start_queued_save_upload():
 			return
 		emit_signal("save_uploaded", true, "Save synced to cloud.")

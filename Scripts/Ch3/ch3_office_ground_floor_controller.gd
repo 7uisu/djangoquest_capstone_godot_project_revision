@@ -1958,9 +1958,14 @@ func _play_acceptance_placeholder() -> void:
 	await _play_frame("CUT_04B", 1, "Chapter 4 — CUT_04B: Midnight Acceptance Email", "Player lies awake in bed in the dark bedroom at 11:42 PM. The silent smartphone rests on their chest.", [
 		{"name": "Narration", "text": "11:42 PM. You stare at the dark ceiling, clutching your phone against your chest. Every second feels like an eternity."}
 	])
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if audio_manager and audio_manager.has_method("play_sfx"):
+		audio_manager.play_sfx("phone_vibration", -5.0, 1.0, 0.0, 2.2)
 	await _play_frame("CUT_04B", 2, "Chapter 4 — CUT_04B: Midnight Acceptance Email", "The smartphone vibrates with a sharp buzz. The screen illuminates the dark room with a glowing green notification banner from hr@djqcorp.com.", [
 		{"name": "Notification (hr@djqcorp.com)", "text": "Subject: DJQ Corp — Technical OJT Offer (Student Learning Portal)\n\nDear Intern, We are pleased to formally accept you into our OJT Web Development Program. Report to Floor 1 Reception tomorrow at 8:00 AM."}
 	])
+	if audio_manager and audio_manager.has_method("play_sfx"):
+		audio_manager.play_sfx("notification", -4.0)
 	await _play_frame("CUT_04B", 3, "Chapter 4 — CUT_04B: Midnight Acceptance Email", "The player clutches the glowing phone tightly to their chest, burying their face in the pillow as tears of pure relief soak into the fabric.", [
 		{"name": "You", "text": "I got it... I actually got it..."}
 	])

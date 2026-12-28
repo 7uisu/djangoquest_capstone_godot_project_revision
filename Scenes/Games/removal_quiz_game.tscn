@@ -3,6 +3,7 @@
 [ext_resource type="FontFile" uid="uid://cnsbcnhbqh6em" path="res://Textures/Fonts/Linden_Hill/LindenHill-Regular.ttf" id="1_font"]
 [ext_resource type="Script" path="res://Scenes/Games/removal_quiz_game.gd" id="2_script"]
 [ext_resource type="Texture2D" uid="uid://bmilup1pvwkxw" path="res://Textures/Paper Texture/Paper Texture1.jpg" id="3_paper"]
+[ext_resource type="AudioStream" path="res://Sounds/SFX/computer error alert.mp3" id="4_error_sfx"]
 
 [node name="RemovalQuizGame" type="Control"]
 layout_mode = 3
@@ -183,5 +184,7 @@ text = "Next"
 [node name="CorrectSFX" type="AudioStreamPlayer" parent="."]
 
 [node name="WrongSFX" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_error_sfx")
+volume_db = -5.0
 
 [connection signal="pressed" from="UI_Layer/VBoxContainer/BottomBar/ContinueButton" to="." method="_on_continue_pressed"]

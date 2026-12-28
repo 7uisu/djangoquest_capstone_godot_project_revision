@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://5dplb63h86jd"
+path="res://.godot/imported/footstep polished tiles.mp3-7ef431bf6073f6437cbe4b174514f7d7.mp3str"
+
+[deps]
+
+source_file="res://Sounds/SFX/footstep polished tiles.mp3"
+dest_files=["res://.godot/imported/footstep polished tiles.mp3-7ef431bf6073f6437cbe4b174514f7d7.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

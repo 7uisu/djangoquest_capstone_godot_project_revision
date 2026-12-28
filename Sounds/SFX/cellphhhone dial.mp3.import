@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dq2au0nq0bmmv"
+path="res://.godot/imported/cellphhhone dial.mp3-90a9c5976fb9d95d305c4745a479bf38.mp3str"
+
+[deps]
+
+source_file="res://Sounds/SFX/cellphhhone dial.mp3"
+dest_files=["res://.godot/imported/cellphhhone dial.mp3-90a9c5976fb9d95d305c4745a479bf38.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

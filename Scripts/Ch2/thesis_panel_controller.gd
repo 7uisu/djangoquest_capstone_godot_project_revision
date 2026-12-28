@@ -379,6 +379,7 @@ func _load_current_challenge() -> void:
 		prefix = "⚔️ FINAL BOSS: %s — " % config["name"]
 	challenge["title"] = prefix + challenge.get("title", "Challenge")
 
+	_ide_instance.activity_mode = "learning"
 	_ide_instance.load_challenge(challenge)
 	_ide_instance.progress_label.text = "Challenge %d/%d — %s" % [
 		_current_challenge_idx + 1, _challenges.size(), config["title"]

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bisemjodkl43a"
+path="res://.godot/imported/gentle wind rustling trees.mp3-5f3c525eebf98939c6bfd82afb0e9c38.mp3str"
+
+[deps]
+
+source_file="res://Sounds/SFX/gentle wind rustling trees.mp3"
+dest_files=["res://.godot/imported/gentle wind rustling trees.mp3-5f3c525eebf98939c6bfd82afb0e9c38.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

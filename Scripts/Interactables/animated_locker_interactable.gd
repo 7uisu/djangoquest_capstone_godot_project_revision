@@ -70,6 +70,10 @@ func interact() -> void:
 		_show_feedback(empty_text, Color(0.8, 0.8, 0.8, 1.0))
 		return
 
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if audio_manager and audio_manager.has_method("play_sfx"):
+		audio_manager.play_sfx("metallic_locker", -5.0)
+
 	# Play open animation
 	is_animating = true
 	if anim_sprite and anim_sprite.sprite_frames and anim_sprite.sprite_frames.has_animation("open_animation"):
@@ -112,6 +116,9 @@ func _close_locker() -> void:
 	if not is_open or is_animating:
 		return
 	is_animating = true
+	var audio_manager := get_node_or_null("/root/AudioManager")
+	if audio_manager and audio_manager.has_method("play_sfx"):
+		audio_manager.play_sfx("object_sliding", -8.0)
 	if anim_sprite and anim_sprite.sprite_frames and anim_sprite.sprite_frames.has_animation("close_animation"):
 		anim_sprite.play("close_animation")
 		await anim_sprite.animation_finished
